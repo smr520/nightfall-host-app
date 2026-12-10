@@ -29,7 +29,7 @@ export const colors = {
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, huge: 48 } as const;
 export const radius = { sm: 6, md: 6, lg: 8, xl: 16, full: 999 } as const;
-export const motionTokens = { press: 110, release: 150, fast: 140, base: 190, slow: 240, exit: 160 } as const;
+export const motionTokens = { instant: 80, fast: 140, base: 200, slow: 280, exit: 160 } as const;
 
 export const type = {
   display: { fontSize: 36, lineHeight: 46, fontWeight: '700' as const, letterSpacing: -0.8, color: colors.text },

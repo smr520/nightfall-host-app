@@ -50,6 +50,7 @@ describe('native motion interaction safeguards', () => {
       nativePreferenceChanged = listener;
       return { remove: removePreferenceListener };
     });
+    jest.spyOn(Native.Animated, 'spring').mockImplementation(() => ({ start: jest.fn(), stop: jest.fn(), reset: jest.fn() } as Native.Animated.CompositeAnimation));
     jest.spyOn(Native.Animated, 'timing').mockImplementation((value, config) => {
       let completion: Completion | undefined;
       const controlled: ControlledAnimation = {
@@ -109,7 +110,7 @@ describe('native motion interaction safeguards', () => {
     expect(animations).toHaveLength(2);
   });
 
-  it('uses a short vertical fade for peer tab changes instead of horizontal navigation', async () => {
+  it('leaves peer tab content still while the indicator moves', async () => {
     function Probe({ page, direction }: { page: string; direction: number }) {
       return <Native.Animated.View testID="tab" style={motion.usePageEnter(page, direction, 'tab')} />;
     }
@@ -118,11 +119,8 @@ describe('native motion interaction safeguards', () => {
     await settlePreference(false);
     act(() => renderer?.update(tree('seats', -1)));
 
-    expect(animations).toHaveLength(1);
-    expect(animations[0].config).toMatchObject({ toValue: 1, duration: motion.motionTiming.tab, useNativeDriver: true });
-    const style = renderer!.root.findByProps({ testID: 'tab' }).props.style;
-    expect(style.transform.some((item: Record<string, unknown>) => 'translateX' in item)).toBe(false);
-    expect(style.transform.some((item: Record<string, unknown>) => 'translateY' in item)).toBe(true);
+    expect(animations).toHaveLength(0);
+    expect(renderer!.root.findByProps({ testID: 'tab' }).props.style.transform).toEqual([]);
   });
 
   it('bridges host stage changes with a restrained vertical fade', async () => {
@@ -141,7 +139,7 @@ describe('native motion interaction safeguards', () => {
     expect(style.transform[0].translateY).toBeDefined();
   });
 
-  it('keeps page changes, sheet closure and presses immediate with reduced motion', async () => {
+  it('limits reduced motion to a short page fade while sheets and presses remain immediate', async () => {
     let sheetPresent = false;
     const onPress = jest.fn();
     function Probe({ page, visible }: { page: string; visible: boolean }) {
@@ -158,7 +156,20 @@ describe('native motion interaction safeguards', () => {
     const button = renderer!.root.findByType(motion.MotionPressable).findAll(node => node.type !== motion.MotionPressable && typeof node.props.onPressIn === 'function')[0];
     act(() => { button.props.onPressIn({}); button.props.onPress({}); button.props.onPressOut({}); });
     expect(onPress).toHaveBeenCalledTimes(1);
-    expect(animations).toHaveLength(0);
+    expect(animations.map(entry => entry.config.duration)).toEqual([100]);
+  });
+
+  it('pops only on selection and skips the pop when reduced motion is enabled', async () => {
+    const tree = (selected: boolean) => <motion.MotionProvider><motion.MotionPressable popSelected={selected} /></motion.MotionProvider>;
+    act(() => { renderer = TestRenderer.create(tree(false)); });
+    await settlePreference(false);
+    act(() => renderer?.update(tree(true)));
+    expect(animations.map(entry => entry.config.toValue)).toEqual([1.04, 1]);
+    act(() => renderer?.update(tree(false)));
+    act(() => nativePreferenceChanged(true));
+    act(() => renderer?.update(tree(true)));
+    expect(animations).toHaveLength(2);
+    expect(Native.Animated.spring).not.toHaveBeenCalled();
   });
 
   it('dispatches a press while its feedback is still running and cancels that feedback on release', async () => {
@@ -170,7 +181,7 @@ describe('native motion interaction safeguards', () => {
     const button = renderer!.root.findByType(motion.MotionPressable).findAll(node => node.type !== motion.MotionPressable && typeof node.props.onPressIn === 'function')[0];
     act(() => button.props.onPressIn({}));
     expect(animations).toHaveLength(1);
-    expect(animations[0].config).toMatchObject({ toValue: 0.985, useNativeDriver: true });
+    expect(animations[0].config).toMatchObject({ duration: 80, toValue: 0.98, useNativeDriver: true });
     act(() => button.props.onPress({}));
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onPressIn).toHaveBeenCalledTimes(1);
@@ -190,7 +201,7 @@ describe('native motion interaction safeguards', () => {
     act(() => renderer?.update(tree(true)));
     act(() => animations[0].complete());
     act(() => renderer?.update(tree(false)));
-    const oldExit = animations[1];
+    const oldExit = animations.filter(a => a.config.duration === motion.motionTiming.sheetOut).slice(-1)[0];
     expect(present).toBe(true);
     act(() => renderer?.update(tree(true)));
     expect(oldExit.stop).toHaveBeenCalled();
@@ -200,7 +211,7 @@ describe('native motion interaction safeguards', () => {
     // A native completion already queued before cancellation may arrive afterward.
     act(() => oldExit.complete(true));
     expect(present).toBe(true);
-    act(() => animations[3].complete());
+    act(() => animations.filter(a => a.config.duration === motion.motionTiming.sheetOut).slice(-1)[0].complete());
     expect(present).toBe(false);
   });
 

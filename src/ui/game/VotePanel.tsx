@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Alert } from '../alert';
 import { tally } from '../../game/engine';
 import type { Action, Game } from '../../game/types';
@@ -8,6 +8,14 @@ import type { SpeechClock } from '../../hooks/useSpeechClock';
 import { colors, radius, spacing, type } from '../../theme';
 import { Button, Card, Chip, Divider, SeatGrid, SectionRule, Stat, Segmented } from '../kit';
 import { SpeechTimer } from './SpeechTimer';
+
+import { useValueCue } from '../motion';
+import { Icon } from '../Icon';
+
+function RecordedMark({ recorded, active }: { recorded: boolean; active: boolean }) {
+  const cue = useValueCue(Number(recorded), recorded);
+  return recorded ? <Animated.View style={cue}><Icon name="check" size={16} color={active ? colors.onAccent : colors.accent} /></Animated.View> : null;
+}
 
 export type VoteEntryDraft = {
   voteMode: 'individual' | 'group';
@@ -27,6 +35,7 @@ type Props = {
 
 export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, patch, doAction }: Props) {
   const vote = game.vote;
+  const countCue = useValueCue(vote ? Object.keys(vote.ballots).length : 0);
   if (!vote) return null;
   if (vote.kind === 'exile' && tableRules(game.rules).exileRecord === 'quick') return <Card style={styles.panel}>
     <View style={styles.heading}>
@@ -63,10 +72,10 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
       <SpeechTimer game={game} clock={speechClock} eligibleSeats={vote.candidates} label="PK 发言" />
     </> : <>
       {vote.round > 1 ? <Button title="PK 发言计时" variant="ghost" small onPress={() => patch({ pkSpeaking: true })} /> : null}
-      <View style={styles.heading}>
+      <Animated.View style={[styles.heading, countCue]}>
         <Stat label="已登记" value={String(vote.voters.length - unrecorded.length)} />
         <Stat label="待登记" value={String(unrecorded.length)} />
-      </View>
+      </Animated.View>
       <SectionRule>登记方式</SectionRule>
       <Segmented options={[{ label: '逐人录票', value: 'individual' }, { label: '按得票人录票', value: 'group' }]} value={draft.voteMode} onChange={voteMode => patch({ voteMode, selected: null, voter: null, batchVoters: [] })} />
       {draft.voteMode === 'individual' ? <>
@@ -79,6 +88,7 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
               const targetAllowed = allowExileSelfVote || vote.kind !== 'exile' || recordedTarget !== seat;
               patch({ voter: seat, selected: targetAllowed ? recordedTarget : null });
             }} style={[styles.voter, activeVoter === seat && styles.active, recorded && activeVoter !== seat && styles.recorded]}>
+              <RecordedMark recorded={recorded} active={activeVoter === seat} />
               <Text style={[type.callout, activeVoter === seat && styles.activeText]}>{seat}号</Text>
               <Text style={[type.caption, activeVoter === seat && styles.activeText]}>{recorded ? vote.ballots[seat] === null ? '弃票 · 可改' : `→${vote.ballots[seat]} · 可改` : '待录'}</Text>
             </Pressable>;

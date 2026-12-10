@@ -8,6 +8,7 @@ import { createGame } from '../src/game/engine';
 import type { Game, Session } from '../src/game/types';
 import { SetupScreen } from '../src/ui/SetupScreen';
 import { Sheet } from '../src/ui/kit';
+import { MotionPressable } from '../src/ui/motion';
 import { ReferenceModal } from '../src/ui/ReferenceModal';
 import type { HostingProfile } from '../src/ui/preferences';
 
@@ -762,7 +763,9 @@ describe('host screen UI regression', () => {
     app.press('下一步');
     app.press('开始主持');
     expect(app.button('选择刀口，或空刀')).toBeDefined();
-    expect(app.buttons().filter(node => /^\d+号 (存活|出局)$/.test(String(node.props.accessibilityLabel))).length).toBe(13);
+    const seatLabels = app.renderer.root.findAllByType(MotionPressable)
+      .map(node => node.props.accessibilityLabel).filter(label => /^\d+号 (存活|出局)$/.test(label));
+    expect(seatLabels).toEqual(Array.from({ length: 13 }, (_, index) => `${index + 1}号 存活`));
     await flush(); act(() => app.renderer.unmount());
   });
 

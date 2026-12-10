@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Animated, KeyboardAvoidingView, Modal, Platform, Pressable as NativePressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions, type StyleProp, type ViewStyle,
+  Animated, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions, type StyleProp, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, hitSlop, radius, spacing, type } from '../theme';
@@ -157,7 +157,7 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
         const dead = !p.alive;
         const seatDisabled = disabled || (dead && !tapDead);
         return (
-          <NativePressable
+          <Pressable popSelected={isSelected}
             key={p.seat}
             accessibilityRole="button"
             accessibilityLabel={`${p.seat}号 ${p.alive ? '存活' : '出局'}`}
@@ -173,7 +173,7 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
             {isSelected ? <Text style={[kit.seatState, kit.seatSelectedText]}>已选</Text> : null}
             {showRoles ? <Text style={[kit.seatRole, isWolf(p.role) && kit.seatRoleWolf, isSelected && kit.seatSelectedText]}>{ROLES[p.role].short}</Text> : null}
             <Text style={[kit.seatState, dead && kit.seatStateDead, isSelected && kit.seatSelectedText]}>{dead ? '出局' : '存活'}</Text>
-          </NativePressable>
+          </Pressable>
         );
       })}
     </View>
@@ -184,7 +184,7 @@ export function EmptyState({ title, description }: { title: string; description:
   return <View style={kit.empty}><Text style={type.headline}>{title}</Text><Text style={[type.footnote, kit.emptyText]}>{description}</Text></View>;
 }
 
-export function PageTransition({ pageKey, direction = 1, motion = 'fade', children }: { pageKey: string; direction?: number; motion?: PageMotion; children: React.ReactNode }) {
+export function PageTransition({ pageKey, direction = 1, motion = 'slide', children }: { pageKey: string; direction?: number; motion?: PageMotion; children: React.ReactNode }) {
   const style = usePageEnter(pageKey, direction, motion);
   return <Animated.View style={[kit.flex, style]}>{children}</Animated.View>;
 }

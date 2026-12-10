@@ -21,7 +21,7 @@ import type { Draft } from './draft';
 import { EndedPanel, HuntButton, NineTailsMarks, NightRecords, PendingPanel, WitchPanel } from './HostPanels';
 import type { HostTextSize } from '../../game/preferences';
 import { hostTextMetrics } from '../host-text';
-import { useStageReveal } from '../motion';
+import { useDawnLight, useStageReveal } from '../motion';
 
 export function HostPage({ game, stage, draft, patch, doAction, showRoles, scroll, error, activeVoter, speechClock, hostTextSize = 'standard', supportTaskCount = 0, onOpenTools, onOpenSupport = () => {}, onGoSeats, onGoLog, onTemporarySpeech, onNote, footer }: {
   game: Game;
@@ -58,6 +58,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
   const recentOutcome = draft.selected === null && draft.poison === null && !draft.save && speechClock.speaker === null ? latestPublicOutcome(game) : null;
   const outcomeMotion = useStageReveal(recentOutcome ? `outcome:${recentOutcome.eventId}` : 'no-outcome');
   const night = isNightStage(stage);
+  const light = useDawnLight(night);
   const meta = night && stage !== 'wolves' ? ROLES[stage as keyof typeof ROLES] : null;
   const progress = hostingProgress(game);
   const actorStatus = night ? callActorStatus(game, stage as NightCall) : { hasActor: true, canAct: true, blockedByFear: false };
@@ -95,21 +96,21 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
       : '本步身份已确认，立即完成本步技能。';
 
   return (
-    <View style={styles.flex}>
+    <Animated.View style={[styles.flex, light]}>
       <ScrollView style={{ flex: 1, minHeight: 0 }} ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: footerHeight, paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {recentOutcome ? <Animated.View style={[styles.publicOutcome, outcomeMotion]}>
           <View style={styles.scriptEyebrow}><Icon name="check" size={16} color={colors.danger} /><Text style={styles.outcomeLabel}>刚刚公布的结果</Text></View>
           <Text accessibilityRole="header" accessibilityLabel="刚刚公布的大字结果" style={[styles.speechHeadline, headlineTextStyle, styles.outcomeHeadline]}>{recentOutcome.headline}</Text>
           <Text accessibilityLabel="刚刚公布的台词" selectable style={[styles.script, scriptTextStyle]}>{recentOutcome.spoken}</Text>
         </Animated.View> : null}
-        <Animated.View style={[styles.stageHead, stageMotion]}>
+        <View style={styles.stageHead}>
           <View style={styles.rowBetween}>
             <View style={styles.scriptEyebrow}><Icon name={night ? 'moon' : 'mic'} size={18} color={colors.accent} /><Text style={styles.scriptLabel}>主持人口播 · {info.title}</Text></View>
             <Text style={styles.scriptPage}>照读</Text>
           </View>
           <Text accessibilityRole="header" accessibilityLabel="本环节大字提示" style={[styles.speechHeadline, headlineTextStyle, (stage === 'dawn' || stage === 'dawn-announcement' || stage === 'hunter' || stage === 'shot' || stage === 'link') && styles.outcomeHeadline]}>{narration.headline}</Text>
-          <View style={styles.scriptTextWrap}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptTextStyle]}>{narration.spoken}</Text></View>
-        </Animated.View>
+          <Animated.View style={[styles.scriptTextWrap, stageMotion]}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptTextStyle]}>{narration.spoken}</Text></Animated.View>
+        </View>
 
         {stage !== 'ended' ? <View style={styles.operationHead}>
           <View style={styles.scriptEyebrow}><Icon name="shield" size={15} color={colors.textTertiary} /><Text style={[styles.operationLabel, { fontSize: hostText.operationSize }]}>主持人操作</Text></View>
@@ -324,6 +325,6 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
         <SafeAreaView edges={['bottom']} />
       </ScrollView>
       <View onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}>{footer}</View>
-    </View>
+    </Animated.View>
   );
 }

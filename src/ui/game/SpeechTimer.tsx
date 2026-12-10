@@ -1,14 +1,15 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Game } from '../../game/types';
 import { colors, radius, spacing, type } from '../../theme';
 import { Button, SectionRule } from '../kit';
 import { Icon } from '../Icon';
-import { MotionPressable } from '../motion';
+import { MotionPressable, useClockBreath } from '../motion';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
 
 export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingle = false }: { game: Game; clock: SpeechClock; eligibleSeats?: readonly number[]; label?: string; autoSelectSingle?: boolean }) {
   const { speaker, remaining, running, select, direction } = clock;
+  const breath = useClockBreath(running && remaining > 0 && remaining <= 10);
   const players = game.players.filter(player => eligibleSeats ? eligibleSeats.includes(player.seat) : player.alive);
   const seats = players.map(player => player.seat).sort((a, b) => (a - b) * direction);
   const eligible = speaker !== null && seats.includes(speaker);
@@ -25,7 +26,7 @@ export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingl
     <SectionRule>发言计时台</SectionRule>
     <View style={styles.head}><Text style={[type.headline, styles.flex]}>{title}</Text><Icon name="clock" size={18} color={colors.textTertiary} /></View>
     <View style={styles.clockFace}>
-      <Text accessibilityLabel="发言剩余时间" style={[styles.time, remaining === 0 && styles.expired]}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</Text>
+      <Animated.Text accessibilityLabel="发言剩余时间" style={[breath, styles.time, remaining === 0 && styles.expired]}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</Animated.Text>
       <View style={styles.clockStatus}><View style={[styles.statusDot, running && styles.statusDotRunning, remaining === 0 && styles.statusDotExpired]} /><Text style={[styles.statusText, remaining === 0 && styles.expired]}>{timeLabel}</Text></View>
     </View>
     <View style={styles.seatHead}><Text style={styles.seatLabel}>发言座位</Text><Pressable accessibilityRole="button" accessibilityLabel={direction === 1 ? '发言方向：顺号' : '发言方向：逆号'} onPress={clock.toggleDirection} style={styles.directionButton}><Text style={styles.directionText}>{direction === 1 ? '发言方向：顺号' : '发言方向：逆号'}</Text><Icon name="redo" size={14} color={colors.textSecondary} /></Pressable></View>

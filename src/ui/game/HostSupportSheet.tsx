@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { hostTaskLogText, hostTasks, type HostTask } from '../../game/host-tasks';
 import type { Action, Game } from '../../game/types';
 import { colors, radius, spacing, type } from '../../theme';
+import { SuccessCue } from '../motion';
 import { Button, Card, InlineError, SectionRule, Sheet } from '../kit';
 
 export function HostSupportSheet({
@@ -19,6 +20,8 @@ export function HostSupportSheet({
   const tasks = hostTasks(game.players.map(player => player.role));
   const [details, setDetails] = useState<Partial<Record<HostTask['role'], string>>>({});
   const [feedback, setFeedback] = useState('');
+  const [revision, setRevision] = useState(0);
+  const clear = React.useCallback(() => setFeedback(''), []);
   const [error, setError] = useState('');
 
   const record = (task: HostTask) => {
@@ -30,6 +33,7 @@ export function HostSupportSheet({
     if (!dispatch({ type: 'note', text: hostTaskLogText(task, detail) })) return;
     setDetails(current => ({ ...current, [task.role]: '' }));
     setError('');
+    setRevision(n => n + 1);
     setFeedback(`${task.name}本次处理已写入主持记录。`);
   };
 
@@ -46,7 +50,7 @@ export function HostSupportSheet({
           清单只负责提醒和留痕，不会替你假设特殊技能结果。重复技能每次处理后都可再记一条。
         </Text>
       </View>
-      {feedback ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text> : null}
+      {feedback ? <SuccessCue key={revision} onDone={clear}><Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text></SuccessCue> : null}
       {error ? <InlineError>{error}</InlineError> : null}
       <SectionRule>逐项核对</SectionRule>
       {tasks.map((task, index) => (
