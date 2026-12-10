@@ -1,5 +1,7 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { MotionPressable as Pressable } from './motion';
+import { Icon } from './Icon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BASIC_RULES, HOSTING_STEPS } from '../game/hosting-reference';
 import { ruleSummary } from '../game/config';
@@ -69,7 +71,7 @@ function ReferenceContent({ onClose, game, initialRole, rules, roles }: Omit<Pro
   const changeSection = (next: Section) => { setSelectedRole(null); setSection(next); };
 
   return (
-    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={goBack}>
+    <Modal visible animationType="none" presentationStyle="fullScreen" onRequestClose={goBack}>
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <TopBar
           title={selectedRole ? ROLES[selectedRole].name : '规则与角色图鉴'}
@@ -159,7 +161,7 @@ const RoleRow = memo(function RoleRow({ role, onOpen }: { role: Role; onOpen: (r
       <View style={styles.rowHead}>
         <Text style={[type.headline, styles.flex]}>{meta.name}</Text>
         <Chip tone={camp === 'wolf' ? 'wolf' : camp === 'good' ? 'success' : 'accent'}>{CAMP_NAMES[camp]}</Chip>
-        <Text style={styles.chevron}>›</Text>
+        <Icon name="chevron-right" size={16} />
       </View>
       <Text style={type.footnote}>{reference.overview}</Text>
       <Text style={styles.supportLabel}>{SUPPORT_NAMES[reference.automation]}{reference.needsTableAgreement ? ' · 先确认版本' : ''}</Text>

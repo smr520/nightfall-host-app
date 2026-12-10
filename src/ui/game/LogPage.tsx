@@ -63,10 +63,10 @@ export function LogPage({ game }: { game: Game }) {
   );
 }
 
-export function Timeline({ game }: { game: Game }) {
+export function Timeline({ game, day }: { game: Game; day?: number }) {
   return (
     <View style={styles.timeline}>
-      {game.events.map(event => (
+      {game.events.filter(event => day === undefined || event.day === day).map(event => (
         <View key={event.id} style={styles.timelineRow}>
           <Text style={styles.eventTime}>{new Date(event.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</Text>
           <View style={styles.flex}>

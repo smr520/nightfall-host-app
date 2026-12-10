@@ -96,7 +96,11 @@ describe('offline backup screen', () => {
   it('exports through Share with a backup title when text sharing is selected', async () => {
     const app = mount();
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
-    await act(async () => app.press('分享备份文本'));
+    app.press('分享备份文本');
+    app.press('取消导出');
+    expect(app.onExportBackup).not.toHaveBeenCalled();
+    app.press('分享备份文本');
+    await act(async () => app.press('继续分享'));
     expect(app.onExportBackup).toHaveBeenCalledTimes(1);
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: '夜幕本机备份', message: expect.stringContaining('nightfall-host-backup') }));
     share.mockRestore(); app.unmount();
@@ -115,7 +119,8 @@ describe('offline backup screen', () => {
     const app = mount();
     const permission = jest.spyOn(FileSystem.StorageAccessFramework, 'requestDirectoryPermissionsAsync').mockResolvedValue({ granted: false });
     const write = jest.spyOn(FileSystem.StorageAccessFramework, 'writeAsStringAsync');
-    await act(async () => app.press('保存备份文件'));
+    app.press('保存备份文件');
+    await act(async () => app.press('继续保存'));
     expect(write).not.toHaveBeenCalled();
     expect(app.text()).toContain('未授予文件夹权限');
     permission.mockRestore(); write.mockRestore(); app.unmount();

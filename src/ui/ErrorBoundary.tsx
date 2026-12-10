@@ -1,5 +1,7 @@
 import React, { type ErrorInfo, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { MotionPressable as Pressable } from './motion';
+import { Icon } from './Icon';
 import { colors, radius, spacing, type } from '../theme';
 
 type Props = {
@@ -65,8 +67,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
       <View testID="error-boundary" style={styles.root}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.mark} accessible={false}>
-            <View style={styles.markLine} />
-            <View style={styles.markLine} />
+            <Icon name="archive" size={28} color={colors.textSecondary} />
           </View>
           <Text accessibilityRole="alert" style={styles.title}>界面暂时无法显示</Text>
           <Text style={styles.body}>

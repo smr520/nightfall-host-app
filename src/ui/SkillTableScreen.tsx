@@ -56,7 +56,7 @@ export function SkillTableScreen({ onOpenGuide }: { onOpenGuide: () => void }) {
         <TextInput accessibilityLabel="搜索卡牌技能" value={query} onChangeText={setQuery} placeholder="搜索角色、技能或限制" placeholderTextColor={colors.textTertiary} maxLength={60} autoCorrect={false} returnKeyType="search" style={styles.searchInput} />
         {query ? <Button title="清空搜索" small variant="ghost" onPress={() => setQuery('')} /> : null}
       </View>
-      <View style={styles.filters}>{camps.map(item => <Pressable key={item.value} accessibilityRole="button" accessibilityLabel={`技能阵营：${item.label}`} accessibilityState={{ selected: camp === item.value }} onPress={() => setCamp(item.value)} style={[styles.filter, camp === item.value && styles.filterActive]}><Text style={[styles.filterText, camp === item.value && styles.filterTextActive]}>{item.label}</Text></Pressable>)}</View>
+      <View style={styles.filters}>{camps.map(item => <Pressable key={item.value} accessibilityRole="button" accessibilityLabel={`技能阵营：${item.label}`} accessibilityState={{ selected: camp === item.value }} onPress={() => setCamp(item.value)} style={[styles.filter, camp === item.value && styles.filterActive]}><Text style={[styles.filterText, camp === item.value && styles.filterTextActive]}>{camp === item.value ? '已选 · ' : ''}{item.label}</Text></Pressable>)}</View>
       <View style={styles.typeFilterRow}>
         <View style={styles.flex}><Text style={type.footnote}>{cardType === 'all' ? '全部卡牌类型' : `已筛选：${cardTypeLabel(cardType)}`}</Text><Text style={type.caption}>共 {ROLE_IDS.length} 种 · 显示 {filteredRoles.length} 种</Text></View>
         <Button title="筛选卡牌类型" small variant="ghost" onPress={() => setTypeSheetOpen(true)} />
@@ -80,8 +80,8 @@ const SkillRow = memo(function SkillRow({ role, onOpen }: { role: Role; onOpen: 
     <View style={styles.rowBody}>
       <View style={styles.rowHead}><Text style={[type.headline, styles.flex]}>{meta.name}</Text><Text style={[styles.camp, camp === 'wolf' && styles.wolf]}>{CAMP_NAMES[camp].replace('阵营', '')}</Text><Icon name="chevron-right" size={16} color={colors.textTertiary} /></View>
       <View style={styles.metaRow}><Text style={styles.typeLabel}>{cardTypeLabel(ROLE_CATALOG[role].type)}</Text>{ROLE_CATALOG[role].variant ? <Text style={styles.variant}>{ROLE_CATALOG[role].variant}</Text> : null}</View>
-      <Text style={styles.skill} numberOfLines={2}>{reference.skills[0]}</Text>
-      <Text style={styles.timing} numberOfLines={1}>时机 · {reference.timing}</Text>
+      <Text style={styles.skill}>{reference.skills[0]}</Text>
+      <Text style={styles.timing}>时机 · {reference.timing}</Text>
     </View>
   </Pressable>;
 });
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   controls: { paddingTop: spacing.md, paddingBottom: spacing.md },
   controlsInner: { width: '100%', gap: spacing.md },
   searchRow: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
-  searchInput: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: spacing.sm, fontSize: 15, color: colors.text },
+  searchInput: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: spacing.sm, ...type.body },
   filters: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   typeFilterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingTop: spacing.sm },
   filter: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
@@ -102,9 +102,9 @@ const styles = StyleSheet.create({
   list: { paddingBottom: spacing.huge },
   columns: { gap: spacing.xl },
   row: { flex: 1, minWidth: 0, flexDirection: 'row', minHeight: 140, paddingVertical: spacing.lg, gap: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
-  cardMark: { width: 42, height: 56, marginTop: 3, borderWidth: 1, borderColor: colors.line, borderRadius: 5, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: colors.surfaceAlt },
+  cardMark: { width: 42, height: 56, marginTop: spacing.xs, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, backgroundColor: colors.surfaceAlt },
   cardMarkWolf: { backgroundColor: colors.wolfDim, borderColor: colors.wolfDim },
-  cardMarkText: { fontSize: 18, lineHeight: 23, fontWeight: '600', color: colors.text },
+  cardMarkText: { ...type.headline },
   cardMarkLine: { height: 1, width: 12, backgroundColor: colors.line },
   rowBody: { flex: 1, minWidth: 0, gap: 4 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

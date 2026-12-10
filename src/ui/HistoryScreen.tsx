@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { MotionPressable as Pressable } from './motion';
+import { Icon } from './Icon';
 import { Alert } from './alert';
 import { backupFilename, shareBackupText } from './backup-file';
 import { colors, spacing, type } from '../theme';
 import { winnerLabel } from '../game/host-ui';
 import { ROLES, isWolf } from '../game/roles';
 import type { Game } from '../game/types';
-import { Button, Card, Chip, Divider, EmptyState, InlineError, Sheet, TopBar } from './kit';
+import { Button, Card, Chip, Divider, EmptyState, InlineError, SectionRule, SeatToken, Sheet, TopBar } from './kit';
 import { Timeline } from './game/LogPage';
 import { causeLabel } from './labels';
 import { formatRecap } from '../game/recap';
@@ -20,6 +22,7 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
   }
   const openId = selection.openId;
   const setOpenId = (gameId: string | null) => setSelection(current => ({ ...current, openId: gameId }));
+  const [day, setDay] = useState<number | null>(null);
   const [shareError, setShareError] = useState('');
   const responsive = useResponsive();
   const open = games.find(game => game.id === openId) ?? null;
@@ -37,7 +40,7 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
         <TopBar title="复盘" subtitle={`${games.length} 场已完成`} onBack={onBack} />
         {games.length === 0 ? <Card><EmptyState title="还没有完成的对局" description="主持完一局并结束游戏后，会自动出现在这里。" /></Card> : null}
         {games.length > 0 ? <View style={[styles.historyList, responsive.isExpanded && styles.historyListWide]}>{games.map(game => (
-          <Pressable key={game.id} accessibilityRole="button" accessibilityLabel={`复盘 ${game.name}`} onPress={() => setOpenId(game.id)} style={({ pressed }) => [styles.historyRow, responsive.isExpanded && styles.historyRowWide, pressed && styles.pressed]}>
+          <Pressable key={game.id} accessibilityRole="button" accessibilityLabel={`复盘 ${game.name}`} onPress={() => { setDay(null); setShareError(''); setOpenId(game.id); }} style={({ pressed }) => [styles.historyRow, responsive.isExpanded && styles.historyRowWide, pressed && styles.pressed]}>
             <Text style={styles.date}>{new Date(game.startedAt).toLocaleDateString('zh-CN')}</Text>
             <View style={styles.rowBetween}>
               <View style={styles.flex}>
@@ -45,7 +48,7 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
                 <Text style={type.footnote}>{game.board} · {game.players.length} 人</Text>
               </View>
               <Chip tone={game.winner === 'wolf' ? 'wolf' : game.winner === 'good' ? 'success' : 'neutral'}>{winnerLabel(game.winner ?? 'draw').replace('阵营胜利', '胜')}</Chip>
-              <Text style={styles.chevron}>›</Text>
+              <Icon name="chevron-right" size={16} />
             </View>
           </Pressable>
         ))}</View> : null}
@@ -61,10 +64,10 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
               <Chip>{open.players.length} 人</Chip>
             </View>
             <Divider />
-            <Text style={type.caption}>身份表</Text>
+            <SectionRule>身份表</SectionRule>
             {open.players.map(player => (
               <View key={player.seat} style={styles.rosterRow}>
-                <Text style={styles.rosterSeat}>{player.seat}</Text>
+                <SeatToken seat={player.seat} muted={!player.alive} />
                 <View style={styles.flex}>
                   <Text style={type.body}>{player.name}</Text>
                   <Text style={[styles.rosterRole, isWolf(player.role) && styles.rosterRoleWolf]}>{ROLES[player.role].name}</Text>
@@ -73,8 +76,9 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
               </View>
             ))}
             <Divider />
-            <Text style={type.caption}>时间线</Text>
-            <Timeline game={open} />
+            <SectionRule>时间线</SectionRule>
+            <View style={styles.days}>{[...new Set(open.events.map(event => event.day))].sort((a, b) => a - b).map((value, index) => <Button key={value} small variant="secondary" title={`第 ${value} 天`} selected={day === value || (day === null && index === 0)} onPress={() => setDay(value)} />)}</View>
+            {open.events.length ? <Timeline game={open} day={day ?? Math.min(...new Set(open.events.map(event => event.day)))} /> : <Text style={type.footnote}>这局没有留下行动记录。</Text>}
           </>
         ) : null}
       </Sheet>
@@ -96,7 +100,7 @@ const styles = StyleSheet.create({
   historyRowWide: { width: '48.5%' },
   date: { ...type.caption, fontWeight: '400' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  chevron: { fontSize: 26, color: colors.textTertiary },
+  days: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   pressed: { opacity: 0.7 },
   resultRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   rosterRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 58, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft, paddingVertical: spacing.sm },

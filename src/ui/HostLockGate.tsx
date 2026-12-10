@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, radius, spacing, type } from '../theme';
 import { MAX_HOST_PIN_LENGTH, MIN_HOST_PIN_LENGTH } from '../game/host-pin';
-import { Button, InlineError } from './kit';
+import { Button, InlineError, PageHeader } from './kit';
 import { Icon } from './Icon';
 import { useResponsive } from './responsive';
 
@@ -47,8 +47,7 @@ export function HostLockGate({
       keyboardShouldPersistTaps="handled"
     >
       <View accessible={false} style={styles.mark}><Icon name="shield" size={30} color={colors.textSecondary} /></View>
-      <Text accessibilityRole="header" style={styles.title}>主持端已锁定</Text>
-      <Text style={styles.body}>输入主持人设置的 PIN，解锁身份、夜间目标和本机对局。玩家模式仍可单独使用。</Text>
+      <PageHeader title="主持端已锁定" note="输入主持 PIN 后才能查看身份和夜间记录。玩家可以直接进入自己的桌册。" />
       <View style={styles.form}>
         <TextInput
           accessibilityLabel="主持 PIN"

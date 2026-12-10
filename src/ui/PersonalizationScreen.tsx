@@ -5,7 +5,7 @@ import { colors, radius, spacing, type } from '../theme';
 import { ROLES } from '../game/roles';
 import { tableRules } from '../game/table-rules';
 import { shouldKeepDeadCalls } from '../game/flow';
-import { Button, Chip, Divider, InlineError, Sheet, TopBar } from './kit';
+import { Button, Chip, Divider, InlineError, SectionRule, Sheet, TopBar } from './kit';
 import { Icon } from './Icon';
 import { MotionPressable as Pressable } from './motion';
 import { HOSTING_MODES, HOST_TEXT_SIZES, type HostingMode, type HostingProfile, type HostTextSize } from './preferences';
@@ -28,13 +28,14 @@ type Props = {
   onDelete: (id: string) => void;
   onRetry?: () => void;
   onBackup?: () => void;
+  onSwitchRole?: () => void;
   hostPinEnabled?: boolean;
   onSetHostPin?: (pin: string) => Promise<void>;
   onClearHostPin?: () => Promise<void>;
   onLockHost?: () => void;
 };
 
-export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode, textSize = 'standard', disabled, error, onHostingModeChange, onTextSizeChange, onCreate, onEdit, onDuplicate, onSelect, onDelete, onRetry, onBackup, hostPinEnabled, onSetHostPin, onClearHostPin, onLockHost }: Props) {
+export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode, textSize = 'standard', disabled, error, onHostingModeChange, onTextSizeChange, onCreate, onEdit, onDuplicate, onSelect, onDelete, onRetry, onBackup, onSwitchRole, hostPinEnabled, onSetHostPin, onClearHostPin, onLockHost }: Props) {
   const atLimit = profiles.length >= 20;
   const responsive = useResponsive();
   const selectedProfile = profiles.find(profile => profile.id === selectedProfileId);
@@ -93,7 +94,7 @@ export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode
       {error && onRetry ? <Button title="重试读取偏好" variant="secondary" onPress={onRetry} /> : null}
 
       <View style={styles.section}>
-        <Text accessibilityRole="header" style={styles.sectionLabel}>默认开局方式</Text>
+        <SectionRule>默认开局方式</SectionRule>
         <View style={styles.modeGroup}>
           {HOSTING_MODES.map((mode, index) => {
             const selected = mode.key === hostingMode;
@@ -204,7 +205,7 @@ export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode
         <Text style={type.footnote}>新建对局时带入默认方案。每局仍可单独调整，修改方案也不会改变正在主持的对局。</Text>
       </View>
       <View style={styles.deviceSection}>
-        <Text style={styles.sectionLabel}>本机设置</Text>
+        <SectionRule>本机设置</SectionRule>
         <View style={styles.deviceGroup}>
           {onBackup ? <Pressable accessibilityRole="button" accessibilityLabel="本机数据：备份与恢复" onPress={onBackup} style={({ pressed }) => [styles.backupRow, pressed && styles.pressed]}><Icon name="archive" size={20} color={colors.textSecondary} /><View style={styles.flex}><Text style={type.callout}>备份与恢复</Text><Text style={type.footnote}>导出方案、对局和复盘</Text></View><Icon name="chevron-right" size={18} color={colors.textTertiary} /></Pressable> : null}
           <Pressable
@@ -220,7 +221,8 @@ export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode
             </View>
             <Text style={styles.rowAction}>{hostPinEnabled ? '管理' : '设置'}</Text>
           </Pressable>
-          <View style={styles.appearanceRow}><Text style={type.callout}>界面外观</Text><Text style={type.footnote}>白色</Text></View>
+          {onSwitchRole ? <Button title="切换到玩家模式" variant="secondary" disabled={disabled} onPress={onSwitchRole} /> : null}
+          <View style={styles.appearanceRow}><Text style={type.callout}>界面外观</Text><Text style={type.footnote}>深海靛</Text></View>
           <View style={styles.readingSection}>
             <View style={styles.readingHead}>
               <Text style={type.callout}>主持提词字号</Text>
@@ -307,7 +309,7 @@ const styles = StyleSheet.create({
   intro: { ...type.footnote, marginTop: spacing.xs },
   count: { ...type.caption, paddingTop: spacing.xs },
   empty: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.xl, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
-  emptyPage: { width: 40, height: 48, paddingHorizontal: 9, paddingTop: 15, gap: 5, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.line, borderRadius: 4 },
+  emptyPage: { width: 40, height: 48, paddingHorizontal: spacing.sm, paddingTop: spacing.lg, gap: spacing.xs, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.line, borderRadius: 4 },
   emptyPageLine: { height: 1, backgroundColor: colors.line },
   emptyPageLineShort: { width: 13 },
   emptyDescription: { ...type.footnote, textAlign: 'center', maxWidth: 280 },

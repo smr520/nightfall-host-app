@@ -303,7 +303,7 @@ function AppContent() {
     return (
       <View style={styles.splash}>
         <Icon name="moon" size={38} strokeWidth={1.3} />
-        <Text style={styles.splashText}>正在打开夜幕</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.splashText}>正在打开夜幕 · 读取本机设置</Text>
       </View>
     );
   }
@@ -358,6 +358,7 @@ function AppContent() {
           {screen === 'skills' ? <SkillTableScreen onOpenGuide={() => setReferenceContext({})} /> : null}
           {screen === 'setup' ? <SetupScreen key="game-setup" mode={hostingMode} initialProfile={hostingMode === 'custom' ? selectedProfile : undefined} initialSetup={setupPrefill} initialRules={hostingMode === 'custom' && selectedProfile ? { ...selectedProfile.rules } : rulesForHostingMode(hostingMode)} onBack={() => setScreen('home')} onStart={launchGame} onOpenReference={setReferenceContext} /> : null}
           {screen === 'personalization' ? <PersonalizationScreen
+              onSwitchRole={requestRoleSwitch}
             profiles={preferences.profiles}
             selectedProfileId={preferences.selectedProfileId}
             hostingMode={hostingMode}

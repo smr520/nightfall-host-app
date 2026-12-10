@@ -122,18 +122,21 @@ describe('backup device API failure paths', () => {
     jest.mocked(FileSystem.StorageAccessFramework.createFileAsync).mockResolvedValue('content://selected-folder/backup.json');
     jest.mocked(FileSystem.StorageAccessFramework.writeAsStringAsync).mockRejectedValueOnce(new Error('ENOSPC: no space left')).mockResolvedValue(undefined);
     const app = mount();
-    await act(async () => { app.button('保存备份文件').props.onPress(); await Promise.resolve(); });
+    act(() => app.button('保存备份文件').props.onPress());
+    await act(async () => { app.button('继续保存').props.onPress(); await Promise.resolve(); });
     expect(app.text()).toContain('ENOSPC');
     expect(app.button('保存备份文件').props.disabled).toBe(false);
     expect(app.onRestoreBackup).not.toHaveBeenCalled();
-    await act(async () => { app.button('保存备份文件').props.onPress(); await Promise.resolve(); });
+    act(() => app.button('保存备份文件').props.onPress());
+    await act(async () => { app.button('继续保存').props.onPress(); await Promise.resolve(); });
     expect(app.text()).toContain('备份文件已保存');
     expect(FileSystem.StorageAccessFramework.writeAsStringAsync).toHaveBeenCalledTimes(2);
   });
 
   it('does not open a directory picker after source backup export fails', async () => {
     const app = mount({ onExportBackup: jest.fn().mockRejectedValue(new Error('当前记录损坏，无法导出')) });
-    await act(async () => { app.button('保存备份文件').props.onPress(); await Promise.resolve(); });
+    act(() => app.button('保存备份文件').props.onPress());
+    await act(async () => { app.button('继续保存').props.onPress(); await Promise.resolve(); });
     expect(FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync).not.toHaveBeenCalled();
     expect(app.text()).toContain('当前记录损坏');
     expect(app.button('保存备份文件').props.disabled).toBe(false);
