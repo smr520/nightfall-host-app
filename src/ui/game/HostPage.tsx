@@ -1,4 +1,5 @@
 import React from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Animated, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { callActorStatus, callIdentitySeats, getNightAnnouncement, nightCallIdentityConfirmed, nightIdentitySeats } from '../../game/engine';
 import { isNightStage } from '../../game/host-ui';
@@ -45,6 +46,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
 }) {
   const info = stageInfo(stage, game);
   const responsive = useResponsive();
+  const [footerHeight, setFooterHeight] = React.useState(0);
   const hostText = hostTextMetrics(hostTextSize);
   const headlineTextStyle = { fontSize: hostText.headlineSize, lineHeight: hostText.headlineLineHeight };
   const scriptTextStyle = { fontSize: hostText.scriptSize, lineHeight: hostText.scriptLineHeight };
@@ -94,7 +96,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
 
   return (
     <View style={styles.flex}>
-      <ScrollView ref={scroll} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1, minHeight: 0 }} ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: footerHeight, paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {recentOutcome ? <Animated.View style={[styles.publicOutcome, outcomeMotion]}>
           <View style={styles.scriptEyebrow}><Icon name="check" size={16} color={colors.danger} /><Text style={styles.outcomeLabel}>刚刚公布的结果</Text></View>
           <Text accessibilityRole="header" accessibilityLabel="刚刚公布的大字结果" style={[styles.speechHeadline, headlineTextStyle, styles.outcomeHeadline]}>{recentOutcome.headline}</Text>
@@ -109,16 +111,6 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
           <View style={styles.scriptTextWrap}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptTextStyle]}>{narration.spoken}</Text></View>
         </Animated.View>
 
-        <View style={styles.stepGuide}>
-          <Text style={styles.privateLabel}>主持人手记 · 请勿念出</Text>
-          <Text accessibilityLabel="本步必须完成内容" selectable style={[styles.stepGuideText, ruleTextStyle]}>
-            <Text style={styles.stepGuideInlineTitle}>本步必须完成 · </Text>{progress.check}
-          </Text>
-          {info.help ? <Text accessibilityLabel="本步规则提醒" selectable style={[styles.stepGuideRule, ruleTextStyle]}>
-            <Text style={styles.stepGuideInlineTitle}>规则提醒 · </Text>{info.help}
-          </Text> : null}
-        </View>
-
         {stage !== 'ended' ? <View style={styles.operationHead}>
           <View style={styles.scriptEyebrow}><Icon name="shield" size={15} color={colors.textTertiary} /><Text style={[styles.operationLabel, { fontSize: hostText.operationSize }]}>主持人操作</Text></View>
           <View style={styles.operationMeta}>
@@ -126,7 +118,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
             {supportTaskCount > 0 ? <Button title={`清单 ${supportTaskCount}`} accessibilityLabel="打开技能清单" variant="ghost" small onPress={onOpenSupport} /> : null}
           </View>
         </View> : null}
-        {narration.privateNote && !identityRequired && !hideRedundantPrivatePrompt ? <View style={styles.privatePrompt}><Text style={styles.privateLabel}>仅主持人看</Text><Text style={[styles.privateText, privateTextStyle]}>{narration.privateNote}</Text></View> : null}
+
 
         {progressiveIdentity ? (
           <Animated.View style={identityMotion}><Card style={styles.panel}>
@@ -303,6 +295,18 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
 
         {stage === 'ended' ? <EndedPanel game={game} /> : null}
 
+        <View style={styles.stepGuide}>
+          <Text style={styles.privateLabel}>主持人手记 · 请勿念出</Text>
+          <Text accessibilityLabel="本步必须完成内容" selectable style={[styles.stepGuideText, ruleTextStyle]}>
+            <Text style={styles.stepGuideInlineTitle}>本步必须完成 · </Text>{progress.check}
+          </Text>
+          {info.help ? <Text accessibilityLabel="本步规则提醒" selectable style={[styles.stepGuideRule, ruleTextStyle]}>
+            <Text style={styles.stepGuideInlineTitle}>规则提醒 · </Text>{info.help}
+          </Text> : null}
+        </View>
+
+        {narration.privateNote && !identityRequired && !hideRedundantPrivatePrompt ? <View style={styles.privatePrompt}><Text style={styles.privateLabel}>仅主持人看</Text><Text style={[styles.privateText, privateTextStyle]}>{narration.privateNote}</Text></View> : null}
+
         {error ? <InlineError>{error}</InlineError> : null}
 
         {stage !== 'ended' ? <View style={styles.toolRow}>
@@ -317,8 +321,9 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
           <Pressable accessibilityRole="button" accessibilityLabel="查看主持记录" onPress={onGoLog} style={styles.logLink}><Icon name="history" size={16} color={colors.textSecondary} /><Text style={styles.linkText}>主持记录 · {game.events.length} 条</Text></Pressable>
           <Text style={type.footnote}>{game.sheriff ? `警长 ${game.sheriff} 号` : '暂无警长'}</Text>
         </View>
+        <SafeAreaView edges={['bottom']} />
       </ScrollView>
-      {footer}
+      <View onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}>{footer}</View>
     </View>
   );
 }

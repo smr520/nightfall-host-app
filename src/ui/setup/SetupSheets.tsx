@@ -68,6 +68,7 @@ export function BoardLibrarySheet({ visible, board, preview, filter, search, boa
               <MotionPressable
                 accessibilityRole="button"
                 accessibilityLabel={`选择板子：${item.name}`}
+                accessibilityState={{ selected: item.id === board.id }}
                 onPress={() => onChoose(item)}
                 style={({ pressed }) => [styles.librarySelect, pressed && styles.pressed]}
               >
@@ -79,7 +80,7 @@ export function BoardLibrarySheet({ visible, board, preview, filter, search, boa
                   </View>
                   <BoardSupportBadge board={item} />
                   <Text style={type.footnote}>{boardLine(item.roles)}{item.catalog ? ` · ${item.catalog.edition}` : ''}</Text>
-                  <Text style={styles.libraryOverview} numberOfLines={2}>{boardIntroduction(item).overview}</Text>
+                  <Text style={styles.libraryOverview}>{boardIntroduction(item).overview}</Text>
                 </View>
               </MotionPressable>
               <View style={styles.libraryIntroduction}><Button title={`查看介绍：${item.name}`} variant="ghost" small onPress={() => onPreview(item)} /></View>

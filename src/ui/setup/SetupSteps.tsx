@@ -93,7 +93,7 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
       <Text accessibilityRole="header" style={type.title}>先定好本桌规则</Text>
       <Text style={type.footnote}>按今晚实际玩法调整。这里是本桌约定，预设不代表所有线下店和赛事的统一规则。开局后按已确认设置主持。</Text>
       <View style={styles.group}>
-        <Text style={type.caption}>夜间行动与放逐记录</Text>
+        <Text accessibilityRole="header" style={type.headline}>01　夜间行动与放逐记录</Text>
         <ChoiceRow
           label="夜间行动流程"
           value={rules.flow?.identityCheck ?? 'after-deal'}
@@ -140,7 +140,7 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
           : '角色出局后跳过其后续夜间口播。'}</Text>
       </View>
       <View style={styles.group}>
-        <Text style={type.caption}>胜负与警长</Text>
+        <Text accessibilityRole="header" style={type.headline}>02　胜负与警长</Text>
         <ToggleRow label="开启警长竞选" value={rules.sheriff} onChange={v => onSetRules({ ...rules, sheriff: v })} />
         <Divider />
         <ChoiceRow label="胜负条件" value={rules.win} options={[{ label: '屠边', value: 'edge' }, { label: '屠城', value: 'all' }]} onChange={v => onSetRules({ ...rules, win: v as Rules['win'] })} />
@@ -156,7 +156,7 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
         <Button title="查看特殊角色处理范围" variant="secondary" onPress={() => onOpenReference(manualRoles[0])} />
       </View> : null}
       {hasWitch || hasGuardSave || hasHunterPoison ? <View style={styles.group}>
-        <Text style={type.caption}>神职限制</Text>
+        <Text accessibilityRole="header" style={type.headline}>03　神职限制</Text>
         {hasWitch ? <>
           <ChoiceRow label="女巫自救" value={rules.selfSave} options={[{ label: '不可', value: 'never' }, { label: '首夜', value: 'first' }, { label: '始终', value: 'always' }]} onChange={v => onSetRules({ ...rules, selfSave: v as Rules['selfSave'] })} />
           <Divider />
@@ -260,6 +260,7 @@ export function RosterStep({ total, wolfCount, goodCount, thirdCount, board, dea
         <Text style={type.footnote}>盗宝大师本局归{deal.camp === 'wolf' ? '狼人' : '好人'}阵营。首夜私下把这 3 张底牌交给盗宝大师查看；开局后会写入主持记录。</Text>
         <Button title="重新洗牌" variant="secondary" onPress={onRedeal} />
       </View> : null}
+      <Text accessibilityRole="header" style={type.title2}>座位登记表</Text>
       <View style={[styles.seatList, responsive.isWideTablet && styles.seatListWide]}>
         <View style={styles.seatTableHead}><Text style={[styles.seatTableNumber, { width: seatNumberWidth }]}>座位</Text><Text style={[type.caption, styles.flex]}>玩家姓名 · 可不填</Text>{!progressiveIdentity ? <Text style={styles.seatTableRole}>身份</Text> : null}</View>
         {players.map((player, index) => (
