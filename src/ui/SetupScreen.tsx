@@ -310,8 +310,8 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
       <ScrollView ref={contentScroll} pointerEvents={profileSaving ? 'none' : 'auto'} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: Math.min(responsive.maxContentWidth, 960), alignSelf: 'center' }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
         <View style={styles.steps}>
           {(editingProfile ? ['名称与阵容', '桌规'] : ['板子', '桌规', '座位']).map((label, index) => (
-            <View key={label} style={styles.stepItem} accessibilityLabel={`第${index + 1}步 ${label}${index === step ? '，当前步骤' : index < step ? '，已完成' : ''}`}>
-              <View style={[styles.stepBar, index <= step && styles.stepBarActive]} />
+            <View key={label} style={[styles.stepItem, index === step && styles.currentStep]} accessibilityLabel={`第${index + 1}步 ${label}${index === step ? '，当前步骤' : index < step ? '，已完成' : ''}`}>
+              <Text style={styles.stepLabel}>{index === step ? '当前' : index < step ? '已完成' : '待办'}</Text>
               <View style={styles.stepCaption}><Text style={[styles.stepNumber, index === step && styles.stepLabelActive]}>{String(index + 1).padStart(2, '0')}</Text><Text style={[styles.stepLabel, index === step && styles.stepLabelActive]}>{label}</Text></View>
             </View>
           ))}

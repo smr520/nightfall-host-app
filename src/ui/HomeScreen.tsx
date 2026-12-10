@@ -46,7 +46,7 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
     </View>
     <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}>
       <View style={styles.heading}>
-        <Text accessibilityRole="header" style={type.display}>主持台</Text>
+        <View style={styles.flex}><Text style={styles.folio}>夜幕　／　现场桌册</Text><Text accessibilityRole="header" style={type.display}>主持台</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="查看全部复盘" onPress={() => onHistory()} style={({ pressed }) => [styles.historyButton, pressed && styles.pressed]}><Icon name="history" size={20} /><Text style={styles.historyButtonText}>复盘</Text></Pressable>
       </View>
 
@@ -87,7 +87,10 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
           <View style={styles.flex}><Text style={styles.eyebrow}>开局准备</Text><Text accessibilityRole="header" style={styles.newTitle}>新对局</Text><Text style={type.footnote}>{lastSetup ? '上次设置只用来预填，每次开局都要重新确认。' : '选好板子，按本桌约定开始。'}</Text></View>
           <Icon name="chevron-right" size={22} color={colors.textTertiary} />
         </View>
-        {!current && !lastSetup ? <Text style={styles.preparationText}>阵容  →  桌规  →  座位</Text> : null}
+        <Button title="新建一场对局" onPress={onNew} disabled={disabled} variant={active ? 'secondary' : 'primary'} />
+      </View>
+      <View style={styles.preferences}>
+        <Text style={styles.folio}>桌前设置</Text>
         {lastSetup ? <View testID="last-setup" style={styles.memory}>
           <View style={styles.memoryHead}><Icon name="history" size={18} color={colors.textSecondary} /><Text style={styles.memoryLabel}>上次开局已记住</Text></View>
           <Text style={styles.memoryTitle}>{lastSetup.boardName} · {lastSetup.roles.length} 人</Text>
@@ -100,12 +103,6 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
           <Text style={styles.schemeEdit}>调整</Text><Icon name="chevron-right" size={16} color={colors.textSecondary} />
         </Pressable>
         {preferenceError ? <InlineError>{preferenceError}</InlineError> : null}
-        <Button
-          title="新建一场对局"
-          onPress={onNew}
-          disabled={disabled}
-          variant={current && active ? 'secondary' : 'primary'}
-        />
       </View>
         </View>
 
@@ -117,7 +114,7 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
           <View style={styles.flex}><Text style={type.callout}>{game.name}</Text><Text style={styles.historyMeta}>{game.board} · {game.players.length} 人</Text></View>
           <Text style={[styles.result, game.winner === 'wolf' && styles.resultWolf, game.winner === 'good' && styles.resultGood]}>{winnerLabel(game.winner ?? 'draw').replace('阵营胜利', '胜')}</Text><Icon name="chevron-right" size={15} color={colors.textTertiary} />
         </Pressable>)}
-      </View> : null}
+      </View> : <View style={styles.recentSection}><Text accessibilityRole="header" style={styles.sectionTitle}>对局档案</Text><Text style={type.footnote}>还没有已结束的对局。结束主持后，可在这里按桌次复盘。</Text></View>}
         </View>
       </View>
       <View style={styles.footer}><Icon name="shield" size={13} color={colors.textTertiary} /><Text style={styles.footerText}>本机存档 · 身份默认隐藏</Text></View>
@@ -143,7 +140,9 @@ const styles = StyleSheet.create({
   dashboard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl },
   mainColumn: { flex: 1.45, minWidth: 0, gap: spacing.xl },
   sideColumn: { flex: 1, minWidth: 280, maxWidth: 440, gap: spacing.xl },
-  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 3, borderColor: colors.accentStrong, paddingTop: spacing.md },
+  folio: { ...type.caption, color: colors.accentStrong, fontWeight: '700', letterSpacing: 1 },
+  preferences: { gap: spacing.sm },
   historyButton: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 48, paddingHorizontal: 12, borderRadius: radius.full, backgroundColor: colors.surfaceAlt },
   historyButtonText: { ...type.footnote, color: colors.text },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
@@ -164,8 +163,8 @@ const styles = StyleSheet.create({
   undo: { minWidth: 72 },
   savedLine: { flexDirection: 'row', gap: 4, justifyContent: 'center', alignItems: 'center', marginTop: 5 },
   savedNote: { ...type.caption, fontSize: 11, fontWeight: '400' },
-  newGame: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, gap: spacing.lg },
-  newGameCompact: { backgroundColor: colors.surface, padding: 0 },
+  newGame: { padding: spacing.xl, borderLeftWidth: 5, borderColor: colors.accent, borderRadius: radius.lg, backgroundColor: colors.accentDim, gap: spacing.lg },
+  newGameCompact: { backgroundColor: colors.surface, padding: spacing.lg },
   newGameHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   memory: { gap: 6, padding: spacing.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, borderRadius: radius.md },
   memoryHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
@@ -178,7 +177,7 @@ const styles = StyleSheet.create({
   schemeLabel: { ...type.caption, fontSize: 11, fontWeight: '400' },
   schemeValue: { ...type.callout, marginTop: 3 },
   schemeEdit: { ...type.footnote, fontSize: 12 },
-  recentSection: { gap: 12 },
+  recentSection: { gap: spacing.md, borderTopWidth: 2, borderTopColor: colors.text, paddingTop: spacing.md },
   sectionTitle: { ...type.headline, fontSize: 16 },
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
   dateBlock: { width: 36, alignItems: 'center', gap: 2 },

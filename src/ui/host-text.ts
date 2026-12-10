@@ -23,7 +23,7 @@ const METRICS: Record<HostTextSize, HostTextMetrics> = {
   large: {
     headlineSize: 38,
     headlineLineHeight: 48,
-    scriptSize: 27,
+    scriptSize: 28,
     scriptLineHeight: 41,
     privateSize: 16,
     privateLineHeight: 25,
@@ -32,8 +32,8 @@ const METRICS: Record<HostTextSize, HostTextMetrics> = {
   xlarge: {
     headlineSize: 44,
     headlineLineHeight: 54,
-    scriptSize: 32,
-    scriptLineHeight: 48,
+    scriptSize: 36,
+    scriptLineHeight: 54,
     privateSize: 18,
     privateLineHeight: 29,
     operationSize: 16,

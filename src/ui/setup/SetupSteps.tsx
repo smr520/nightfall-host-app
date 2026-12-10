@@ -36,7 +36,7 @@ export function BoardStep({ editingProfile, board, total, name, players, error, 
   const support = boardSupport(board);
   return (
     <>
-      <View style={styles.stepHeading}><Text accessibilityRole="header" style={type.title}>{editingProfile ? '设置常用阵容' : '今晚打哪个板子？'}</Text><Text style={type.footnote}>选好阵容，再确认本桌规则。</Text></View>
+      <View style={styles.stepHeading}><Text accessibilityRole="header" style={type.title}>{editingProfile ? '设置常用阵容' : '选择本桌阵容'}</Text></View>
       <MotionPressable accessibilityRole="button" accessibilityLabel={`当前板子 ${board.name}，点击更换`} onPress={onOpenLibrary} style={styles.boardCard}>
         <View style={styles.rowBetween}>
           <View style={styles.flex}>
@@ -52,6 +52,7 @@ export function BoardStep({ editingProfile, board, total, name, players, error, 
         </View>
         {board.deck ? <Text style={type.footnote}>完整牌池已重新洗牌：{total} 张入座，其余扣作底牌。</Text> : null}
         {support.level !== 'verified' ? <Text style={styles.boardChangeHint}>{support.summary}</Text> : null}
+        <View style={styles.rowBetween}><Text style={styles.changeHint}>更换板子</Text><Icon name="chevron-right" size={18} color={colors.accent} /></View>
       </MotionPressable>
       <View style={styles.boardLinks}><Icon name="book" size={19} color={colors.textSecondary} /><View style={styles.flex}><Button title="查看当前板子介绍" variant="ghost" small onPress={onPreviewBoard} /></View></View>
       <Button title="自定义人数和角色" variant="secondary" onPress={onEditLineup} />

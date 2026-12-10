@@ -103,13 +103,14 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
         <Animated.View style={[styles.stageHead, stageMotion]}>
           <View style={styles.rowBetween}>
             <View style={styles.scriptEyebrow}><Icon name={night ? 'moon' : 'mic'} size={18} color={colors.clay} /><Text style={styles.scriptLabel}>主持人口播 · {info.title}</Text></View>
-            <Text style={styles.scriptPage}>{String(game.day).padStart(2, '0')}</Text>
+            <Text style={styles.scriptPage}>照读</Text>
           </View>
           <Text accessibilityRole="header" accessibilityLabel="本环节大字提示" style={[styles.speechHeadline, headlineTextStyle, (stage === 'dawn' || stage === 'dawn-announcement' || stage === 'hunter' || stage === 'shot' || stage === 'link') && styles.outcomeHeadline]}>{narration.headline}</Text>
           <View style={styles.scriptTextWrap}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptTextStyle]}>{narration.spoken}</Text></View>
         </Animated.View>
 
         <View style={styles.stepGuide}>
+          <Text style={styles.privateLabel}>主持人手记 · 请勿念出</Text>
           <Text accessibilityLabel="本步必须完成内容" selectable style={[styles.stepGuideText, ruleTextStyle]}>
             <Text style={styles.stepGuideInlineTitle}>本步必须完成 · </Text>{progress.check}
           </Text>

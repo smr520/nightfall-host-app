@@ -26,8 +26,8 @@ export function TopBar({ title, subtitle, onBack, right, large }: { title: strin
             </Pressable>
           ) : null}
           <View style={kit.topCenter}>
-            <Text style={[kit.topTitle, large && kit.topEyebrow]} numberOfLines={1}>{title}</Text>
-            {subtitle && !large ? <Text style={kit.topSubtitle} numberOfLines={1}>{subtitle}</Text> : null}
+            <Text style={[kit.topTitle, large && kit.topEyebrow]}>{title}</Text>
+            {subtitle && !large ? <Text style={kit.topSubtitle}>{subtitle}</Text> : null}
           </View>
           <View style={kit.topRight}>{right}</View>
         </View>
@@ -153,7 +153,8 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
             {p.seat === game.sheriff ? <Text style={[kit.badgeSheriff, isSelected && kit.seatSelectedText]}>警</Text> : null}
             {p.exposed ? <Text style={[kit.badgeExposed, isSelected && kit.seatSelectedText]}>痴</Text> : null}
             <Text style={[kit.seatNumber, dead && kit.seatNumberDead, isSelected && kit.seatSelectedText]}>{String(p.seat).padStart(2, '0')}</Text>
-            <Text style={[kit.seatName, isSelected && kit.seatSelectedText]} numberOfLines={1}>{p.name === '未命名玩家' ? '未命名' : p.name}</Text>
+            <Text style={[kit.seatName, isSelected && kit.seatSelectedText]}>{p.name === '未命名玩家' ? '未命名' : p.name}</Text>
+            {isSelected ? <Text style={[kit.seatState, kit.seatSelectedText]}>已选</Text> : null}
             {showRoles ? <Text style={[kit.seatRole, isWolf(p.role) && kit.seatRoleWolf, isSelected && kit.seatSelectedText]} numberOfLines={1}>{ROLES[p.role].short}</Text> : <Text style={[kit.seatState, dead && kit.seatStateDead, isSelected && kit.seatSelectedText]}>{dead ? '出局' : '存活'}</Text>}
           </NativePressable>
         );
@@ -247,7 +248,7 @@ export const kit = StyleSheet.create({
   button: { minHeight: 54, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: 14 },
   buttonSmall: { minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm },
   button_primary: { backgroundColor: colors.accent },
-  button_secondary: { backgroundColor: colors.surfaceAlt },
+  button_secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   button_ghost: { backgroundColor: 'transparent' },
   button_danger: { backgroundColor: colors.dangerDim },
   buttonDisabled: { opacity: 0.34 },
@@ -257,11 +258,11 @@ export const kit = StyleSheet.create({
   buttonTextDanger: { color: colors.danger },
   pressed: { opacity: 0.72 },
 
-  card: { backgroundColor: colors.surfaceAlt, borderRadius: radius.lg, padding: spacing.lg },
-  sectionLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs, marginTop: spacing.sm },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: spacing.lg },
+  sectionLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 2, borderColor: colors.accentStrong, paddingTop: spacing.sm, marginTop: spacing.sm },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: spacing.sm },
 
-  chip: { borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: colors.surfaceAlt },
+  chip: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: colors.surfaceAlt },
   chipText: { fontSize: 12, lineHeight: 18, fontWeight: '600', color: colors.textSecondary },
   chip_neutral: { backgroundColor: colors.surfaceAlt },
   chip_accent: { backgroundColor: colors.accentDim },
@@ -287,7 +288,7 @@ export const kit = StyleSheet.create({
   sheet: { maxHeight: '88%', backgroundColor: colors.bgSoft, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   sheetTablet: { width: '92%', maxWidth: 760, borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   sheetSafeArea: { flexShrink: 1 },
-  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: colors.surfaceHigh, alignSelf: 'center', marginTop: spacing.sm },
+  sheetHandle: { width: 48, height: 4, borderRadius: 2, backgroundColor: colors.accent, alignSelf: 'center', marginTop: spacing.sm },
   sheetHead: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.md },
   sheetSubtitle: { marginTop: 2 },
   sheetCloseButton: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center', marginTop: -spacing.sm, borderRadius: radius.full, backgroundColor: colors.surfaceAlt },
@@ -321,10 +322,10 @@ export const kit = StyleSheet.create({
   tabItem: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 2, paddingVertical: spacing.sm },
   tabIndicator: { position: 'absolute', top: 0, left: 0, width: 20, height: 2, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: colors.accent },
   tabLabel: { fontSize: 11, lineHeight: 17, textAlign: 'center', fontWeight: '500', color: colors.textTertiary },
-  tabLabelActive: { color: colors.accent },
+  tabLabelActive: { color: colors.accentStrong, fontWeight: '700', textDecorationLine: 'underline' },
   tabBadge: { position: 'absolute', top: 5, right: 10, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceHigh },
   tabBadgeText: { fontSize: 10, lineHeight: 14, color: colors.textSecondary, fontVariant: ['tabular-nums'], fontWeight: '600' },
-  listRow: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: spacing.md, gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
+  listRow: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: spacing.lg, gap: spacing.md, borderBottomWidth: 1, borderColor: colors.line },
   rowDisabled: { opacity: 0.4 },
   rowValue: { ...type.footnote, fontSize: 13, maxWidth: '36%', textAlign: 'right', color: colors.textTertiary },
   dangerText: { color: colors.danger },
