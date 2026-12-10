@@ -36,7 +36,7 @@ export function PlayerEventSheet({ notebook, visible, onChange, onClose }: {
       footer={<Button title="保存事件" onPress={save} disabled={!text.trim()} />}
     >
       <RoundStepper value={round} onChange={setRound} />
-      <Text style={styles.sectionTitle}>类型</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>类型</Text>
       <View style={styles.chipRow}>
         {EVENT_PHASES.map(item => (
           <MotionPressable
@@ -51,7 +51,7 @@ export function PlayerEventSheet({ notebook, visible, onChange, onClose }: {
           </MotionPressable>
         ))}
       </View>
-      <Text style={styles.sectionTitle}>发生了什么</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>发生了什么</Text>
       <TextInput
         accessibilityLabel="事件内容"
         value={text}

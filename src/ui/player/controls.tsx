@@ -23,8 +23,8 @@ export function SeatPicker({ count, value, onChange, prefix, emptyLabel }: {
   return (
     <View style={styles.pickerGrid}>
       {Array.from({ length: count }, (_, index) => index + 1).map(seat => (
-        <MotionPressable key={seat} accessibilityRole="button" accessibilityLabel={`${prefix} ${seat} 号`} accessibilityState={{ selected: value === seat }} onPress={() => onChange(seat)} style={({ pressed }) => [styles.pickerSeat, value === seat && styles.pickerSeatActive, pressed && { opacity: 0.65 }]}>
-          <Text style={[styles.pickerSeatText, value === seat && styles.pickerSeatTextActive]}>{seat}</Text>
+        <MotionPressable key={seat} popSelected={value === seat} accessibilityRole="button" accessibilityLabel={`${prefix} ${seat} 号`} accessibilityState={{ selected: value === seat }} onPress={() => onChange(seat)} style={({ pressed }) => [styles.pickerSeat, value === seat && styles.pickerSeatActive, pressed && { opacity: 0.65 }]}>
+          <Text style={[styles.pickerSeatText, value === seat && styles.pickerSeatTextActive]}>{seat}{value === seat ? ' ✓' : ''}</Text>
         </MotionPressable>
       ))}
       {emptyLabel ? (

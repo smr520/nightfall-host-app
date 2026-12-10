@@ -101,6 +101,11 @@ describe('玩家笔记界面', () => {
       restored = TestRenderer.create(<MotionProvider><PlayerScreen storage={player.storage} /></MotionProvider>);
       await Promise.resolve();
     });
+    const hidden = restored.root.findAllByType(Text).map(node => flattenText(node.props.children)).join('\n');
+    expect(hidden).toContain('笔记已遮蔽');
+    expect(hidden).not.toContain('预言家');
+    expect(hidden).not.toContain('4 号 → 7 号');
+    act(() => restored.root.findAll(node => node.props.accessibilityLabel === '查看我的笔记' && typeof node.props.onPress === 'function')[0].props.onPress());
     const restoredText = restored.root.findAllByType(Text).map(node => flattenText(node.props.children)).join('\n');
     expect(restoredText).toContain('4 号 → 7 号');
     expect(restoredText).toContain('预言家');

@@ -69,7 +69,7 @@ export function PlayerBoardPickerSheet({ visible, selectedId, onSelect, onClose 
                   <Chip>{board.playerCount} 人</Chip>
                   <Chip>{origins.includes('jingcheng') ? '京城大师赛' : origins.includes('netease') ? '网易官方' : '常规'}</Chip>
                 </View>
-                <Text style={styles.caption} numberOfLines={2}>{boardLine(board.roles)}</Text>
+                <Text style={styles.caption}>{boardLine(board.roles)}</Text>
               </View>
             </MotionPressable>
           );

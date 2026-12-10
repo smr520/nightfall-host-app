@@ -36,7 +36,7 @@ export function PlayerSeatSheet({ notebook, seat, onChange, onClose }: {
       {seat === null || !note ? null : <>
         <View style={styles.seatStatusBox}>
           <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitle}>座位状态</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>座位状态</Text>
             <Chip tone={note.eliminated ? 'danger' : 'success'}>{note.eliminated ? '已出局' : '在场'}</Chip>
           </View>
           <Text style={styles.footnote}>{note.eliminated ? '座位已划掉；身份判断和备注仍会保留。' : '观看或复盘时，可在这里直接把这个座位标记为出局。'}</Text>
@@ -64,7 +64,7 @@ export function PlayerSeatSheet({ notebook, seat, onChange, onClose }: {
           </View>
 
           <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitle}>这个座位的身份</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>这个座位的身份</Text>
             {note.roleGuess ? <Chip>{ROLES[note.roleGuess].name}</Chip> : null}
           </View>
           <Text style={styles.footnote}>选了具体角色会自动更新上面的粗判断；再改粗判断会清空具体角色。</Text>
@@ -72,7 +72,7 @@ export function PlayerSeatSheet({ notebook, seat, onChange, onClose }: {
           {note.roleGuess ? <Button title="清除具体身份" variant="ghost" small onPress={() => onChange(setSeatRoleGuess(notebook, seat, null))} /> : null}
           {rolePickerOpen ? <RoleChoiceList roles={roles} selected={note.roleGuess} onSelect={selectRole} query={query} onQueryChange={setQuery} showSearch={roles.length > 10} searchLabel="搜索本板身份" /> : null}
         </>}
-        <Text style={styles.sectionTitle}>{isOwn ? '我的记录' : `${seat} 号备注`}</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>{isOwn ? '我的记录' : `${seat} 号备注`}</Text>
         <TextInput
           accessibilityLabel={`${seat} 号备注`}
           value={note.note}

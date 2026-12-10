@@ -58,7 +58,7 @@ export function PlayerSkillSheet({ notebook, visible, onChange, onClose }: {
       footer={<Button title="保存技能记录" onPress={save} disabled={!skill.trim()} />}
     >
       <RoundStepper value={round} onChange={setRound} />
-      <Text style={styles.sectionTitle}>用了什么技能</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>用了什么技能</Text>
       <TextInput
         accessibilityLabel="技能名称"
         value={skill}
@@ -82,9 +82,9 @@ export function PlayerSkillSheet({ notebook, visible, onChange, onClose }: {
           </MotionPressable>
         ))}
       </View> : null}
-      <Text style={styles.sectionTitle}>目标（可选）</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>目标（可选）</Text>
       <SeatPicker count={notebook.playerCount} value={target} onChange={setTarget} prefix="技能目标" emptyLabel="无目标" />
-      <Text style={styles.sectionTitle}>结果或备注（可选）</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>结果或备注（可选）</Text>
       <TextInput
         accessibilityLabel="技能结果"
         value={result}

@@ -5,7 +5,7 @@ import { ROLES, isVillager } from '../../game/roles';
 import { EVENT_PHASE_LABELS, notebookMarkCounts, removeEvent, removeSkillUse, removeVote, SEAT_MARK_LABELS, SEAT_MARK_SHORT, setSummary, type EventPhase, type PlayerNotebook, type SeatMark } from '../../player/notes';
 import { PLAYER_ROLE_IDS } from '../../player/role-options';
 import { colors, spacing } from '../../theme';
-import { Button, Chip } from '../kit';
+import { Button, Chip, SectionRule } from '../kit';
 import { MotionPressable } from '../motion';
 import { useResponsive } from '../responsive';
 import { PlayerEventSheet } from './PlayerEventSheet';
@@ -87,7 +87,7 @@ export function PlayerBoard({ notebook, onChange, onReset }: {
         </View>
 
         <View style={styles.card}>
-          <View style={styles.sectionHead}><Text style={styles.sectionTitle}>座位判断</Text><Text style={styles.caption}>{counts.wolf} 个狼坑</Text></View>
+          <View style={styles.sectionHead}><SectionRule>座位判断</SectionRule><Text style={styles.caption}>{counts.wolf} 个狼坑</Text></View>
           <View style={styles.legend}>
             {marks.map(mark => (
               <View key={mark} style={styles.legendItem}><View style={[styles.legendDot, MARK_DOTS[mark]]} /><Text style={styles.legendText}>{SEAT_MARK_LABELS[mark]}</Text></View>
@@ -113,7 +113,8 @@ export function PlayerBoard({ notebook, onChange, onReset }: {
                     <Text style={[styles.seatCardNumber, note.eliminated && styles.seatCardNumberEliminated]}>{seat}</Text>
                     {note.note ? <View style={styles.seatCardNote} /> : null}
                   </View>
-                  {own ? <Text style={styles.seatCardRole}>{ROLES[notebook.ownRole].short} · 我</Text> : <Text style={[styles.seatCardMark, { color: MARK_COLORS[note.mark] }]} numberOfLines={1}>{shortMark || '—'}</Text>}
+                  {note.eliminated ? <Text style={styles.caption}>已出局</Text> : null}
+                  {own ? <Text style={styles.seatCardRole}>{ROLES[notebook.ownRole].short} · 我</Text> : <Text style={[styles.seatCardMark, { color: MARK_COLORS[note.mark] }]}>{shortMark || '—'}</Text>}
                 </MotionPressable>
               );
             })}

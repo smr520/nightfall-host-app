@@ -18,7 +18,7 @@ const OPTIONS: { role: AppRole; icon: IconName; title: string; description: stri
     role: 'player',
     icon: 'users',
     title: '我是玩家',
-    description: '记身份判断、票型、事件和自己的技能。',
+    description: '传阅身份牌，或打开自己的座位笔记。',
     hint: '笔记只给自己看，不读取主持对局',
   },
 ];
@@ -36,7 +36,7 @@ export function RoleGate({ onSelect, error }: { onSelect: (role: AppRole) => voi
       </View>
 
       <View style={styles.hero}>
-        <Text style={styles.eyebrow}>第一次使用</Text>
+        <Text style={styles.eyebrow}>选择这次坐在哪一席</Text>
         <Text accessibilityRole="header" style={styles.title}>你是主持人，还是玩家？</Text>
         <Text style={styles.subtitle}>两边的界面和数据分开保存，不会互相覆盖；之后可以随时切换。</Text>
       </View>
@@ -73,14 +73,14 @@ const styles = StyleSheet.create({
   brandName: { ...type.headline, letterSpacing: 1 },
   hero: { gap: spacing.sm },
   eyebrow: { ...type.caption, color: colors.textSecondary },
-  title: { ...type.title, fontSize: 34, lineHeight: 44, letterSpacing: -0.6 },
+  title: { ...type.title, letterSpacing: -0.6 },
   subtitle: { ...type.body, color: colors.textSecondary, maxWidth: 520 },
   options: { gap: spacing.md },
   optionsWide: { flexDirection: 'row', alignItems: 'stretch' },
   option: { minHeight: 132, flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   optionWide: { flex: 1 },
   optionIcon: { width: 52, height: 52, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
-  optionTitle: { ...type.title2, fontSize: 21 },
+  optionTitle: { ...type.title2 },
   optionDescription: { ...type.body, marginTop: 3 },
   optionHint: { ...type.footnote, fontSize: 12, marginTop: 4 },
   pressed: { opacity: 0.72 },

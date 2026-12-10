@@ -26,9 +26,9 @@ export function PlayerVoteSheet({ notebook, visible, onChange, onClose }: {
   return (
     <Sheet visible={visible} onClose={onClose} title="记录一票" subtitle="只记给自己看，可随时删除" footer={<Button title="保存这一票" onPress={save} disabled={voter === null || target === undefined} />}>
       <RoundStepper value={round} onChange={setRound} />
-      <Text style={styles.sectionTitle}>谁投的</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>谁投的</Text>
       <SeatPicker count={notebook.playerCount} value={voter ?? undefined} onChange={value => { if (value !== null) setVoter(value); }} prefix="投票人" />
-      <Text style={styles.sectionTitle}>投给谁</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>投给谁</Text>
       <SeatPicker count={notebook.playerCount} value={target} onChange={value => setTarget(value)} prefix="得票人" emptyLabel="弃票" />
       {error ? <InlineError>{error}</InlineError> : null}
     </Sheet>

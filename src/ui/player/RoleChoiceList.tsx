@@ -41,6 +41,7 @@ export function RoleChoiceList({ roles = PLAYER_ROLE_IDS, selected, onSelect, qu
                     key={role}
                     accessibilityRole="button"
                     accessibilityLabel={`${accessibilityPrefix} ${ROLES[role].name}`}
+                    popSelected={selected === role}
                     accessibilityState={{ selected: selected === role }}
                     onPress={() => onSelect(role)}
                     style={({ pressed }) => [styles.roleChip, selected === role && styles.roleChipActive, pressed && { opacity: 0.65 }]}
