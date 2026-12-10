@@ -104,7 +104,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
         </Animated.View> : null}
         <Animated.View style={[styles.stageHead, stageMotion]}>
           <View style={styles.rowBetween}>
-            <View style={styles.scriptEyebrow}><Icon name={night ? 'moon' : 'mic'} size={18} color={colors.clay} /><Text style={styles.scriptLabel}>主持人口播 · {info.title}</Text></View>
+            <View style={styles.scriptEyebrow}><Icon name={night ? 'moon' : 'mic'} size={18} color={colors.accent} /><Text style={styles.scriptLabel}>主持人口播 · {info.title}</Text></View>
             <Text style={styles.scriptPage}>照读</Text>
           </View>
           <Text accessibilityRole="header" accessibilityLabel="本环节大字提示" style={[styles.speechHeadline, headlineTextStyle, (stage === 'dawn' || stage === 'dawn-announcement' || stage === 'hunter' || stage === 'shot' || stage === 'link') && styles.outcomeHeadline]}>{narration.headline}</Text>

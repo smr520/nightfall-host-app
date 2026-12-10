@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
   legendDot: { width: 8, height: 8, borderRadius: 4 },
   markWolf: { backgroundColor: colors.wolf },
   markGood: { backgroundColor: colors.success },
-  markGod: { backgroundColor: colors.clay },
+  markGod: { backgroundColor: colors.accent },
   markVillager: { backgroundColor: colors.textSecondary },
   markUnknown: { backgroundColor: colors.line },
   boardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

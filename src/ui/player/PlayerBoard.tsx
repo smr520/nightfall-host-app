@@ -19,7 +19,7 @@ const MARK_COLORS: Record<SeatMark, string> = {
   unknown: colors.textTertiary,
   wolf: colors.wolf,
   good: colors.success,
-  god: colors.clay,
+  god: colors.accent,
   villager: colors.textSecondary,
 };
 const MARK_DOTS: Record<SeatMark, object> = {

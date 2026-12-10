@@ -113,7 +113,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 620,
     show: false,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F5F7FC',
     title: '夜幕 · 主持助手',
     autoHideMenuBar: true,
     webPreferences: {
