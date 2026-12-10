@@ -6,7 +6,7 @@ import type { Action, Game } from '../../game/types';
 import { tableRules } from '../../game/table-rules';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
 import { colors, radius, spacing, type } from '../../theme';
-import { Button, Card, Chip, Divider, SeatGrid, Segmented } from '../kit';
+import { Button, Card, Chip, Divider, SeatGrid, SectionRule, Stat, Segmented } from '../kit';
 import { SpeechTimer } from './SpeechTimer';
 
 export type VoteEntryDraft = {
@@ -63,8 +63,14 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
       <SpeechTimer game={game} clock={speechClock} eligibleSeats={vote.candidates} label="PK 发言" />
     </> : <>
       {vote.round > 1 ? <Button title="PK 发言计时" variant="ghost" small onPress={() => patch({ pkSpeaking: true })} /> : null}
+      <View style={styles.heading}>
+        <Stat label="已登记" value={String(vote.voters.length - unrecorded.length)} />
+        <Stat label="待登记" value={String(unrecorded.length)} />
+      </View>
+      <SectionRule>登记方式</SectionRule>
       <Segmented options={[{ label: '逐人录票', value: 'individual' }, { label: '按得票人录票', value: 'group' }]} value={draft.voteMode} onChange={voteMode => patch({ voteMode, selected: null, voter: null, batchVoters: [] })} />
       {draft.voteMode === 'individual' ? <>
+        <Text accessibilityRole="header" style={type.title2}>{activeVoter === null ? '核对票型' : `投票人　${activeVoter} 号`}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.voters}>
           {vote.voters.map(seat => {
             const recorded = vote.ballots[seat] !== undefined;
@@ -94,6 +100,7 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
         {vote.kind === 'exile' && !allowExileSelfVote ? <Text style={type.footnote}>本桌禁止自投，当前得票人不会出现在可选的投票人中。</Text> : null}
         <Text style={type.footnote}>按现场举手情况多选，再一次确认。已录玩家可重新选择，更新其原票；警长票权自动计算。</Text>
       </>}
+      <SectionRule>弃票处理</SectionRule>
       {unrecorded.length ? <Button title={`其余 ${unrecorded.length} 人全部弃票`} small variant="ghost" onPress={remainingAbstain} /> : null}
     </>}
     <View style={styles.totals}>{tally(game).map(item => <Chip key={item.seat} tone={item.votes > 0 ? 'accent' : 'neutral'}>{item.seat} 号 {item.votes} 票</Chip>)}</View>

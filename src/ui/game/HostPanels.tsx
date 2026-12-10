@@ -5,7 +5,7 @@ import { alive, seatName, type NightCallActorStatus } from '../../game/engine';
 import { canHandOffBadge, winnerLabel } from '../../game/host-ui';
 import { ROLES, isWolf } from '../../game/roles';
 import type { Action, Game, Stage } from '../../game/types';
-import { Button, Card, Chip, Divider, SeatGrid } from '../kit';
+import { SectionRule, SeatToken, Button, Card, Chip, Divider, SeatGrid } from '../kit';
 import { causeLabel } from '../labels';
 import { type } from '../../theme';
 import { styles } from './styles';
@@ -114,15 +114,15 @@ export function PendingPanel({ game, pending, selected, onSelect, showRoles }: {
 export function EndedPanel({ game }: { game: Game }) {
   return (
     <Card style={styles.panel}>
-      <Text style={type.caption}>结果</Text>
+      <SectionRule>终局 · 胜负裁定</SectionRule>
       <Text style={styles.resultTitle}>{game.winner ? winnerLabel(game.winner) : '主持结束本局'}</Text>
       <Text style={type.footnote}>{game.endReason}</Text>
       <Divider />
-      <Text style={type.caption}>身份公开</Text>
+      <SectionRule>身份公开</SectionRule>
       {game.players.map(player => (
         <View key={player.seat} style={styles.rosterRow}>
-          <Text style={styles.rosterSeat}>{player.seat}</Text>
-          <Text style={[styles.flex, type.body]} numberOfLines={1}>{player.name}</Text>
+          <SeatToken seat={player.seat} muted={!player.alive} />
+          <Text style={[styles.flex, type.body]}>{player.name}</Text>
           <Text style={[styles.rosterRole, isWolf(player.role) && styles.rosterRoleWolf]}>{ROLES[player.role].name}</Text>
           <Text style={styles.rosterDeath}>{player.alive ? '存活' : causeLabel(player.death?.cause)}</Text>
         </View>

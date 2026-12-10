@@ -3,12 +3,14 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Platform } from 'react-native';
 import { colors } from '../theme';
 
+export const iconSize = { small: 16, regular: 22, large: 28 } as const;
+
 export type IconName = 'home' | 'book' | 'sliders' | 'chevron-right' | 'arrow-left' | 'plus' | 'check'
   | 'clock' | 'history' | 'moon' | 'sun' | 'users' | 'play' | 'pause' | 'undo' | 'redo' | 'eye'
   | 'eye-off' | 'close' | 'settings' | 'copy' | 'note' | 'search' | 'shield' | 'archive' | 'more' | 'mic';
 
 /** One quiet, consistent set of 24-point line icons; all labels live on their controls. */
-export function Icon({ name, size = 22, color = colors.text, strokeWidth = 1.7 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
+export function Icon({ name, size = iconSize.regular, color = colors.text, strokeWidth = 1.7 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
   const paths: Partial<Record<IconName, string>> = {
     home: 'M3 10.5 12 3l9 7.5M5 9v12h5v-7h4v7h5V9',
     book: 'M12 5v16M12 5C9 3 5 3 2.5 4.5v15C5 18 9 18 12 20c3-2 7-2 9.5-.5v-15C19 3 15 3 12 5Z',

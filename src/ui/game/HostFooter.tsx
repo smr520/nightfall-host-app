@@ -215,7 +215,7 @@ export function HostFooter({ game, stage, draft, activeVoter, voteRecorded, canU
       </View> : null}
       <View testID="host-action-row" style={styles.footerRow}>
         <Button title={primaryLabel || '继续'} onPress={primary} disabled={primaryDisabled} style={styles.primaryAction} />
-        {secondary ? <Button title={secondary.label} variant="secondary" onPress={secondary.run} style={styles.secondaryAction} /> : null}
+        {secondary ? <Button title={secondary.label} variant={voting ? 'ghost' : 'secondary'} onPress={secondary.run} style={styles.secondaryAction} /> : null}
       </View>
     </View>
   );

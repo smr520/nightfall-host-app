@@ -4,7 +4,7 @@ import { colors, spacing, type } from '../../theme';
 import { ruleSummary } from '../../game/config';
 import { alive } from '../../game/engine';
 import type { Game } from '../../game/types';
-import { Button, Chip, ListRow } from '../kit';
+import { Button, Chip, ListRow, PageHeader, SectionRule } from '../kit';
 import { phaseLabel, stageInfo } from '../labels';
 import { Icon } from '../Icon';
 import { MotionPressable } from '../motion';
@@ -29,10 +29,7 @@ export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo,
   const responsive = useResponsive();
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}>
-      <View style={styles.head}>
-        <Text style={type.title}>更多</Text>
-        <Text style={type.footnote}>对局信息与操作</Text>
-      </View>
+      <PageHeader title="更多" note="本桌档案与现场工具" />
 
       <View style={styles.panel}>
         <View style={styles.infoRow}><Text style={styles.gameName}>{game.name}</Text><Chip tone="accent">{phaseLabel(game)}</Chip></View>
@@ -47,7 +44,7 @@ export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo,
       </View>
 
       <View style={styles.list}>
-        <Text style={styles.groupLabel}>现场工具</Text>
+        <SectionRule>现场工具</SectionRule>
         {onOpenReference ? <ListRow label="规则与角色图鉴" hint="备用查阅，仅显示本局角色" onPress={onOpenReference} /> : null}
         {onOpenSupport && supportTaskCount > 0 && game.stage !== 'ended' ? <ListRow label={`本局技能处理清单 · ${supportTaskCount} 项`} hint="核对部分自动或主持人处理技能，并把本次结果写入记录" onPress={onOpenSupport} /> : null}
         {onOpenTools && game.stage !== 'ended' ? <ListRow label="自爆与人工裁定" hint={game.stage === 'discussion' ? '现场特例、特殊出局和状态修正' : '白天发言阶段可用；夜间出局请使用天亮复核'} disabled={game.stage !== 'discussion'} onPress={onOpenTools} /> : null}
@@ -56,7 +53,7 @@ export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo,
       </View>
 
       <View style={styles.list}>
-        <Text style={styles.groupLabel}>对局管理</Text>
+        <SectionRule>对局管理</SectionRule>
         {game.stage !== 'ended' ? <ListRow label="主持裁定结束本局" hint={game.pending.length ? `仍有 ${game.pending.length} 项待办；结束前必须明确放弃` : game.rules.flow?.manualVictory ? '本局由主持人确认胜负，选择获胜阵营并写入复盘' : '提前结束并写入复盘'} onPress={onFinish} /> : null}
         <ListRow label="移除本局" hint="移除前会先备份" tone="danger" onPress={onReset} />
       </View>

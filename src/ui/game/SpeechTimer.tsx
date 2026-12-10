@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Game } from '../../game/types';
 import { colors, radius, spacing, type } from '../../theme';
-import { Button } from '../kit';
+import { Button, SectionRule } from '../kit';
 import { Icon } from '../Icon';
 import { MotionPressable } from '../motion';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
@@ -22,9 +22,10 @@ export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingl
   const title = eligible ? label ? `${speaker} 号 · ${label}` : `${speaker} 号发言` : label ?? '发言计时';
   const timeLabel = running ? '计时中' : remaining === 0 ? '时间到' : eligible ? '已暂停' : '请先点选发言人';
   return <View style={styles.root}>
+    <SectionRule>发言计时台</SectionRule>
     <View style={styles.head}><Text style={[type.headline, styles.flex]}>{title}</Text><Icon name="clock" size={18} color={colors.textTertiary} /></View>
     <View style={styles.clockFace}>
-      <Text accessibilityLabel="发言剩余时间" maxFontSizeMultiplier={1.5} style={[styles.time, remaining === 0 && styles.expired]}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</Text>
+      <Text accessibilityLabel="发言剩余时间" style={[styles.time, remaining === 0 && styles.expired]}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</Text>
       <View style={styles.clockStatus}><View style={[styles.statusDot, running && styles.statusDotRunning, remaining === 0 && styles.statusDotExpired]} /><Text style={[styles.statusText, remaining === 0 && styles.expired]}>{timeLabel}</Text></View>
     </View>
     <View style={styles.seatHead}><Text style={styles.seatLabel}>发言座位</Text><Pressable accessibilityRole="button" accessibilityLabel={direction === 1 ? '发言方向：顺号' : '发言方向：逆号'} onPress={clock.toggleDirection} style={styles.directionButton}><Text style={styles.directionText}>{direction === 1 ? '发言方向：顺号' : '发言方向：逆号'}</Text><Icon name="redo" size={14} color={colors.textSecondary} /></Pressable></View>
@@ -39,7 +40,7 @@ export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingl
 const styles = StyleSheet.create({
   root: { gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  clockFace: { alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.lg, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm },
+  clockFace: { alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.lg, backgroundColor: colors.accentDim, borderLeftWidth: 4, borderColor: colors.accent, borderRadius: radius.sm },
   time: { ...type.numeric, fontSize: 52, lineHeight: 64, fontWeight: '500', letterSpacing: -1.5 },
   clockStatus: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.textTertiary },

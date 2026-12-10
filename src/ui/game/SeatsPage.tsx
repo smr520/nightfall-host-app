@@ -5,7 +5,7 @@ import { alive, nightIdentitySeats } from '../../game/engine';
 import { ROLES } from '../../game/roles';
 import { ROLE_REFERENCE } from '../../game/role-reference';
 import type { Game, Player } from '../../game/types';
-import { Button, Chip, Divider, SeatGrid, Sheet, SwitchRow } from '../kit';
+import { Button, Chip, Divider, PageHeader, SectionRule, SeatGrid, Stat, Sheet, SwitchRow } from '../kit';
 import { causeLabel } from '../labels';
 import { useResponsive } from '../responsive';
 import { Icon } from '../Icon';
@@ -25,11 +25,7 @@ export function SeatsPage({ game, showRoles, onToggleRoles }: { game: Game; show
   const responsive = useResponsive();
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}>
-      <View style={styles.head}>
-        <Text style={type.title}>座位</Text>
-        <Text style={type.footnote}>{game.players.length} 个座位 · 点选查看本局状态</Text>
-      </View>
-
+      <PageHeader title="座位" note={`${game.players.length} 个座位 · 点选查看本局状态`} />
       <View style={styles.summary}>
         <View style={styles.summaryRow}>
           <Stat label="在场" value={`${alive(game).length}`} />
@@ -53,7 +49,12 @@ export function SeatsPage({ game, showRoles, onToggleRoles }: { game: Game; show
       </View> : null}
 
       <View style={styles.seats}>
-        <SeatGrid game={game} selected={openSeat} onSelect={seat => setOpenSeat(seat)} showRoles={showRoles} tapDead />
+        <SectionRule>在场座位</SectionRule>
+        <SeatGrid filter={p => p.alive} game={game} selected={openSeat} onSelect={seat => setOpenSeat(seat)} showRoles={showRoles} tapDead />
+        {dead.length > 0 ? <>
+          <SectionRule>出局座位</SectionRule>
+          <SeatGrid filter={p => !p.alive} game={game} selected={openSeat} onSelect={setOpenSeat} showRoles={showRoles} tapDead />
+        </> : null}
         <View style={styles.privateHint}><Icon name="shield" size={15} color={colors.textTertiary} /><Text style={styles.hint}>点座位查看身份与出局原因，仅主持人可见。</Text></View>
       </View>
 
@@ -91,25 +92,11 @@ function PlayerDetail({ game, player }: { game: Game; player: Player }) {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: 'danger' | 'gold' }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={[styles.statValue, tone === 'danger' && styles.statDanger, tone === 'gold' && styles.statGold]}>{value}</Text>
-      <Text style={type.caption}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.huge, gap: spacing.xl },
-  head: { gap: spacing.sm },
   flex: { flex: 1, minWidth: 0 },
   summary: { paddingVertical: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
-  stat: { flexGrow: 1, flexBasis: '25%', minWidth: 64, alignItems: 'flex-start', gap: spacing.sm },
-  statValue: { ...type.numeric, fontSize: 26, lineHeight: 34, fontWeight: '500' },
-  statDanger: { color: colors.danger },
-  statGold: { color: colors.gold },
   visibility: { paddingBottom: spacing.xs },
   identityRecord: { gap: spacing.sm, padding: spacing.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, borderRadius: 8, backgroundColor: colors.surfaceAlt },
   identityRecordHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },

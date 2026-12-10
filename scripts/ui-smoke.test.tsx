@@ -712,9 +712,9 @@ describe('host screen UI regression', () => {
     act(() => tab('座位').props.onPress());
     expect(app.text()).toContain('点座位查看身份与出局原因');
     act(() => tab('记录').props.onPress());
-    expect(app.text()).toContain('带“公开”标记的内容可播报给玩家');
+    expect(app.text()).toContain('只有标为公开的句子可播报');
     act(() => tab('更多').props.onPress());
-    expect(app.text()).toContain('对局信息与操作');
+    expect(app.text()).toContain('本桌档案与现场工具');
     act(() => tab('主持').props.onPress());
     expect(app.button('开始放逐投票')).toBeDefined();
     await flush(); act(() => app.renderer.unmount());
@@ -867,8 +867,7 @@ describe('host screen UI regression', () => {
     act(() => logTab.props.onPress());
     const labels = app.renderer.root.findAllByType(Text).map(node => Array.isArray(node.props.children) ? node.props.children.join('') : String(node.props.children));
     expect(labels).toContain('第 1 夜 · 行动汇总');
-    expect(labels).toContain('第 1 夜');
-    expect(labels).toContain('第 1 天');
+    expect(labels).toEqual(expect.arrayContaining([expect.stringMatching(/^第 1 夜 · \d+ 条$/), expect.stringMatching(/^第 1 天 · \d+ 条$/)]));
     expect(labels.some(label => label.includes('天夜间行动'))).toBe(false);
     await flush(); act(() => app.renderer.unmount());
   });

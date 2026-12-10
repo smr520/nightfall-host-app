@@ -61,6 +61,22 @@ export function SectionLabel({ children, right }: { children: React.ReactNode; r
   return <View style={kit.sectionLabel}><Text style={type.caption}>{children}</Text>{right}</View>;
 }
 
+export function PageHeader({ title, note }: { title: string; note: string }) {
+  return <View style={kit.pageHead}><Text accessibilityRole="header" style={type.title}>{title}</Text><Text style={type.footnote}>{note}</Text></View>;
+}
+
+export function SectionRule({ children }: { children: React.ReactNode }) {
+  return <View style={kit.sectionLabel}><Text accessibilityRole="header" style={type.headline}>{children}</Text></View>;
+}
+
+export function Stat({ label, value, tone }: { label: string; value: string; tone?: 'danger' | 'gold' }) {
+  return <View style={kit.stat}><Text style={[type.numeric, tone && { color: colors[tone] }]}>{value}</Text><Text style={type.caption}>{label}</Text></View>;
+}
+
+export function SeatToken({ seat, muted = false }: { seat: number; muted?: boolean }) {
+  return <Text style={[kit.seatToken, muted && kit.seatNumberDead]}>{String(seat).padStart(2, '0')}</Text>;
+}
+
 export function Divider({ inset = 0 }: { inset?: number }) {
   return <View style={[kit.divider, { marginLeft: inset }]} />;
 }
@@ -101,7 +117,7 @@ export function Sheet({ visible, onClose, onRequestClose, contentKey, title, sub
           <View style={kit.sheetHandle} />
           <View style={[kit.sheetHead, { paddingHorizontal: responsive.gutter }]}>
             <View style={kit.flex}>
-              <Text style={type.title2}>{title}</Text>
+              <Text accessibilityRole="header" style={type.title2}>{title}</Text>
               {subtitle ? <Text style={[type.footnote, kit.sheetSubtitle]}>{subtitle}</Text> : null}
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="关闭" onPress={onClose} hitSlop={hitSlop} style={kit.sheetCloseButton}><Icon name="close" size={20} /></Pressable>
@@ -155,7 +171,8 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
             <Text style={[kit.seatNumber, dead && kit.seatNumberDead, isSelected && kit.seatSelectedText]}>{String(p.seat).padStart(2, '0')}</Text>
             <Text style={[kit.seatName, isSelected && kit.seatSelectedText]}>{p.name === '未命名玩家' ? '未命名' : p.name}</Text>
             {isSelected ? <Text style={[kit.seatState, kit.seatSelectedText]}>已选</Text> : null}
-            {showRoles ? <Text style={[kit.seatRole, isWolf(p.role) && kit.seatRoleWolf, isSelected && kit.seatSelectedText]} numberOfLines={1}>{ROLES[p.role].short}</Text> : <Text style={[kit.seatState, dead && kit.seatStateDead, isSelected && kit.seatSelectedText]}>{dead ? '出局' : '存活'}</Text>}
+            {showRoles ? <Text style={[kit.seatRole, isWolf(p.role) && kit.seatRoleWolf, isSelected && kit.seatSelectedText]}>{ROLES[p.role].short}</Text> : null}
+            <Text style={[kit.seatState, dead && kit.seatStateDead, isSelected && kit.seatSelectedText]}>{dead ? '出局' : '存活'}</Text>
           </NativePressable>
         );
       })}
@@ -231,6 +248,9 @@ export function InlineError({ children }: { children: React.ReactNode }) {
 
 export const kit = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  pageHead: { gap: spacing.xs, paddingTop: spacing.md, borderTopWidth: 3, borderColor: colors.accentStrong },
+  stat: { flexGrow: 1, minWidth: 64, gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.accentDim },
+  seatToken: { ...type.numeric, minWidth: 48, paddingVertical: spacing.xs, textAlign: 'center', backgroundColor: colors.accentDim },
   flex: { flex: 1 },
   topBar: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.sm, backgroundColor: colors.bg },
   topBarInner: { width: '100%', alignSelf: 'center' },

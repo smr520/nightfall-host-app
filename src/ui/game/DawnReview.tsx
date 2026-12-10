@@ -5,7 +5,7 @@ import { DAWN_CAUSES } from '../../game/flow';
 import { isWolf } from '../../game/roles';
 import type { Action, Cause, Game } from '../../game/types';
 import { colors, radius, spacing, type } from '../../theme';
-import { Button, Card, Divider, SeatGrid } from '../kit';
+import { Button, Card, Divider, SeatGrid, SectionRule } from '../kit';
 import { causeLabel } from '../labels';
 
 export type DawnReviewDraft = { selectedDeaths: number[]; causes: Record<number, Cause>; reason: string };
@@ -35,10 +35,13 @@ export function DawnReview({ game, draft, onChange, doAction }: { game: Game; dr
   const preview = reviewing ? { ...game, night: { ...game.night, manualDeaths: deaths } } : game;
   const inspected = game.players.find(player => player.seat === game.night.inspect);
   return <Card style={styles.panel}>
+    <SectionRule>{game.stage === 'dawn-announcement' ? '03　准备公布' : reviewing && dawnDraftNeedsConfirmation(game, draft) ? '01　待核对' : '02　核实结果'}</SectionRule>
+    <View style={styles.note}>
     <Text style={styles.label}>私密结算 · 不要直接念出原因</Text>
-    <Text style={type.title2}>{getNightAnnouncement(preview)}</Text>
+
     <Text style={type.footnote}>{deaths.length ? deaths.map(death => `${death.seat} 号 · ${causeLabel(death.cause)}`).join('　') : '昨夜无人出局。'}</Text>
     {inspected ? <Text style={type.footnote}>预言家查验：{seatName(game, inspected.seat)} → {isWolf(inspected.role) ? '狼人' : '好人'}</Text> : null}
+    </View>
     {game.stage === 'dawn' && game.rules.flow?.manualDawn ? <>
       <Divider /><Text style={type.headline}>主持人确认昨夜名单</Text>
       <Text style={type.footnote}>点选应当出局的座位，并核对出局原因。全部取消表示平安夜。原因会影响猎人等出局技能。</Text>
@@ -48,6 +51,9 @@ export function DawnReview({ game, draft, onChange, doAction }: { game: Game; dr
       <Button title={game.night.manualDeaths ? '更新昨夜出局名单' : '确认昨夜出局名单'} variant="secondary" disabled={!!reason.trim() && reason.trim().length < 2} onPress={() => doAction({ type: 'set-dawn-deaths', deaths: dawnDraftDeaths(draft), reason: reason.trim() || '已按赛前桌规核对' })} />
       {game.night.manualDeaths ? <Text style={type.footnote}>{dawnDraftNeedsConfirmation(game, draft) ? '名单或原因已修改，请先更新确认，再继续结算。' : `已复核：${game.night.manualReason}`}</Text> : null}
     </> : null}
+    <SectionRule>公布用语</SectionRule>
+    <Text style={type.footnote}>{game.stage === 'dawn-announcement' ? '按上方主持词公布' : '预览 · 按本桌流程到公布环节后再念'}</Text>
+    <Text style={type.title2}>{getNightAnnouncement(preview)}</Text>
   </Card>;
 }
-const styles = StyleSheet.create({ panel: { gap: spacing.md }, label: { ...type.caption, color: colors.gold }, note: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingTop: spacing.md, gap: spacing.sm }, causeRow: { gap: spacing.sm }, causes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, cause: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, input: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16, backgroundColor: colors.surfaceAlt } });
+const styles = StyleSheet.create({ panel: { gap: spacing.md }, label: { ...type.caption, color: colors.gold }, note: { padding: spacing.md, backgroundColor: colors.wolfDim, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingTop: spacing.md, gap: spacing.sm }, causeRow: { gap: spacing.sm }, causes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, cause: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, input: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16, backgroundColor: colors.surfaceAlt } });

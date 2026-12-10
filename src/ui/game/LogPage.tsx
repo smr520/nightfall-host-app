@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, type } from '../../theme';
 import { ROLES } from '../../game/roles';
 import type { Game } from '../../game/types';
-import { Chip } from '../kit';
+import { Chip, PageHeader, SectionRule } from '../kit';
 import { eventPeriodLabel, stageInfo } from '../labels';
 import { useResponsive } from '../responsive';
 
@@ -17,7 +17,7 @@ export function LogPage({ game }: { game: Game }) {
       group.events.push(event);
       map.set(label, group);
     }
-    return [...map.values()].sort((a, b) => b.day - a.day || (a.label.endsWith('夜') ? 1 : -1)).map(group => ({ ...group, events: [...group.events] }));
+    return [...map.values()].sort((a, b) => b.day - a.day || Number(a.label.endsWith('夜')) - Number(b.label.endsWith('夜'))).map(group => ({ key: group.label, data: group.events }));
   }, [game.events]);
 
   const actions = [
@@ -30,11 +30,8 @@ export function LogPage({ game }: { game: Game }) {
   ].filter((item): item is { label: string; value: number | null } => !!item);
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}>
-      <View style={styles.head}>
-        <Text style={type.title}>记录</Text>
-        <Text style={type.footnote}>带“公开”标记的内容可播报给玩家</Text>
-      </View>
+    <SectionList sections={groups} keyExtractor={event => String(event.id)} stickySectionHeadersEnabled={false} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}
+      ListHeaderComponent={<View style={styles.head}><PageHeader title="记录" note="按昼夜查找；只有标为公开的句子可播报。" />
 
       <View style={styles.panel}>
         <View style={styles.rowBetween}>
@@ -48,27 +45,21 @@ export function LogPage({ game }: { game: Game }) {
         ) : <Text style={type.footnote}>本夜还没有记录任何行动。</Text>}
       </View>
 
-      {groups.map(group => (
-        <View key={group.label} style={styles.group}>
-          <Text style={styles.groupTitle}>{group.label}</Text>
-          <View style={styles.eventList}>
-            {group.events.map((event, index) => (
-              <View key={event.id} style={[styles.event, index > 0 && styles.eventDivider]}>
+      </View>}
+      renderSectionHeader={({ section }) => <SectionRule>{section.key} · {section.data.length} 条</SectionRule>}
+      renderItem={({ item: event }) => (
+              <View style={[styles.eventList, styles.event]}>
                 <View style={styles.eventHead}>
                   <Text style={styles.eventTime}>{new Date(event.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</Text>
                   <Text style={styles.eventStage}>{stageInfo(event.stage).short}</Text>
-                  {event.publicText ? <Chip tone="success">公开</Chip> : null}
+                  <Chip>{event.publicText === event.text ? '公开' : '主持记录'}</Chip>
                 </View>
                 <Text style={styles.eventText}>{event.text}</Text>
-                {event.publicText && event.publicText !== event.text ? <Text style={styles.eventPublic}>播报：{event.publicText}</Text> : null}
+                {event.publicText && event.publicText !== event.text ? <Text style={styles.eventPublic}>公开播报：{event.publicText}</Text> : null}
               </View>
-            ))}
-          </View>
-        </View>
-      ))}
-
-      {game.stage === 'ended' ? <Text style={styles.footer}>对局已结束，可以在复盘里查看完整身份表。</Text> : null}
-    </ScrollView>
+      )}
+      ListFooterComponent={game.stage === 'ended' ? <Text style={styles.footer}>对局已结束，可以在复盘里查看完整身份表。</Text> : undefined}
+    />
   );
 }
 

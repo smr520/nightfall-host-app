@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { hostTaskLogText, hostTasks, type HostTask } from '../../game/host-tasks';
 import type { Action, Game } from '../../game/types';
 import { colors, radius, spacing, type } from '../../theme';
-import { Button, Card, InlineError, Sheet } from '../kit';
+import { Button, Card, InlineError, SectionRule, Sheet } from '../kit';
 
 export function HostSupportSheet({
   game,
@@ -48,8 +48,10 @@ export function HostSupportSheet({
       </View>
       {feedback ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text> : null}
       {error ? <InlineError>{error}</InlineError> : null}
-      {tasks.map(task => (
+      <SectionRule>逐项核对</SectionRule>
+      {tasks.map((task, index) => (
         <Card key={task.role} style={styles.card}>
+          <Text style={styles.meta}>任务 {index + 1} / {tasks.length}</Text>
           <View style={styles.head}>
             <View style={styles.flex}>
               <Text accessibilityRole="header" style={type.headline}>{task.name}</Text>
