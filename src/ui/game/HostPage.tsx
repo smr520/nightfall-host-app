@@ -24,7 +24,11 @@ import type { HostTextSize } from '../../game/preferences';
 import { hostTextMetrics } from '../host-text';
 import { useDawnLight, useStageReveal } from '../motion';
 
-export function HostPage({ compact = false, onCompact, onRematch, game, stage, draft, patch, doAction, showRoles, scroll, error, activeVoter, speechClock, hostTextSize = 'standard', supportTaskCount = 0, onOpenTools, onOpenSupport = () => {}, onGoSeats, onGoLog, onTemporarySpeech, onNote, footer }: {
+export function HostPage({ compact = false, onCompact, onRematch, game, stage, draft, patch, doAction, showRoles, scroll, error, activeVoter, speechClock, hostTextSize = 'standard', supportTaskCount = 0, onOpenTools, onOpenSupport = () => {}, onGoSeats, onGoLog, onTemporarySpeech, onNote, footer, practice, guided, onGuided, voiceRevision }: {
+  voiceRevision?: number;
+  practice?: { tip: string; show?: () => void; exit: () => void };
+  guided?: boolean;
+  onGuided?: () => void;
   game: Game;
   compact?: boolean;
   onCompact?: (next: boolean) => void;
@@ -104,6 +108,14 @@ export function HostPage({ compact = false, onCompact, onRematch, game, stage, d
     <CompactSeats.Provider value={compact}>
     <Animated.View style={[styles.flex, light]}>
       <ScrollView style={{ flex: 1, minHeight: 0 }} ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: footerHeight, paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {practice ? <View style={{ padding: 12, gap: 8, borderRadius: 12, backgroundColor: colors.accentDim }}>
+          <Text style={type.headline}>{stage === 'ended' ? '练习完成 · 本局不计战绩' : '模拟练习 · 仅自己可见'}</Text>
+          {stage !== 'ended' && <Text style={type.body}>{practice.tip}</Text>}
+          <View style={styles.toolRow}>
+            {practice.show && <Button small title="示范这一步" onPress={practice.show} />}
+            <Button small variant="secondary" title="退出练习" onPress={practice.exit} />
+          </View>
+        </View> : null}
         {stage !== 'ended' && recentOutcome ? <Animated.View style={[styles.publicOutcome, outcomeMotion]}>
           <View style={styles.scriptEyebrow}><Icon name="check" size={16} color={colors.danger} /><Text style={styles.outcomeLabel}>刚刚公布的结果</Text></View>
           <Text accessibilityRole="header" accessibilityLabel="刚刚公布的大字结果" style={[styles.speechHeadline, headlineTextStyle, styles.outcomeHeadline]}>{recentOutcome.headline}</Text>
@@ -115,12 +127,12 @@ export function HostPage({ compact = false, onCompact, onRematch, game, stage, d
               <Icon name={night ? 'moon' : 'sun'} size={18} color={colors.accent} />
               <Text style={[compact ? type.headline : styles.scriptLabel, { flexShrink: 1 }]}>{compact ? info.title : '主持人口播'}{position ? ` · ${position}/${game.nightCalls.length}` : ''}</Text>
             </View>
-            {!compact ? <ReadAloud key={`${game.day}:${stage}:${narration.spoken}`} text={narration.spoken} /> : null}
             {onCompact ? <Button title={compact ? '展开口播' : '收起口播'} small variant="ghost" onPress={() => onCompact(!compact)} /> : null}
           </View>
           {!compact ? <>
           <Text accessibilityRole="header" accessibilityLabel="本环节大字提示" style={[styles.speechHeadline, headlineTextStyle, (stage === 'dawn' || stage === 'dawn-announcement' || stage === 'hunter' || stage === 'shot' || stage === 'link') && styles.outcomeHeadline]}>{narration.headline}</Text>
           <Animated.View style={[styles.scriptTextWrap, stageMotion]}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptTextStyle]}>{narration.spoken}</Text></Animated.View>
+          <ReadAloud key={voiceRevision} text={narration.spoken} turn={`${game.day}:${stage}`} night={night && !game.rules.flow?.scripts?.[stage]?.trim()} />
           </> : null}
         </View> : null}
 
@@ -128,11 +140,18 @@ export function HostPage({ compact = false, onCompact, onRematch, game, stage, d
           <View style={styles.scriptEyebrow}><Icon name="shield" size={15} color={colors.textTertiary} /><Text style={[styles.operationLabel, { fontSize: hostText.operationSize }]}>主持人操作</Text></View>
           <View style={styles.operationMeta}>
             <Text style={styles.operationHint}>只给主持人</Text>
+            {onGuided && !compact && <Button title={guided ? '收起引导' : '新手引导'} small variant="ghost" onPress={onGuided} />}
             {supportTaskCount > 0 ? <Button title={`清单 ${supportTaskCount}`} accessibilityLabel="打开技能清单" variant="ghost" small onPress={onOpenSupport} /> : null}
           </View>
         </View> : null}
 
 
+        {guided && !compact && stage !== 'ended' ? <View style={styles.stepGuide}>
+          <Text style={styles.privateLabel}>操作引导 · 请勿念出</Text>
+          <Text accessibilityLabel="本步必须完成内容" style={[styles.stepGuideText, ruleTextStyle]}>① {identityRequired ? `先确认实际睁眼的 ${expectedIdentitySeats.length} 个座位。` : progress.check}</Text>
+          {info.help ? <Text accessibilityLabel="本步规则提醒" style={[styles.stepGuideRule, ruleTextStyle]}>② {info.help}</Text> : null}
+          <Text style={type.footnote}>完成后 → {progress.next}</Text>
+        </View> : null}
         {progressiveIdentity ? (
           <Animated.View style={identityMotion}><Card style={styles.panel}>
             <View style={styles.rowBetween}>
@@ -305,7 +324,7 @@ export function HostPage({ compact = false, onCompact, onRematch, game, stage, d
 
         {stage === 'ended' ? <EndedPanel game={game} onRematch={onRematch} spoken={narration.spoken} /> : null}
 
-        {stage !== 'ended' && !(compact && identityRequired) ? <View style={styles.stepGuide}>
+        {stage !== 'ended' && !(guided && !compact) && !(compact && identityRequired) ? <View style={styles.stepGuide}>
           <Text style={styles.privateLabel}>主持人手记 · 请勿念出</Text>
           <Text accessibilityLabel="本步必须完成内容" selectable style={[styles.stepGuideText, ruleTextStyle]}>
             <Text style={styles.stepGuideInlineTitle}>本步必须完成 · </Text>{progress.check}

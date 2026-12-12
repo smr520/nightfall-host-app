@@ -12,6 +12,7 @@ import { archiveTransition, addHistoryGame, redoSession, removeHistoryGame, undo
 import type { Action, Game, Role, Rules, Session } from './src/game/types';
 import { spacing } from './src/theme';
 import { GameScreen } from './src/ui/GameScreen';
+import { PracticeScreen } from './src/ui/PracticeScreen';
 import { HistoryScreen } from './src/ui/HistoryScreen';
 import { HomeScreen } from './src/ui/HomeScreen';
 import { SetupScreen } from './src/ui/SetupScreen';
@@ -34,7 +35,7 @@ import { backupFilename, shareBackupText } from './src/ui/backup-file';
 import { Alert } from './src/ui/alert';
 
 type MainTab = 'home' | 'skills' | 'personalization';
-type Screen = MainTab | 'setup' | 'game' | 'history' | 'backup' | 'profile-editor';
+type Screen = MainTab | 'setup' | 'game' | 'history' | 'backup' | 'profile-editor' | 'practice';
 const MAIN_TABS: { key: MainTab; label: string }[] = [
   { key: 'home', label: '主持' },
   { key: 'skills', label: '技能表' },
@@ -45,10 +46,11 @@ function AppContent() {
   const { dark } = useTheme();
   const styles = useStyles();
   const [screen, setScreen] = useState<Screen>('home');
+  const [quickRoster, setQuickRoster] = useState(false);
   const [selectedHistoryId, setSelectedHistoryId] = useState<string>();
   const [navigation, setNavigation] = useState({ screen, direction: 1 });
   if (navigation.screen !== screen) {
-    const order: Screen[] = ['home', 'skills', 'personalization', 'setup', 'profile-editor', 'game', 'history', 'backup'];
+    const order: Screen[] = ['home', 'skills', 'personalization', 'setup', 'profile-editor', 'game', 'history', 'backup', 'practice'];
     setNavigation({ screen, direction: order.indexOf(screen) >= order.indexOf(navigation.screen) ? 1 : -1 });
   }
   const [session, setSession] = useState<Session | null>(null);
@@ -66,6 +68,7 @@ function AppContent() {
   const [lastSavedAt, setLastSavedAt] = useState<number>();
   const [hostUnlocked, setHostUnlocked] = useState(false);
   const [handingOff, setHandingOff] = useState(false);
+  const [publicClock, setPublicClock] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [recoveryWarning, setRecoveryWarning] = useState('');
   const [sessionLoadFailed, setSessionLoadFailed] = useState(false);
@@ -124,9 +127,9 @@ function AppContent() {
   }, [appRole, loadAttempt, loadPreferences]);
 
   useEffect(() => {
-    if (appRole !== 'host') return;
+    if (appRole !== 'host' || publicClock) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (screen === 'game' || screen === 'history' || screen === 'backup' || screen === 'personalization' || screen === 'skills') {
+      if (screen === 'practice' || screen === 'game' || screen === 'history' || screen === 'backup' || screen === 'personalization' || screen === 'skills') {
         if (screen === 'personalization' && preferenceWritePending.current) return true;
         setActionError('');
         setScreen('home');
@@ -135,7 +138,7 @@ function AppContent() {
       return false;
     });
     return () => subscription.remove();
-  }, [screen, preferenceWritePending, appRole]);
+  }, [screen, preferenceWritePending, appRole, publicClock]);
 
   const writeBlocked = loading || !!loadError || clearing;
   const retryLoad = () => { hostLoaded.current = false; setLoading(true); setLoadAttempt(n => n + 1); };
@@ -222,6 +225,7 @@ function AppContent() {
     if (removed) after?.();
   };
   const newGame = () => {
+    setQuickRoster(false);
     if (preferenceWritePending.current) return;
     if (hostingMode === 'custom' && !selectedProfile) { setScreen('personalization'); return; }
     if (writeBlocked || removingSession.current || saveError || savingRef.current) return;
@@ -231,12 +235,12 @@ function AppContent() {
     if (writeBlocked || removingSession.current || saveError || savingRef.current) return;
     const current = sessionRef.current;
     if (!current || !requiresAbandonConfirmation(true, current.current.stage)) { start(game, setup); return; }
-    Alert.alert('当前对局还没结束', '按上次设置新开一局会替换本机正在进行的对局。要先放弃当前局并继续吗？', [
-      { text: '继续主持', style: 'cancel' },
+    Alert.alert('当前对局还没结束', '新开一局会替换本机正在进行的对局。取消可留在本页。要先放弃当前局并继续吗？', [
+      { text: '取消', style: 'cancel' },
       { text: '放弃并新开', style: 'destructive', onPress: () => { void removeCurrent('game', () => start(game, setup)); } },
     ]);
   };
-  const repeatSetup = () => setScreen('setup');
+  const repeatSetup = () => { setQuickRoster(true); setScreen('setup'); };
   const currentSetup = session && (!lastSetup || session.current.startedAt > lastSetup.savedAt)
     ? setupMemoryFromGame(session.current, hostingMode)
     : undefined;
@@ -325,7 +329,8 @@ function AppContent() {
   }
 
   const hostMessage = [loadError, saveError, recoveryWarning, preferenceWarning, appRoleError].filter(Boolean).join('\n');
-  const banner = appRole === 'host' ? hostLocked || handingOff ? '' : hostMessage : appRole === 'player' ? appRoleError : '';
+  const privateUI = !hostLocked && !handingOff && !publicClock && screen !== 'practice';
+  const banner = appRole === 'host' ? privateUI ? hostMessage : '' : appRole === 'player' ? appRoleError : '';
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
@@ -344,7 +349,7 @@ function AppContent() {
               </View>
             </View>
           ) : null}
-          {appRole === 'host' && (saving || clearing) ? <Text style={styles.savingText}>{clearing ? '正在备份并移除本局，请稍候…' : '正在保存，请勿替换本局…'}</Text> : null}
+          {appRole === 'host' && privateUI && (saving || clearing) ? <Text style={styles.savingText}>{clearing ? '正在备份并移除本局，请稍候…' : '正在保存，请勿替换本局…'}</Text> : null}
           <PageTransition pageKey={appRole === null ? 'role-gate' : appRole === 'player' ? 'player' : hostLocked ? 'host-locked' : screen} direction={navigation.direction}>
           {appRole === null ? <RoleGate onSelect={chooseRole} error={appRoleError || undefined} /> : null}
           {appRole === 'player' ? <PlayerScreen storage={playerNotebookStorage} onOpenReference={setReferenceContext} onSwitchRole={requestRoleSwitch} /> : null}
@@ -364,7 +369,8 @@ function AppContent() {
               onPersonalize={() => setScreen('personalization')}
               disabled={writeBlocked || !!saveError || saving || preferenceSaving}
               onNew={newGame}
-              onRepeat={repeatableSetup ? repeatSetup : undefined}
+              onPractice={() => setScreen('practice')}
+              onRepeat={setupPrefill ? repeatSetup : undefined}
               onResume={() => setScreen('game')}
               onHistory={openHistory}
               onUndo={undo}
@@ -372,7 +378,8 @@ function AppContent() {
             />
           ) : null}
           {screen === 'skills' ? <SkillTableScreen onOpenGuide={() => setReferenceContext({})} /> : null}
-          {screen === 'setup' ? <SetupScreen key="game-setup" history={history} mode={hostingMode}
+          {screen === 'practice' ? <PracticeScreen onBack={() => setScreen('home')} onReference={game => setReferenceContext({ game })} /> : null}
+          {screen === 'setup' ? <SetupScreen key="game-setup" quickRoster={quickRoster} history={history} mode={hostingMode}
             verifyPin={hostPin ? verifyHostPin : undefined} onHandOff={setHandingOff}
             onFavorite={preferencesReadable && !writeBlocked ? favoriteRules : undefined}
             initialProfile={hostingMode === 'custom' ? selectedProfile : undefined} initialSetup={setupPrefill}
@@ -412,6 +419,7 @@ function AppContent() {
           /> : null}
           {screen === 'game' && session ? (
             <GameScreen
+              onPublic={setPublicClock}
               key={session.current.id}
               game={session.current}
               selectionRevision={selectionRevision}

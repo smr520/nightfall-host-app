@@ -7,11 +7,13 @@ import { Button, SectionRule } from '../kit';
 import { Icon } from '../Icon';
 import { MotionPressable, useClockBreath } from '../motion';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
+import { ShowClock } from './PublicClock';
 
 export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingle = false }: { game: Game; clock: SpeechClock; eligibleSeats?: readonly number[]; label?: string; autoSelectSingle?: boolean }) {
   const { colors, type } = useTheme();
   const styles = useStyles();
   const { speaker, remaining, running, select, direction } = clock;
+  const show = React.useContext(ShowClock);
   const breath = useClockBreath(running && remaining > 0 && remaining <= 10);
   const players = game.players.filter(player => eligibleSeats ? eligibleSeats.includes(player.seat) : player.alive);
   const seats = players.map(player => player.seat).sort((a, b) => (a - b) * direction);
@@ -27,6 +29,7 @@ export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingl
   const timeLabel = running ? '计时中' : remaining === 0 ? '时间到' : eligible ? '已暂停' : '请先点选发言人';
   return <View style={styles.root}>
     <SectionRule>发言计时台</SectionRule>
+    {show && <Button title="全屏计时" disabled={!eligible} variant="secondary" onPress={() => show(seats)} />}
     <View style={styles.head}><Text style={[type.headline, styles.flex]}>{title}</Text><Icon name="clock" size={18} color={colors.textTertiary} /></View>
     <View style={styles.clockFace}>
       <Animated.Text accessibilityLabel="发言剩余时间" style={[breath, styles.time, remaining === 0 && styles.expired]}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</Animated.Text>

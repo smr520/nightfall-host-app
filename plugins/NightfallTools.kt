@@ -105,19 +105,19 @@ class NightfallTools(private val context: ReactApplicationContext) :
     }
 
     @ReactMethod
-    fun speak(text: String, promise: Promise) {
+    fun speak(text: String, rate: Double, promise: Promise) {
         main.post {
             finish(generation, true)
             val id = generation
             reading = promise
             try {
-                engine = TextToSpeech(context) { status -> main.post { play(id, status, text) } }
+                engine = TextToSpeech(context) { status -> main.post { play(id, status, text, rate) } }
                 main.postDelayed({ finish(id, false) }, 120000L)
             } catch (_: Exception) { finish(id, false) }
         }
     }
 
-    private fun play(id: Int, status: Int, text: String) {
+    private fun play(id: Int, status: Int, text: String, rate: Double) {
         if (id != generation) return
         try {
             check(status == TextToSpeech.SUCCESS)
@@ -127,6 +127,7 @@ class NightfallTools(private val context: ReactApplicationContext) :
                     TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
             }.maxByOrNull { if (it.locale.country == "CN") 1 else 0 } ?: error("无本机中文语音")
             check(tts.setVoice(voice) == TextToSpeech.SUCCESS && tts.voice == voice)
+            check(tts.setSpeechRate(rate.coerceIn(0.75, 1.25).toFloat()) == TextToSpeech.SUCCESS)
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
                 override fun onDone(utteranceId: String?) { main.post { finish(id, true) } }

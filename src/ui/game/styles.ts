@@ -20,7 +20,7 @@ export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   scriptPage: { ...type.footnote, color: colors.accentStrong, backgroundColor: colors.accentDim, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   scriptTextWrap: { borderTopWidth: 1, borderColor: colors.line, paddingTop: spacing.md },
   operationHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineSoft },
-  operationMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  operationMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   operationLabel: { ...type.caption, color: colors.textSecondary },
   operationHint: { ...type.caption, fontWeight: '400', fontSize: 11 },
   publicOutcome: { gap: spacing.sm, paddingVertical: spacing.lg, paddingHorizontal: spacing.lg, borderRadius: radius.sm, backgroundColor: colors.dangerDim },

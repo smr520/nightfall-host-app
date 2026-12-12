@@ -3,7 +3,7 @@
     "name": "夜幕 · 主持助手",
     "slug": "nightfall-host",
     "scheme": "nightfall",
-    "version": "1.1.0",
+    "version": "2.0.0-beta.1",
     "platforms": [
       "android",
       "ios",
@@ -14,7 +14,7 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.nightfall.werewolfhost",
-      "versionCode": 15,
+      "versionCode": 17,
       "predictiveBackGestureEnabled": true,
       "permissions": [],
       "blockedPermissions": [
@@ -30,7 +30,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.nightfall.werewolfhost",
-      "buildNumber": "15",
+      "buildNumber": "17",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,

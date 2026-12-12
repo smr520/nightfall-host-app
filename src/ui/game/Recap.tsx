@@ -6,6 +6,7 @@ import { useTheme } from '../appearance';
 import { Button, Card, SectionRule, Segmented } from '../kit';
 import { stageInfo } from '../labels';
 import { Crest } from '../Crest';
+import { Moonridge } from '../Moonridge';
 import { campChanges, groupsFor, voteRounds } from './recapModel';
 import { Timeline } from './LogPage';
 import { ReportImage } from './ReportImage';
@@ -17,7 +18,8 @@ export function Result({ game }: { game: Game }) {
   const ink = wolf ? colors.wolf : colors.accent;
   return <View style={{ gap: 12 }}>
     <View style={{ alignItems: 'center', gap: 8, padding: 16, borderRadius: 12, backgroundColor: wolf ? colors.wolfDim : colors.accentDim }}>
-      <Crest mark={wolf ? 'wolf' : game.winner === 'good' ? 'sun' : game.winner === 'third' ? 'star' : 'balance'} tint={ink} size={84} />
+      <Moonridge tone={game.winner === 'draw' ? 'night' : game.winner} height={112} />
+      <Crest mark={wolf ? 'wolf' : game.winner === 'good' ? 'sun' : game.winner === 'third' ? 'star' : 'balance'} tint={ink} size={48} />
       <Text accessibilityRole="header" style={[type.title, { color: ink }]}>{game.winner ? winnerLabel(game.winner) : '本局结束'}</Text>
       <Text style={type.footnote}>{game.board} · {game.players.length} 人 · 第 {game.day} 天{minutes === null ? '' : minutes ? ` · ${minutes} 分钟` : ' · 不足 1 分钟'}</Text>
     </View>

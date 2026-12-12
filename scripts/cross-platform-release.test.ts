@@ -14,8 +14,8 @@ describe('cross-platform release contract', () => {
     expect(appConfig.expo.android.package).toBe('com.nightfall.werewolfhost');
     expect(appConfig.expo.ios.bundleIdentifier).toBe('com.nightfall.werewolfhost');
     expect(appConfig.expo.ios.supportsTablet).toBe(true);
-    expect(appConfig.expo.ios.buildNumber).toBe('15');
-    expect(appConfig.expo.android.versionCode).toBe(15);
+    expect(appConfig.expo.ios.buildNumber).toBe(String(appConfig.expo.android.versionCode));
+    expect(appConfig.expo.android.versionCode).toBeGreaterThan(16);
   });
 
   it('uses the supplied artwork and supports system appearance changes', () => {

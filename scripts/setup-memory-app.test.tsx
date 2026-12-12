@@ -59,6 +59,20 @@ describe('remembered setup through the app', () => {
     return { renderer, button, press, field, text };
   }
 
+  it('退出新手练习后不写入真实对局、历史或偏好', async () => {
+    const app = await mountApp();
+    app.press('新手练习 · 12 人模拟局');
+    app.press('示范这一步');
+    app.press('撤回上一步');
+    app.press('退出练习');
+    await flush();
+    expect(app.text()).toContain('新建一场对局');
+    expect(persistSession).not.toHaveBeenCalled();
+    expect(clearSession).not.toHaveBeenCalled();
+    expect(persistPreferences).not.toHaveBeenCalled();
+    act(() => app.renderer.unmount());
+  });
+
   it('saves the first completed setup and requires setup reconfirmation before the next game', async () => {
     const first = await mountApp();
     first.press('新建一场对局');

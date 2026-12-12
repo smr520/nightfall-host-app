@@ -31,7 +31,8 @@ import { BoardStep, RosterStep, RulesStep } from './setup/SetupSteps';
 import { useStyles } from './setup/styles';
 import type { Step, TreasureDeal } from './setup/types';
 
-export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, onBack, onStart, onSaveProfile, onFavorite, onOpenReference, history = [], verifyPin, onHandOff }: {
+export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, quickRoster, onBack, onStart, onSaveProfile, onFavorite, onOpenReference, history = [], verifyPin, onHandOff }: {
+  quickRoster?: boolean;
   verifyPin?: (pin: string) => Promise<boolean>;
   onHandOff?: (active: boolean) => void;
   onFavorite?: (draft: Omit<HostingProfile, 'id'>) => Promise<void>;
@@ -51,7 +52,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
   const { fontScale } = useWindowDimensions();
   const responsive = useResponsive();
   const seatNumberWidth = Math.max(38, Math.ceil(26 * clampFontScale(fontScale)));
-  const [step, setStep] = useState<Step>(0);
+  const [step, setStep] = useState<Step>(quickRoster && initialSetup && !initialProfile ? 2 : 0);
   const [handoff, setHandoff] = useState<{ game: Game; setup: SetupMemory } | null>(null);
   const [stepDirection, setStepDirection] = useState(1);
   const stepMotion = usePageEnter(String(step), stepDirection);
@@ -66,7 +67,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
     }
     if (initialSetup) {
       const startBoard = boardForSetup(initialSetup);
-      const dealt = startBoard.deck ? dealBoard(startBoard) : { seats: initialSetup.roles };
+      const dealt = startBoard.deck ? dealBoard(startBoard) : { seats: quickRoster ? shuffledRoles([...initialSetup.roles]) : initialSetup.roles };
       return { board: startBoard, ...dealt, name: initialSetup.gameName, names: initialSetup.playerNames, fromMemory: true };
     }
     const startBoard = BOARD_LIBRARY[0];
@@ -271,6 +272,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
       hostRuleOverrides.current = {};
       setUsingLastSetup(false);
       setDetailsOpen(false);
+      setStep(0);
       setError('');
       setNameError('');
     } },
@@ -361,7 +363,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
             <View style={styles.memoryHead}><Icon name="history" size={17} color={colors.textSecondary} /><Text style={styles.memoryTitle}>已带入上次开局设置</Text></View>
             <Button title="从头设置" variant="ghost" small onPress={resetToDefaults} />
           </View>
-          <Text style={type.footnote}>本次仍会进入座位确认。板子、桌规和姓名已预填，但不会沿用上一局的座位身份；身份将在夜间按行动逐项确认。</Text>
+          <Text style={type.footnote}>{quickRoster ? '板子、桌规和姓名已预填，身份已重新洗牌。请核对座位，需要修改桌规可点上一步。' : '本次仍会进入座位确认。请确认板子、桌规和姓名，手机随机发牌时会重新洗牌。'}</Text>
         </View> : null}
 
         {editingProfile ? <View style={styles.profileIdentity} onLayout={event => { profileNameY.current = event.nativeEvent.layout.y; }}>

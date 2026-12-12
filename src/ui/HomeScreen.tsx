@@ -7,13 +7,15 @@ import { isCurrentGameActive, winnerLabel } from '../game/host-ui';
 import type { Game, Session } from '../game/types';
 import { Button, InlineError } from './kit';
 import { Icon } from './Icon';
+import { Moonridge } from './Moonridge';
 import { MotionPressable as Pressable } from './motion';
 import { phaseLabel } from './labels';
 import { hostingModeLabel, type HostingMode, type HostingProfile } from './preferences';
 import { setupSummary, type SetupMemory } from '../game/setup-memory';
 import { useResponsive } from './responsive';
 
-export function HomeScreen({ session, history, hostingMode, selectedProfile, lastSetup, preferenceError, saving, saveError, lastSavedAt, onPersonalize, disabled, onNew, onRepeat, onResume, onHistory, onUndo, onSwitchRole }: {
+export function HomeScreen({ session, history, hostingMode, selectedProfile, lastSetup, preferenceError, saving, saveError, lastSavedAt, onPersonalize, disabled, onNew, onRepeat, onPractice, onResume, onHistory, onUndo, onSwitchRole }: {
+  onPractice?: () => void;
   session: Session | null;
   history: Game[];
   hostingMode: HostingMode;
@@ -49,7 +51,7 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
     </View>
     <ScrollView style={styles.flex} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}>
       <View style={styles.heading}>
-        <View style={styles.flex}><Text style={styles.folio}>夜幕　／　现场桌册</Text><Text accessibilityRole="header" style={type.display}>主持台</Text></View>
+        <View style={styles.flex}><Text style={styles.folio}>夜幕 2.0　／　现场桌册</Text><Text accessibilityRole="header" style={type.display}>主持台</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="查看全部复盘" onPress={() => onHistory()} style={({ pressed }) => [styles.historyButton, pressed && styles.pressed]}><Icon name="history" size={20} /><Text style={styles.historyButtonText}>复盘</Text></Pressable>
       </View>
 
@@ -86,11 +88,12 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
       </View> : null}
 
       <View style={[styles.newGame, current && styles.newGameCompact]}>
+        {!current && <Moonridge height={responsive.isTablet ? 156 : 104} />}
         <View style={styles.newGameHead}>
-          <View style={styles.flex}><Text style={styles.eyebrow}>开局准备</Text><Text accessibilityRole="header" style={styles.newTitle}>新对局</Text><Text style={type.footnote}>{lastSetup ? '上次设置只用来预填，每次开局都要重新确认。' : '选好板子，按本桌约定开始。'}</Text></View>
-          <Icon name="chevron-right" size={22} color={colors.textTertiary} />
+          <View style={styles.flex}><Text accessibilityRole="header" style={styles.newTitle}>新对局</Text><Text style={type.footnote}>{lastSetup ? '确认板子和桌规，或在下方沿用上次设置。' : '手机或实体牌都能开局。初次主持可以先练一局，退出后不留记录。'}</Text></View>
         </View>
         <Button title="新建一场对局" onPress={onNew} disabled={disabled} variant={active ? 'secondary' : 'primary'} />
+        {onPractice ? <Button title="新手练习 · 12 人模拟局" variant="secondary" onPress={onPractice} /> : null}
       </View>
       <View style={styles.preferences}>
         <Text style={styles.folio}>桌前设置</Text>
@@ -99,6 +102,7 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
           <Text style={styles.memoryTitle}>{lastSetup.boardName} · {lastSetup.roles.length} 人</Text>
           <Text style={type.footnote}>{setupSummary(lastSetup)}</Text>
           <Text style={styles.memoryHint}>会沿用板子、桌规和姓名，但仍需走完座位确认；座位身份不会沿用上一局。</Text>
+          {onRepeat ? <Button title="快速开局 · 确认座位" variant="secondary" disabled={disabled} onPress={onRepeat} /> : null}
         </View> : null}
         <Pressable accessibilityRole="button" accessibilityLabel="调整方案" onPress={onPersonalize} style={({ pressed }) => [styles.scheme, pressed && styles.pressed]}>
           <Icon name="sliders" size={19} color={colors.textSecondary} />

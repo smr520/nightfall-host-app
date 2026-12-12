@@ -11,7 +11,8 @@ import { Icon } from '../Icon';
 import { MotionPressable } from '../motion';
 import { useResponsive } from '../responsive';
 
-export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo, onRedo, onFinish, onReset, onOpenReference, onOpenTools, onOpenSupport, onTemporarySpeech, onNote }: {
+export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo, onRedo, onFinish, onReset, onOpenReference, onOpenTools, onOpenSupport, onTemporarySpeech, onNote, practice }: {
+  practice?: boolean;
   game: Game;
   canUndo: boolean;
   canRedo: boolean;
@@ -58,7 +59,7 @@ export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo,
       <View style={styles.list}>
         <SectionRule>对局管理</SectionRule>
         {game.stage !== 'ended' ? <ListRow label="主持裁定结束本局" hint={game.pending.length ? `仍有 ${game.pending.length} 项待办；结束前必须明确放弃` : game.rules.flow?.manualVictory ? '本局由主持人确认胜负，选择获胜阵营并写入复盘' : '提前结束并写入复盘'} onPress={onFinish} /> : null}
-        <ListRow label="移除本局" hint="移除前会先备份" tone="danger" onPress={onReset} />
+        <ListRow label={practice ? '退出练习' : '移除本局'} hint={practice ? '练习进度不会保存' : '移除前会先备份'} tone="danger" onPress={onReset} />
       </View>
 
       <View style={styles.ruleSection}>
@@ -70,7 +71,7 @@ export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo,
 
       <View style={styles.privacy}>
         <Text style={type.caption}>存档与隐私</Text>
-        <Text style={type.footnote}>操作自动保存在本机，可离线继续。身份与夜间记录仅主持人可见，主持台禁止截屏录屏。</Text>
+        <Text style={type.footnote}>{practice ? '模拟对局仅供练习。退出后清空练习进度，原对局不受影响。' : '操作自动保存在本机，可离线继续。身份与夜间记录仅主持人可见，主持台禁止截屏录屏。'}</Text>
       </View>
     </ScrollView>
   );

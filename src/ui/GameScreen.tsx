@@ -20,6 +20,7 @@ import { HostFooter } from './game/HostFooter';
 import type { HostTextSize } from '../game/preferences';
 import { hostTasks } from '../game/host-tasks';
 import { HostSupportSheet } from './game/HostSupportSheet';
+import { PublicClock, ShowClock } from './game/PublicClock';
 
 type Tab = 'host' | 'seats' | 'log' | 'more';
 
@@ -30,7 +31,9 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'more', label: '更多' },
 ];
 
-export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, hostTextSize = 'standard', onBack, onUndo, onRedo, onReset, onOpenReference, onRematch, dispatch }: {
+export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, hostTextSize = 'standard', onBack, onUndo, onRedo, onReset, onOpenReference, onRematch, dispatch, practice, onPublic }: {
+  onPublic?: (visible: boolean) => void;
+  practice?: { tip: string; show?: () => void };
   game: Game;
   canUndo: boolean;
   canRedo: boolean;
@@ -51,6 +54,8 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
   const speechClock = useSpeechClock(`${game.id}:${scope}`, speechSecondsForGame(game));
   const [tab, setTab] = useState<Tab>('host');
   const [compact, setCompact] = useState(false);
+  const [guided, setGuided] = useState(!!practice);
+  const [publicSeats, setPublicSeats] = useState<number[] | null>(null);
   const [showRoles, setShowRoles] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
@@ -95,9 +100,15 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
     if (dispatch(action)) patch({ selected: null, identitySeats: [], dance: [], poison: null, save: false, ...(action.type === 'ballot' || action.type === 'ballots' ? { voter: null, batchVoters: [] } : {}) });
   };
   const responsive = useResponsive();
+  if (publicSeats) return <PublicClock clock={speechClock} seats={publicSeats} onExit={() => { setPublicSeats(null); onPublic?.(false); }} />;
   const supportTaskCount = hostTasks(game.players.map(player => player.role)).length;
   const hostPage = (
+    <ShowClock.Provider value={seats => { setShowRoles(false); setPublicSeats(seats); onPublic?.(true); }}>
     <HostPage
+      voiceRevision={practice ? 0 : selectionRevision}
+      practice={practice && { ...practice, exit: onBack }}
+      guided={guided}
+      onGuided={() => setGuided(!guided)}
       compact={compact}
       onCompact={setCompact}
       onRematch={onRematch}
@@ -133,7 +144,7 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
           onBack={onBack}
         />
       )}
-    />
+    /></ShowClock.Provider>
   );
 
   return (
@@ -159,6 +170,7 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
         {tab === 'log' ? <LogPage game={game} /> : null}
         {tab === 'more' ? (
           <MorePage
+            practice={!!practice}
             game={game}
             canUndo={canUndo}
             canRedo={canRedo}

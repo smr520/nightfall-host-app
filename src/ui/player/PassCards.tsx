@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, AppState, Platform, ScrollView, Text, View, Vibration } from 'react-native';
+import { Animated, AppState, Platform, Pressable, ScrollView, Text, View, Vibration } from 'react-native';
+import { Moonridge } from '../Moonridge';
 import type { Role } from '../../game/types';
 import { boardSeats, type Board } from '../../game/boards';
 import { drawJingchengTreasure } from '../../game/jingcheng-draw';
@@ -37,6 +38,9 @@ export function PassCards(props: { board: Board; onDone: () => void } | {
   const [cards, setCards] = useState<Face[]>(() => 'faces' in props ? props.faces : deal(props.board));
   const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState(false);
+  const [hold, setHold] = useState(false);
+  const [peeked, setPeeked] = useState(false);
+  const [buzz, setBuzz] = useState(true);
   const [total] = useState(cards.length);
   const reduce = useReduceMotion();
   const flip = useAnimatedScalar(open ? 1 : 0, motionTokens.base);
@@ -51,10 +55,11 @@ export function PassCards(props: { board: Board; onDone: () => void } | {
   }, []);
   const seat = total - cards.length + 1;
   const card = cards[0];
-  const finishSeat = () => { setOpen(false); setWaiting(true); setCards(cards.slice(1)); };
+  const finishSeat = () => { setOpen(false); setPeeked(false); setWaiting(true); setCards(cards.slice(1)); };
   const reveal = () => {
     if (waiting) return;
-    if (Platform.OS === 'android' && !reduce) Vibration.vibrate(16);
+    if (Platform.OS === 'android' && !reduce && buzz) Vibration.vibrate(16);
+    setPeeked(true);
     setOpen(true);
   };
   if ('handBack' in props && (!card || paused)) return props.handBack(!card, () => setPaused(false));
@@ -76,20 +81,31 @@ export function PassCards(props: { board: Board; onDone: () => void } | {
         <View style={{ minHeight: 388, justifyContent: 'center', alignItems: 'center', gap: 16, borderWidth: 1, borderColor: open ? colors.line : enamel.rim, borderRadius: 12, padding: 24 }}>
           <Text style={[type.callout, { letterSpacing: 2, color: open ? colors.textSecondary : enamel.pearl }]}>第 {seat} 号座位</Text>
           {open ? <>
-            <Crest role={card.role} tint={accent} size={136} />
+            <Moonridge tone={card.camp} height={88} />
+            <Crest role={card.role} tint={accent} size={104} />
             <Text accessibilityRole="header" style={type.display}>{ROLES[card.role].name}</Text>
             <Text style={[type.headline, { color: accent }]}>{card.camp === 'wolf' ? '狼人阵营' : card.camp === 'third' ? '第三方阵营' : '好人阵营'}</Text>
             <Text style={[type.body, { textAlign: 'center' }]}>{ROLES[card.role].tagline}</Text>
             {card.note ? <Text style={type.callout}>{card.note}</Text> : null}
           </> : <>
-            <Crest size={168} tint={enamel.foil} />
+            <Crest size={136} tint={enamel.foil} />
+            <Moonridge height={72} />
             <Text accessibilityRole="header" style={[type.title2, { color: enamel.pearl }]}>请交给 {seat} 号本人</Text>
             <Text style={[type.footnote, { color: enamel.pearl }]}>确认屏幕只朝向自己，再翻牌。</Text>
           </>}
         </View>
       </Animated.View>
     </ScrollView>
-    {open ? <Text style={[type.callout, { textAlign: 'center' }]}>{cards.length === 1 ? '最后一位，看完请遮蔽并结束传牌。' : '看完请先遮蔽，再把手机交给下一位。'}</Text> : <Button title={'handBack' in props ? '交还主持人' : '退出传牌'} variant="ghost" small onPress={quit} />}
-    <Button key={`action-${seat}-${open}`} title={open ? '看完了，遮蔽' : `我是 ${seat} 号，查看身份`} accessibilityLabel={open ? '遮蔽并结束本座查看' : undefined} disabled={!open && waiting} onPress={open ? finishSeat : reveal} />
+    {hold ? <Button title={cards.length === 1 ? '结束传牌' : '看完了，交给下一位'} disabled={open || !peeked} variant="secondary" onPress={finishSeat} /> : null}
+    {!hold && <Button key={`action-${seat}-${open}`} title={open ? '看完了，遮蔽' : `我是 ${seat} 号，查看身份`} accessibilityLabel={open ? '遮蔽并结束本座查看' : undefined} disabled={!open && waiting} onPress={open ? finishSeat : reveal} />}
+    {!open || hold ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }} pointerEvents={open ? 'none' : 'auto'}>
+      <Button title={hold ? '改用点击' : '改用按住'} variant="ghost" small onPress={() => setHold(!hold)} />
+      {Platform.OS === 'android' && !reduce && <Button title={buzz ? '关闭轻震' : '开启轻震'} variant="ghost" small onPress={() => setBuzz(!buzz)} />}
+      <Button title={'handBack' in props ? '交还主持人' : '退出传牌'} variant="ghost" small onPress={quit} />
+    </View> : null}
+    {hold ? <Pressable accessibilityRole="button" accessibilityLabel="按住查看，松手遮蔽" disabled={waiting} onPressIn={reveal} onPressOut={() => setOpen(false)}
+      style={{ minHeight: 48, padding: 12, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={[type.callout, { color: colors.onAccent }]}>按住查看，松手遮蔽</Text>
+    </Pressable> : null}
   </View>;
 }

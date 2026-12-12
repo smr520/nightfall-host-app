@@ -7,7 +7,8 @@ import { Alert } from './alert';
 import { backupFilename, shareBackupText } from './backup-file';
 import { spacing } from '../theme';
 import { winnerLabel } from '../game/host-ui';
-import { ROLES, isWolf } from '../game/roles';
+import { reportIdentity } from './game/recapModel';
+import { PlayerRecord } from './game/PlayerRecord';
 import type { Game } from '../game/types';
 import { Button, Card, Chip, Divider, EmptyState, InlineError, SectionRule, SeatToken, Sheet, TopBar } from './kit';
 import { Recap, Result } from './game/Recap';
@@ -52,6 +53,7 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
             return count || i < 2 ? <Chip key={side} tone={i === 0 ? 'success' : i === 1 ? 'wolf' : 'neutral'}>{['好人胜', '狼人胜', '第三方胜', '平局'][i]} {Math.round(count * 100 / games.length)}%</Chip> : null;
           })}</View>
         </Card> : <Card><Crest mark="compass" /><EmptyState title="还没有完成的对局" description="主持完一局并结束游戏后，会自动出现在这里。" /></Card>}
+        {games.length > 0 && <PlayerRecord games={games} />}
         {games.length > 0 ? <View style={[styles.historyList, responsive.isExpanded && styles.historyListWide]}>{games.map(game => (
           <Pressable key={game.id} accessibilityRole="button" accessibilityLabel={`复盘 ${game.name}`} onPress={() => { setShareError(''); setOpenId(game.id); }} style={({ pressed }) => [styles.historyRow, responsive.isExpanded && styles.historyRowWide, pressed && styles.pressed]}>
             <Text style={styles.date}>{new Date(game.startedAt).toLocaleDateString('zh-CN')}</Text>
@@ -81,7 +83,7 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
                 <SeatToken seat={player.seat} muted={!player.alive} />
                 <View style={styles.flex}>
                   <Text style={type.body}>{player.name}</Text>
-                  <Text style={[styles.rosterRole, isWolf(player.role) && styles.rosterRoleWolf]}>{ROLES[player.role].name}</Text>
+                  <Text style={styles.rosterRole}>{reportIdentity(open, player)}</Text>
                 </View>
                 <Text style={styles.rosterDeath}>{player.alive ? '存活' : causeLabel(player.death?.cause)}</Text>
               </View>
