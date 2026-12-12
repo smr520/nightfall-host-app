@@ -1,13 +1,16 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useEffect } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Game } from '../../game/types';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { Button, SectionRule } from '../kit';
 import { Icon } from '../Icon';
 import { MotionPressable, useClockBreath } from '../motion';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
 
 export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingle = false }: { game: Game; clock: SpeechClock; eligibleSeats?: readonly number[]; label?: string; autoSelectSingle?: boolean }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const { speaker, remaining, running, select, direction } = clock;
   const breath = useClockBreath(running && remaining > 0 && remaining <= 10);
   const players = game.players.filter(player => eligibleSeats ? eligibleSeats.includes(player.seat) : player.alive);
@@ -38,7 +41,7 @@ export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingl
     </View>
   </View>;
 }
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   clockFace: { alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.lg, backgroundColor: colors.accentDim, borderLeftWidth: 4, borderColor: colors.accent, borderRadius: radius.sm },
@@ -61,4 +64,4 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   resetButton: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
-});
+}));

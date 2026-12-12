@@ -1,10 +1,11 @@
+import { useTheme, themedStyles } from '../appearance';
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getNightAnnouncement, nightDeaths, seatName } from '../../game/engine';
 import { DAWN_CAUSES } from '../../game/flow';
 import { isWolf } from '../../game/roles';
 import type { Action, Cause, Game } from '../../game/types';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { Button, Card, Divider, SeatGrid, SectionRule } from '../kit';
 import { causeLabel } from '../labels';
 
@@ -29,6 +30,8 @@ export function dawnDraftNeedsConfirmation(game: Game, draft: DawnReviewDraft): 
 }
 
 export function DawnReview({ game, draft, onChange, doAction }: { game: Game; draft: DawnReviewDraft; onChange: (next: Partial<DawnReviewDraft>) => void; doAction: (action: Action) => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const { selectedDeaths, causes, reason } = draft;
   const reviewing = game.stage === 'dawn' && game.rules.flow?.manualDawn;
   const deaths = reviewing ? dawnDraftDeaths(draft) : nightDeaths(game);
@@ -56,4 +59,4 @@ export function DawnReview({ game, draft, onChange, doAction }: { game: Game; dr
     <Text style={type.title2}>{getNightAnnouncement(preview)}</Text>
   </Card>;
 }
-const styles = StyleSheet.create({ panel: { gap: spacing.md }, label: { ...type.caption, color: colors.clay }, note: { padding: spacing.md, backgroundColor: colors.clayDim, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingTop: spacing.md, gap: spacing.sm }, causeRow: { gap: spacing.sm }, causes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, cause: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, input: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16, backgroundColor: colors.surfaceAlt } });
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({ panel: { gap: spacing.md }, label: { ...type.caption, color: colors.clay }, note: { padding: spacing.md, backgroundColor: colors.clayDim, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingTop: spacing.md, gap: spacing.sm }, causeRow: { gap: spacing.sm }, causes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, cause: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, input: { minHeight: 48, borderRadius: radius.sm, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16, backgroundColor: colors.surfaceAlt } }));

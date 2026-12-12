@@ -1,8 +1,9 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { hostTaskLogText, hostTasks, type HostTask } from '../../game/host-tasks';
 import type { Action, Game } from '../../game/types';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { SuccessCue } from '../motion';
 import { Button, Card, InlineError, SectionRule, Sheet } from '../kit';
 
@@ -17,6 +18,8 @@ export function HostSupportSheet({
   onClose: () => void;
   dispatch: (action: Action) => boolean;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const tasks = hostTasks(game.players.map(player => player.role));
   const [details, setDetails] = useState<Partial<Record<HostTask['role'], string>>>({});
   const [feedback, setFeedback] = useState('');
@@ -89,7 +92,7 @@ export function HostSupportSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   intro: { gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   card: { gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
@@ -109,4 +112,4 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   feedback: { ...type.footnote, color: colors.success },
-});
+}));

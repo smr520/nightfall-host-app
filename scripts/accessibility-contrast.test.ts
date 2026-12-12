@@ -1,4 +1,4 @@
-import { colors } from '../src/theme';
+import { colors, midnight } from '../src/theme';
 
 function luminance(hex: string): number {
   const channels = hex
@@ -14,6 +14,18 @@ function contrast(foreground: string, background: string): number {
   const darker = Math.min(luminance(foreground), luminance(background));
   return (lighter + 0.05) / (darker + 0.05);
 }
+
+it('keeps disabled action instructions legible in both palettes', () => {
+  for (const palette of [colors, midnight]) expect(contrast(palette.textSecondary, palette.surfaceAlt)).toBeGreaterThanOrEqual(4.5);
+});
+
+describe('midnight text contrast', () => {
+  it('keeps actions, state labels and reading surfaces legible', () => {
+    for (const [fg, bg] of [[midnight.onAccent, midnight.accent], [midnight.accent, midnight.accentDim], [midnight.wolf, midnight.wolfDim], [midnight.danger, midnight.dangerDim], [midnight.success, midnight.successDim], [midnight.clay, midnight.clayDim], [midnight.textTertiary, midnight.surfaceAlt], [midnight.textSecondary, midnight.surface]]) {
+      expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
 
 describe('light theme text contrast', () => {
   it('keeps tertiary captions readable on white and grouped surfaces', () => {

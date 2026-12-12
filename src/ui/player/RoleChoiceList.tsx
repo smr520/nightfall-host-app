@@ -1,10 +1,10 @@
+import { useTheme } from '../appearance';
 import React, { useMemo } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { ROLES, type Role } from '../../game/roles';
 import { CAMP_LABELS, CAMP_ORDER, campOfRole, filterPlayerRoles, PLAYER_ROLE_IDS } from '../../player/role-options';
-import { colors } from '../../theme';
 import { MotionPressable } from '../motion';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function RoleChoiceList({ roles = PLAYER_ROLE_IDS, selected, onSelect, query, onQueryChange, showSearch = true, searchLabel = '搜索具体身份', accessibilityPrefix = '具体身份' }: {
   roles?: readonly Role[];
@@ -16,6 +16,8 @@ export function RoleChoiceList({ roles = PLAYER_ROLE_IDS, selected, onSelect, qu
   searchLabel?: string;
   accessibilityPrefix?: string;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const filtered = useMemo(() => filterPlayerRoles(query, roles), [query, roles]);
   return (
     <>

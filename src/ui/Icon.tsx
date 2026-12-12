@@ -1,7 +1,7 @@
+import { useTheme } from './appearance';
 import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Platform } from 'react-native';
-import { colors } from '../theme';
 
 export const iconSize = { small: 16, regular: 22, large: 28 } as const;
 
@@ -10,7 +10,8 @@ export type IconName = 'home' | 'book' | 'sliders' | 'chevron-right' | 'arrow-le
   | 'eye-off' | 'close' | 'settings' | 'copy' | 'note' | 'search' | 'shield' | 'archive' | 'more' | 'mic';
 
 /** One quiet, consistent set of 24-point line icons; all labels live on their controls. */
-export function Icon({ name, size = iconSize.regular, color = colors.text, strokeWidth = 1.7 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
+export function Icon({ name, size = iconSize.regular, color, strokeWidth = 1.7 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
+  const { colors } = useTheme();
   const paths: Partial<Record<IconName, string>> = {
     home: 'M3 10.5 12 3l9 7.5M5 9v12h5v-7h4v7h5V9',
     book: 'M12 5v16M12 5C9 3 5 3 2.5 4.5v15C5 18 9 18 12 20c3-2 7-2 9.5-.5v-15C19 3 15 3 12 5Z',
@@ -38,7 +39,7 @@ export function Icon({ name, size = iconSize.regular, color = colors.text, strok
     archive: 'M4 8v13h16V8M2 3h20v5H2Zm7 9h6',
     mic: 'M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8',
   };
-  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden pointerEvents="none">
+  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? colors.text} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" accessible={Platform.OS === 'web' ? undefined : false} aria-hidden pointerEvents="none">
     {paths[name] ? <Path d={paths[name]} /> : null}
     {name === 'clock' ? <><Circle cx="12" cy="12" r="9" /><Path d="M12 6.5V12l3.5 2" /></> : null}
     {name === 'sun' ? <Circle cx="12" cy="12" r="4" /> : null}

@@ -1,6 +1,7 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { spacing } from '../../theme';
 import { ruleSummary } from '../../game/config';
 import { alive } from '../../game/engine';
 import type { Game } from '../../game/types';
@@ -25,6 +26,8 @@ export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo,
   onTemporarySpeech?: () => void;
   onNote?: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const [showRules, setShowRules] = useState(false);
   const responsive = useResponsive();
   return (
@@ -73,7 +76,7 @@ export function MorePage({ game, canUndo, canRedo, supportTaskCount = 0, onUndo,
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.huge, gap: spacing.xl },
   head: { gap: spacing.sm },
   panel: { gap: spacing.sm, paddingVertical: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
@@ -90,4 +93,4 @@ const styles = StyleSheet.create({
   ruleBullet: { ...type.body, color: colors.textTertiary },
   rule: { ...type.callout, flex: 1, color: colors.textSecondary },
   privacy: { gap: spacing.sm, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-});
+}));

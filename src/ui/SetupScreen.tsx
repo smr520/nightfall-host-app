@@ -1,7 +1,8 @@
+import { useTheme } from './appearance';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Keyboard, ScrollView, Text, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { Alert } from './alert';
-import { colors, spacing, type } from '../theme';
+import { spacing } from '../theme';
 import { BOARD_LIBRARY, countsFromRoles, type Board } from '../game/boards';
 import { treasureReserveLog } from '../game/jingcheng-draw';
 import { createGame, validateCounts } from '../game/engine';
@@ -26,10 +27,12 @@ import { matchesFilter, type Filter } from './setup/board-filter';
 import { dealBoard } from './setup/deal';
 import { BoardLibrarySheet, CustomBoardSheet, RoleSwapSheet } from './setup/SetupSheets';
 import { BoardStep, RosterStep, RulesStep } from './setup/SetupSteps';
-import { styles } from './setup/styles';
+import { useStyles } from './setup/styles';
 import type { Step, TreasureDeal } from './setup/types';
 
-export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, onBack, onStart, onSaveProfile, onOpenReference }: {
+export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, onBack, onStart, onSaveProfile, onFavorite, onOpenReference, history = [] }: {
+  onFavorite?: (draft: Omit<HostingProfile, 'id'>) => Promise<void>;
+  history?: Game[];
   mode: HostingMode;
   initialRules: Rules;
   initialProfile?: HostingProfile;
@@ -39,6 +42,8 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
   onSaveProfile?: (profile: Omit<HostingProfile, 'id'>) => Promise<void>;
   onOpenReference?: (context: { roles: Role[]; rules: Rules; initialRole?: Role }) => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const editingProfile = !!onSaveProfile;
   const { fontScale } = useWindowDimensions();
   const responsive = useResponsive();
@@ -77,6 +82,9 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
   const [rules, setAppliedRules] = useState<Rules>(() => rulesForNewGame(initialSetup && !initialProfile ? mergeRules(initialSetup.rules) : rulesForBoard(baseRules, board)));
   const [players, setPlayers] = useState<{ name: string; role: Role }[]>(() => initialState.seats.map((role, index) => ({ name: initialState.names[index] ?? '', role })));
   const [profileSaving, setProfileSaving] = useState(false);
+  const [favoriteName, setFavoriteName] = useState<string | null>(null);
+  const [favoriteError, setFavoriteError] = useState('');
+  const [savedFavorite, setSavedFavorite] = useState('');
   const [error, setError] = useState('');
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [libraryPreview, setLibraryPreview] = useState<Board | null>(null);
@@ -269,6 +277,27 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
     return false;
   };
 
+  const profileDraft = (title: string) => {
+    const sourceBoardId = board.deck ? undefined : board.sourceBoardId ?? (board.tag !== 'custom' ? board.id : undefined);
+    return { name: title.trim(), boardName: board.name, roles: players.map(player => player.role), rules: normalizedRules(), ...(sourceBoardId ? { sourceBoardId } : {}) };
+  };
+
+  const addFavorite = async () => {
+    if (!onFavorite || !favoriteName?.trim() || profileSavePending.current) return;
+    profileSavePending.current = true;
+    setProfileSaving(true);
+    try {
+      await onFavorite(profileDraft(favoriteName));
+      setSavedFavorite(favoriteName.trim());
+      setFavoriteName(null);
+    } catch (e) {
+      setFavoriteError(e instanceof Error ? e.message : '收藏失败，请重试。');
+    } finally {
+      profileSavePending.current = false;
+      setProfileSaving(false);
+    }
+  };
+
   const next = () => {
     if (profileSavePending.current) return;
     setError('');
@@ -284,8 +313,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
       Keyboard.dismiss();
       profileSavePending.current = true;
       setProfileSaving(true);
-      const sourceBoardId = board.deck ? undefined : board.sourceBoardId ?? (board.tag !== 'custom' ? board.id : undefined);
-      const draft = { name: name.trim(), boardName: board.name, roles: players.map(player => player.role), rules: normalizedRules(), ...(sourceBoardId ? { sourceBoardId } : {}) };
+      const draft = profileDraft(name);
       void (async () => {
         try { await onSaveProfile(draft); }
         catch {
@@ -378,7 +406,12 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
             onOpenOpening={() => setOpeningOpen(true)}
           /> : null}
 
+          {step === 1 && onFavorite && !board.deck ? <View style={{ gap: 8 }}>
+            <Button title="收藏这套桌规" variant="secondary" onPress={() => { setFavoriteName(board.name.slice(0, 24)); setFavoriteError(''); }} />
+            {savedFavorite ? <Text accessibilityLiveRegion="polite" style={type.footnote}>已收藏「{savedFavorite}」，可在个性化的主持方案中使用。</Text> : null}
+          </View> : null}
           {step === 2 ? <RosterStep
+            previousNames={history.flatMap(item => item.players.map(p => p.name))}
             total={total}
             wolfCount={wolfCount}
             goodCount={goodCount}
@@ -408,6 +441,11 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
       </View>
       {editingProfile && step === 1 && error ? <View style={styles.profileError}><InlineError>{error}</InlineError></View> : null}
 
+      <Sheet visible={favoriteName !== null} onClose={() => { if (!profileSavePending.current) setFavoriteName(null); }} title="收藏桌规" subtitle="保存阵容和桌规，保留原来的默认开局方式。" footer={<Button title="保存到我的主持方案" disabled={profileSaving || !favoriteName?.trim()} onPress={addFavorite} />}>
+        <Text style={type.callout}>方案名称</Text>
+        <TextInput style={styles.input} accessibilityLabel="收藏方案名称" value={favoriteName ?? ''} onChangeText={setFavoriteName} editable={!profileSaving} maxLength={24} />
+        {favoriteError ? <InlineError>{favoriteError}</InlineError> : null}
+      </Sheet>
       <Sheet visible={flowOpen} onClose={() => setFlowOpen(false)} title="自定义主持流程" subtitle="调整立即保留在本次设置中，保存方案后可重复使用" footer={<Button title="完成流程设置" onPress={() => setFlowOpen(false)} />}>
         {flowOpen ? <WorkflowSettings roles={players.map(player => player.role)} rules={normalizedRules()} onChange={nextRules => setRules(nextRules, normalizedRules())} /> : null}
       </Sheet>

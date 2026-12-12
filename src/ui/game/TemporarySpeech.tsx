@@ -1,13 +1,16 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Game } from '../../game/types';
 import { speechSecondsForRules } from '../../game/speech';
 import { useSpeechClock } from '../../hooks/useSpeechClock';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { Button, InlineError, Segmented, Sheet } from '../kit';
 import { SpeechTimer } from './SpeechTimer';
 
 export function TemporarySpeech({ game, visible, onClose }: { game: Game; visible: boolean; onClose: () => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const [kind, setKind] = useState<'last-words' | 'speech'>('last-words');
   const defaultSeconds = (nextKind: 'last-words' | 'speech') => speechSecondsForRules(game.rules, nextKind === 'last-words' ? 'lastWords' : 'discussion');
   const [duration, setDuration] = useState(() => String(defaultSeconds('last-words')));
@@ -28,4 +31,4 @@ export function TemporarySpeech({ game, visible, onClose }: { game: Game; visibl
   </Sheet>;
 }
 
-const styles = StyleSheet.create({ presets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, input: { minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, color: colors.text, fontSize: 16 } });
+const useStyles = themedStyles(({ colors }) => StyleSheet.create({ presets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, input: { minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, color: colors.text, fontSize: 16 } }));

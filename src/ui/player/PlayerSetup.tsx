@@ -1,15 +1,17 @@
+import { useTheme } from '../appearance';
 import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { BOARD_LIBRARY, boardRoles, type Board } from '../../game/boards';
 import { ROLES, type Role } from '../../game/roles';
-import { Button, Chip, InlineError, PageHeader, Sheet } from '../kit';
+import { Button, Chip, InlineError, Sheet } from '../kit';
+import { Crest } from '../Crest';
+import { Icon } from '../Icon';
 import { MotionPressable } from '../motion';
 import { useResponsive } from '../responsive';
-import { colors } from '../../theme';
 import { PlayerBoardPickerSheet } from './PlayerBoardPickerSheet';
 import { RoleChoiceList } from './RoleChoiceList';
 import { PassCards } from './PassCards';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 function PlayerRolePickerSheet({ visible, board, selected, onSelect, onClose }: {
   visible: boolean;
@@ -46,10 +48,13 @@ function PlayerRolePickerSheet({ visible, board, selected, onSelect, onClose }: 
   );
 }
 
-export function PlayerSetup({ onCreate, onOpenReference }: {
+export function PlayerSetup({ onCreate, onOpenReference, onPassingChange }: {
+  onPassingChange?: (passing: boolean) => void;
   onCreate: (input: { boardId: string; boardName: string; gameName: string; playerCount: number; ownSeat: number; ownRole: Role }) => void;
   onOpenReference?: (context: { roles: Role[]; initialRole?: Role }) => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const responsive = useResponsive();
   const [board, setBoard] = useState(BOARD_LIBRARY[0]);
   const [boardOpen, setBoardOpen] = useState(false);
@@ -59,7 +64,8 @@ export function PlayerSetup({ onCreate, onOpenReference }: {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerSession, setPickerSession] = useState(0);
   const [error, setError] = useState('');
-  const [passing, setPassing] = useState(false);
+  const [passing, setPass] = useState(false);
+  const setPassing = (value: boolean) => { setPass(value); onPassingChange?.(value); };
   const roles = boardRoles(board);
 
   const chooseBoard = (next: Board) => {
@@ -100,26 +106,30 @@ export function PlayerSetup({ onCreate, onOpenReference }: {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <PageHeader title="先选本，再记你的身份" note="个人笔记只保存在本机，不会读取主持人的对局。共用一台手机发牌时，请按座号传阅。" />
-
-      <View style={styles.card}>
+      <View style={styles.hero}>
+        <Text accessibilityRole="header" style={type.title}>今晚玩什么？</Text>
+        <MotionPressable accessibilityRole="button" accessibilityLabel={`选择板子：${board.name}`} onPress={() => setBoardOpen(true)} style={styles.boardLink}>
+          <View style={styles.sectionHead}>
+            <View style={styles.flex}><Text style={type.caption}>本局板子 · {board.playerCount} 人</Text><Text style={type.title2}>{board.name}</Text></View>
+            <Text style={[type.callout, { color: colors.accent }]}>换板子</Text><Icon name="chevron-right" size={18} color={colors.accent} />
+          </View>
+          <Text style={styles.footnote}>{board.deck ? '含底牌 · 按本板规则抽取' : roles.map(role => ROLES[role].name + (board.counts[role] > 1 ? ` ×${board.counts[role]}` : '')).join(' · ')}</Text>
+        </MotionPressable>
+      </View>
+      <View style={{ gap: 12 }}>
         <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle}>本局板子</Text>
-          <Chip>{board.playerCount} 人</Chip>
+          <Crest size={48} />
+          <View style={styles.flex}><Text accessibilityRole="header" style={type.headline}>共用手机发牌</Text><Text style={type.footnote}>随机洗牌，从 1 号开始。看完遮蔽再交接。</Text></View>
         </View>
-        <Text style={styles.roleName}>{board.name}</Text>
-        <Text style={styles.footnote}>{roles.map(role => ROLES[role].name).join(' · ')}</Text>
-        <Button title={`选择板子：${board.name}`} variant="secondary" onPress={() => setBoardOpen(true)} />
-        <Button title="按座号传阅身份牌" variant="secondary" onPress={() => { setOwnRole(null); setOwnSeat(null); setPassing(true); }} />
-        <Text style={styles.caption}>已有实体身份牌？直接在下方登记自己的座位。</Text>
+        <Button title="按座号传阅身份牌" onPress={() => { setOwnRole(null); setOwnSeat(null); setPassing(true); }} />
       </View>
 
       <View style={styles.card}>
         <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle}>你的座位</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>我的私人笔记</Text>
           <Text style={styles.caption}>{ownSeat === null ? '未选择' : `${ownSeat} 号`}</Text>
         </View>
-        <Text style={styles.footnote}>选你实际坐的座位；只是给自己记录用。</Text>
+        <Text style={styles.footnote}>已有身份牌？选你的座位，再登记身份。笔记只保存在本机，不会读取主持人的对局。</Text>
         <View style={styles.seatGrid}>
           {Array.from({ length: board.playerCount }, (_, index) => index + 1).map(seat => (
             <MotionPressable
@@ -141,12 +151,7 @@ export function PlayerSetup({ onCreate, onOpenReference }: {
           <Text style={styles.sectionTitle}>你的身份</Text>
           {ownRole ? <Chip>{ROLES[ownRole].name}</Chip> : null}
         </View>
-        <View style={styles.roleCard}>
-          {ownRole ? <>
-            <Text style={styles.roleName}>{ROLES[ownRole].name}</Text>
-            <Text style={styles.roleTagline}>{ROLES[ownRole].tagline}</Text>
-          </> : <Text style={styles.roleEmpty}>还没选择。这里只会列出「{board.name}」里的身份。</Text>}
-        </View>
+        {ownRole ? <Text style={styles.roleTagline}>{ROLES[ownRole].tagline}</Text> : null}
         <Button
           title={ownRole ? '更换身份' : '选择身份'}
           variant="secondary"

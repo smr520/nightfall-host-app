@@ -1,6 +1,7 @@
+import { useTheme, themedStyles } from './appearance';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing } from '../theme';
 import { alive } from '../game/engine';
 import { isCurrentGameActive, winnerLabel } from '../game/host-ui';
 import type { Game, Session } from '../game/types';
@@ -31,6 +32,8 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
   onUndo: () => void;
   onSwitchRole?: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const current = session?.current ?? null;
   const active = current ? isCurrentGameActive(current.stage) : false;
   const customProfile = hostingMode === 'custom' ? selectedProfile : undefined;
@@ -122,7 +125,7 @@ export function HomeScreen({ session, history, hostingMode, selectedProfile, las
   </View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   masthead: { paddingHorizontal: spacing.xl, minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   mastheadRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexShrink: 0 },
@@ -191,4 +194,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.72 },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 5, paddingTop: 2 },
   footerText: { ...type.caption, fontSize: 10, fontWeight: '400' },
-});
+}));

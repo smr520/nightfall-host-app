@@ -1,7 +1,8 @@
+import { themedStyles } from '../appearance';
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 
-export const styles = StyleSheet.create({
+export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   passPage: { flexGrow: 1, justifyContent: 'center', gap: spacing.xl, alignSelf: 'center', width: '100%', maxWidth: 640, padding: spacing.xl },
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1, minWidth: 0 },
@@ -12,6 +13,7 @@ export const styles = StyleSheet.create({
 
   scrollContent: { paddingTop: spacing.md, paddingBottom: spacing.huge, gap: spacing.xl },
   hero: { gap: spacing.sm },
+  boardLink: { padding: spacing.lg, gap: spacing.sm, backgroundColor: colors.surface, borderTopWidth: 3, borderColor: colors.accent, borderRadius: radius.lg },
   title: { ...type.title },
   footnote: { ...type.footnote },
 
@@ -104,4 +106,4 @@ export const styles = StyleSheet.create({
   sheetHint: { ...type.footnote, marginBottom: spacing.sm },
   roundRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl, paddingVertical: spacing.sm },
   reset: { marginTop: spacing.lg },
-});
+}));

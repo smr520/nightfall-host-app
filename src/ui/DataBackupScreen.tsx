@@ -1,9 +1,10 @@
+import { useTheme, themedStyles } from './appearance';
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { parseBackup, type BackupPayload } from '../game/backup';
 import { Button, Card, Divider, InlineError, SectionRule, Sheet, TopBar } from './kit';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing } from '../theme';
 import { useResponsive } from './responsive';
 import { backupFilename, readBackupFile, saveBackupText, shareBackupText } from './backup-file';
 import { Alert } from './alert';
@@ -40,6 +41,8 @@ export function backupPreview(payload: BackupPayload, legacy = false): BackupPre
 }
 
 export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamaged = false, onExportBackup, onRestoreBackup, onImported }: DataBackupScreenProps) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const responsive = useResponsive();
   const [input, setInput] = useState('');
   const [preview, setPreview] = useState<BackupPreview | null>(null);
@@ -202,7 +205,7 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
   </View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, paddingBottom: spacing.huge, gap: spacing.lg },
   panel: { gap: spacing.md },
@@ -214,4 +217,4 @@ const styles = StyleSheet.create({
   replaceRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   replaceLabel: { flex: 1 },
   success: { color: colors.success, fontSize: 14, lineHeight: 20 },
-});
+}));

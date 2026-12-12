@@ -1,3 +1,4 @@
+import { themedStyles, AppearanceProvider, useTheme } from './src/ui/appearance';
 import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { usePreventScreenCapture } from 'expo-screen-capture';
@@ -9,7 +10,7 @@ import { applyAction } from './src/game/engine';
 import { requiresAbandonConfirmation } from './src/game/host-ui';
 import { archiveTransition, addHistoryGame, redoSession, removeHistoryGame, undoSession } from './src/game/session';
 import type { Action, Game, Role, Rules, Session } from './src/game/types';
-import { colors, spacing, type } from './src/theme';
+import { spacing } from './src/theme';
 import { GameScreen } from './src/ui/GameScreen';
 import { HistoryScreen } from './src/ui/HistoryScreen';
 import { HomeScreen } from './src/ui/HomeScreen';
@@ -22,7 +23,7 @@ import { ReferenceModal } from './src/ui/ReferenceModal';
 import { DataBackupScreen } from './src/ui/DataBackupScreen';
 import { RoleGate } from './src/ui/RoleGate';
 import { Button, PageTransition, TabBar } from './src/ui/kit';
-import { Icon } from './src/ui/Icon';
+import { Crest } from './src/ui/Crest';
 import { MotionProvider } from './src/ui/motion';
 import { ErrorBoundary } from './src/ui/ErrorBoundary';
 import { HostLockGate } from './src/ui/HostLockGate';
@@ -41,6 +42,8 @@ const MAIN_TABS: { key: MainTab; label: string }[] = [
 ];
 
 function AppContent() {
+  const { dark } = useTheme();
+  const styles = useStyles();
   const [screen, setScreen] = useState<Screen>('home');
   const [selectedHistoryId, setSelectedHistoryId] = useState<string>();
   const [navigation, setNavigation] = useState({ screen, direction: 1 });
@@ -66,13 +69,14 @@ function AppContent() {
   const [recoveryWarning, setRecoveryWarning] = useState('');
   const [sessionLoadFailed, setSessionLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const hostLoaded = useRef(false);
   const [selectionRevision, setSelectionRevision] = useState(0);
   const {
     preferences, preferencesReadable, preferenceError, preferenceWarning, preferenceSaving,
     editingProfile, setEditingProfile, preferenceWritePending, loadPreferences,
     hostingMode, selectedProfile, lastSetup, textSize, hostPin, changeHostingMode, changeTextSize,
     setHostPin, clearHostPin, verifyHostPin,
-    saveProfile, duplicateProfile, deleteProfile, selectProfile, rememberSetup,
+    saveProfile, favoriteRules, duplicateProfile, deleteProfile, selectProfile, rememberSetup,
   } = useHostingPreferences();
   const [referenceContext, setReferenceContext] = useState<{ game?: Game; roles?: Role[]; rules?: Rules; initialRole?: Role } | null>(null);
   const saveVersion = useRef(0);
@@ -83,7 +87,23 @@ function AppContent() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.allSettled([readSession(), readHistory(), loadPreferences(), readAppRole()]).then(([saved, old, , savedRole]) => {
+    readAppRole().then(role => {
+      if (cancelled) return;
+      setAppRole(role);
+      if (role !== 'host') setLoading(false);
+    }).catch(() => {
+      if (cancelled) return;
+      setAppRoleError('身份入口读取失败，请重新选择主持人或玩家；原有存档不受影响。');
+      setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Do not open host archives or preferences on a player-only launch.
+  useEffect(() => {
+    if (appRole !== 'host' || hostLoaded.current) return;
+    let cancelled = false;
+    Promise.allSettled([readSession(), readHistory(), loadPreferences()]).then(([saved, old]) => {
       if (cancelled) return;
       const errors: string[] = [];
       if (saved.status === 'fulfilled') { sessionRef.current = saved.value; setSession(saved.value); }
@@ -93,20 +113,14 @@ function AppContent() {
           ? saved.value.current.stage === 'ended' ? addHistoryGame(old.value, saved.value.current) : removeHistoryGame(old.value, saved.value.current.id)
           : old.value);
       } else errors.push('历史记录读取失败');
-      if (savedRole.status === 'fulfilled') {
-        setAppRole(savedRole.value);
-        setAppRoleError('');
-      } else {
-        setAppRole(null);
-        setAppRoleError('身份入口读取失败，请重新选择主持人或玩家；原有存档不受影响。');
-      }
+      hostLoaded.current = true;
       setSessionLoadFailed(saved.status === 'rejected');
       setLoadError(errors.length ? `${errors.join('；')}。原数据未覆盖；恢复前已暂停新建、修改和自动保存。` : '');
       setRecoveryWarning(getWarnings().join('\n'));
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [loadAttempt, loadPreferences]);
+  }, [appRole, loadAttempt, loadPreferences]);
 
   useEffect(() => {
     if (appRole !== 'host') return;
@@ -123,7 +137,7 @@ function AppContent() {
   }, [screen, preferenceWritePending, appRole]);
 
   const writeBlocked = loading || !!loadError || clearing;
-  const retryLoad = () => { setLoading(true); setLoadAttempt(n => n + 1); };
+  const retryLoad = () => { hostLoaded.current = false; setLoading(true); setLoadAttempt(n => n + 1); };
   const retryPreferences = () => {
     void loadPreferences(true).then(loaded => { if (loaded) setRecoveryWarning(getWarnings().join('\n')); });
   };
@@ -137,8 +151,9 @@ function AppContent() {
     setScreen('history');
   };
   const chooseRole = (role: AppRole) => {
+    if (role === 'host' && !hostLoaded.current) setLoading(true);
     setAppRole(role);
-    setHostUnlocked(role === 'host' && !hostPin);
+    setHostUnlocked(false);
     setAppRoleError('');
     setActionError('');
     setScreen('home');
@@ -302,7 +317,7 @@ function AppContent() {
   if (loading) {
     return (
       <View style={styles.splash}>
-        <Icon name="moon" size={38} strokeWidth={1.3} />
+        <Crest size={80} />
         <Text accessibilityLiveRegion="polite" style={styles.splashText}>正在打开夜幕 · 读取本机设置</Text>
       </View>
     );
@@ -313,7 +328,7 @@ function AppContent() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
-        <StatusBar style="dark" />
+        <StatusBar style={dark ? 'light' : 'dark'} />
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'android' ? 'height' : undefined}>
           {banner ? (
             <View style={styles.banner}>
@@ -356,7 +371,11 @@ function AppContent() {
             />
           ) : null}
           {screen === 'skills' ? <SkillTableScreen onOpenGuide={() => setReferenceContext({})} /> : null}
-          {screen === 'setup' ? <SetupScreen key="game-setup" mode={hostingMode} initialProfile={hostingMode === 'custom' ? selectedProfile : undefined} initialSetup={setupPrefill} initialRules={hostingMode === 'custom' && selectedProfile ? { ...selectedProfile.rules } : rulesForHostingMode(hostingMode)} onBack={() => setScreen('home')} onStart={launchGame} onOpenReference={setReferenceContext} /> : null}
+          {screen === 'setup' ? <SetupScreen key="game-setup" history={history} mode={hostingMode}
+            onFavorite={preferencesReadable && !writeBlocked ? favoriteRules : undefined}
+            initialProfile={hostingMode === 'custom' ? selectedProfile : undefined} initialSetup={setupPrefill}
+            initialRules={hostingMode === 'custom' && selectedProfile ? { ...selectedProfile.rules } : rulesForHostingMode(hostingMode)}
+            onBack={() => setScreen('home')} onStart={launchGame} onOpenReference={setReferenceContext} /> : null}
           {screen === 'personalization' ? <PersonalizationScreen
               onSwitchRole={requestRoleSwitch}
             profiles={preferences.profiles}
@@ -387,7 +406,7 @@ function AppContent() {
             onBack={() => setScreen('personalization')}
             onExportBackup={exportBackup}
             onRestoreBackup={async (raw, replaceCurrent) => { await restoreBackup(raw, replaceCurrent); }}
-            onImported={() => { setLoading(true); setActionError(''); setLoadError(''); setSaveError(''); setLoadAttempt(value => value + 1); setScreen('home'); }}
+            onImported={() => { setActionError(''); setLoadError(''); setSaveError(''); setScreen('home'); retryLoad(); }}
           /> : null}
           {screen === 'game' && session ? (
             <GameScreen
@@ -402,6 +421,7 @@ function AppContent() {
               onUndo={undo}
               onRedo={redo}
               onReset={reset}
+              onRematch={!writeBlocked && !saveError && !saving && !preferenceSaving ? newGame : undefined}
               onOpenReference={() => setReferenceContext({ game: session.current })}
               dispatch={dispatch}
             />
@@ -422,14 +442,14 @@ export default function App() {
     await shareBackupText('夜幕原始存档（私密）', message, `${backupFilename()}-raw`);
   };
   return (
-    <ErrorBoundary onExportRawData={exportPrivateData}>
+    <AppearanceProvider><ErrorBoundary onExportRawData={exportPrivateData}>
       <MotionProvider><AppContent /></MotionProvider>
-    </ErrorBoundary>
+    </ErrorBoundary></AppearanceProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
+  root: { flex: 1, overflow: 'hidden', backgroundColor: colors.bg },
   flex: { flex: 1 },
   splash: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   splashMark: { fontSize: 42, color: colors.accent },
@@ -441,4 +461,4 @@ const styles = StyleSheet.create({
   bannerActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   bannerLink: { color: colors.text, fontSize: 13, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: spacing.sm },
   savingText: { ...type.footnote, fontSize: 12, textAlign: 'center', paddingVertical: 4, color: colors.textTertiary },
-});
+}));

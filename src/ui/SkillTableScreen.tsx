@@ -1,9 +1,11 @@
+import { useTheme, themedStyles } from './appearance';
+import { Crest } from './Crest';
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ROLE_REFERENCE } from '../game/role-reference';
 import { ROLES, ROLE_IDS, type Camp, type Role } from '../game/roles';
 import { CARD_TYPE_LABEL, ROLE_CATALOG, type CardType, cardTypeLabel } from '../game/role-catalog';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing } from '../theme';
 import { Button, EmptyState, Sheet, TopBar } from './kit';
 import { Icon } from './Icon';
 import { MotionPressable as Pressable } from './motion';
@@ -17,6 +19,8 @@ const cardTypes: CardType[] = ['base', 'special', 'awakened', 'status'];
 const roleKey = (role: Role) => role;
 
 export function SkillTableScreen({ onOpenGuide }: { onOpenGuide: () => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const [query, setQuery] = useState('');
   const [camp, setCamp] = useState<CampFilter>('all');
   const [cardType, setCardType] = useState<CardTypeFilter>('all');
@@ -72,11 +76,13 @@ export function SkillTableScreen({ onOpenGuide }: { onOpenGuide: () => void }) {
 }
 
 const SkillRow = memo(function SkillRow({ role, onOpen }: { role: Role; onOpen: (role: Role) => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const meta = ROLES[role];
   const reference = ROLE_REFERENCE[role];
   const camp = reference.camp ?? meta.camp;
   return <Pressable accessibilityRole="button" accessibilityLabel={`查看技能：${meta.name}`} onPress={() => onOpen(role)} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-    <View accessible={false} style={[styles.cardMark, camp === 'wolf' && styles.cardMarkWolf]}><Text style={[styles.cardMarkText, camp === 'wolf' && styles.wolf]}>{meta.short}</Text><View style={styles.cardMarkLine} /></View>
+    <View accessible={false} style={[styles.cardMark, camp === 'wolf' && styles.cardMarkWolf]}><Crest size={36} role={role} tint={camp === 'wolf' ? colors.wolf : colors.accent} /></View>
     <View style={styles.rowBody}>
       <View style={styles.rowHead}><Text style={[type.headline, styles.flex]}>{meta.name}</Text><Text style={[styles.camp, camp === 'wolf' && styles.wolf]}>{CAMP_NAMES[camp].replace('阵营', '')}</Text><Icon name="chevron-right" size={16} color={colors.textTertiary} /></View>
       <View style={styles.metaRow}><Text style={styles.typeLabel}>{cardTypeLabel(ROLE_CATALOG[role].type)}</Text>{ROLE_CATALOG[role].variant ? <Text style={styles.variant}>{ROLE_CATALOG[role].variant}</Text> : null}</View>
@@ -86,7 +92,7 @@ const SkillRow = memo(function SkillRow({ role, onOpen }: { role: Role; onOpen: 
   </Pressable>;
 });
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1, minWidth: 0 },
   controls: { paddingTop: spacing.md, paddingBottom: spacing.md },
@@ -120,4 +126,4 @@ const styles = StyleSheet.create({
   typeOptionText: { ...type.body, color: colors.text },
   pressed: { opacity: 0.65 },
   footer: { ...type.footnote, paddingVertical: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-});
+}));

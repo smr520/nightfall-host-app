@@ -1,3 +1,4 @@
+import { useTheme } from '../appearance';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { BOARD_LIBRARY, boardOrigins, boardRoles, type Board } from '../../game/boards';
@@ -5,10 +6,9 @@ import { ROLES } from '../../game/roles';
 import { Button, Chip, Segmented, Sheet } from '../kit';
 import { Icon } from '../Icon';
 import { MotionPressable } from '../motion';
-import { colors, type } from '../../theme';
 import { FILTERS, matchesFilter, type Filter } from '../setup/board-filter';
 import { boardLine } from '../labels';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function PlayerBoardPickerSheet({ visible, selectedId, onSelect, onClose }: {
   visible: boolean;
@@ -16,6 +16,8 @@ export function PlayerBoardPickerSheet({ visible, selectedId, onSelect, onClose 
   onSelect: (board: Board) => void;
   onClose: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const needle = query.trim().toLocaleLowerCase();

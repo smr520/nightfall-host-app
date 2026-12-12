@@ -1,14 +1,14 @@
+import { useTheme } from '../appearance';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { boardById, boardRoles } from '../../game/boards';
 import { ROLES, type Role } from '../../game/roles';
 import { updatePlayerBasics, type PlayerNotebook } from '../../player/notes';
 import { PLAYER_ROLE_IDS } from '../../player/role-options';
-import { colors } from '../../theme';
 import { Button, Chip, InlineError, Sheet } from '../kit';
 import { MotionPressable } from '../motion';
 import { RoleChoiceList } from './RoleChoiceList';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function PlayerProfileSheet({ notebook, visible, onChange, onClose }: {
   notebook: PlayerNotebook;
@@ -16,6 +16,8 @@ export function PlayerProfileSheet({ notebook, visible, onChange, onClose }: {
   onChange: (next: PlayerNotebook) => void;
   onClose: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [gameName, setGameName] = useState(notebook.gameName);
   const [ownSeat, setOwnSeat] = useState(notebook.ownSeat);
   const [ownRole, setOwnRole] = useState<Role>(notebook.ownRole);

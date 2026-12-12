@@ -1,3 +1,4 @@
+import { useTheme } from '../appearance';
 import React from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { boardSupport } from '../../game/board-support';
@@ -14,11 +15,10 @@ import { Icon } from '../Icon';
 import { boardRoleList } from '../labels';
 import { MotionPressable } from '../motion';
 import { useResponsive } from '../responsive';
-import { colors, type } from '../../theme';
 import { boardTagLabel } from './board-filter';
 import { ChoiceRow, ToggleRow } from './Controls';
 import { BoardSupportBadge } from './BoardIntroduction';
-import { styles } from './styles';
+import { useStyles } from './styles';
 import type { SetupPlayer, TreasureDeal } from './types';
 
 export function BoardStep({ editingProfile, board, total, name, players, error, onNameChange, onOpenLibrary, onPreviewBoard, onEditLineup }: {
@@ -33,6 +33,8 @@ export function BoardStep({ editingProfile, board, total, name, players, error, 
   onPreviewBoard: () => void;
   onEditLineup: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const support = boardSupport(board);
   return (
     <>
@@ -88,6 +90,8 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
   onOpenFlow: () => void;
   onOpenOpening: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   return (
     <>
       <Text accessibilityRole="header" style={type.title}>先定好本桌规则</Text>
@@ -218,7 +222,8 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
   );
 }
 
-export function RosterStep({ total, wolfCount, goodCount, thirdCount, board, deal, players, tableSummary, support, supportedRules, error, seatNumberWidth, onNameChange, onShuffle, onRedeal, onRoleSeat, onOpenReference, onOpenFlow }: {
+export function RosterStep({ previousNames = [], total, wolfCount, goodCount, thirdCount, board, deal, players, tableSummary, support, supportedRules, error, seatNumberWidth, onNameChange, onShuffle, onRedeal, onRoleSeat, onOpenReference, onOpenFlow }: {
+  previousNames?: string[];
   total: number;
   wolfCount: number;
   goodCount: number;
@@ -238,8 +243,17 @@ export function RosterStep({ total, wolfCount, goodCount, thirdCount, board, dea
   onOpenReference: () => void;
   onOpenFlow: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const responsive = useResponsive();
   const progressiveIdentity = supportedRules.flow?.identityCheck === 'during-night';
+  const [namesOpen, setNamesOpen] = React.useState(false);
+  const empty = players.findIndex(p => !p.name.trim());
+  const counts = new Map<string, number>();
+  for (const name of previousNames) {
+    if (name && !/^(未命名玩家|\d+\s*号玩家)$/.test(name)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const frequent = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 24);
   return (
     <>
       <Text accessibilityRole="header" style={type.title}>{progressiveIdentity ? '确认座位，身份夜间核对' : '核对座位'}</Text>
@@ -261,6 +275,11 @@ export function RosterStep({ total, wolfCount, goodCount, thirdCount, board, dea
         <Button title="重新洗牌" variant="secondary" onPress={onRedeal} />
       </View> : null}
       <Text accessibilityRole="header" style={type.title2}>座位登记表</Text>
+      {frequent.length ? <Button title={namesOpen ? '收起常用玩家' : '从历史选择常用玩家'} variant="secondary" onPress={() => setNamesOpen(!namesOpen)} /> : null}
+      {namesOpen ? <>
+        <Text style={type.footnote}>{empty < 0 ? '座位已满。清空姓名后可以再选。' : `选择姓名填入 ${empty + 1} 号空座，按历史出场次数排序。`}</Text>
+        <View style={styles.summaryRow}>{frequent.map(([name]) => <Button key={name} title={name} small variant="secondary" disabled={empty < 0 || players.some(p => p.name === name)} onPress={() => onNameChange(empty, name)} />)}</View>
+      </> : null}
       <View style={[styles.seatList, responsive.isWideTablet && styles.seatListWide]}>
         <View style={styles.seatTableHead}><Text style={[styles.seatTableNumber, { width: seatNumberWidth }]}>座位</Text><Text style={[type.caption, styles.flex]}>玩家姓名 · 可不填</Text>{!progressiveIdentity ? <Text style={styles.seatTableRole}>身份</Text> : null}</View>
         {players.map((player, index) => (

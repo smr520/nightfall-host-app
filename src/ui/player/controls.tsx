@@ -1,9 +1,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { MotionPressable } from '../motion';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function RoundStepper({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.roundRow}>
       <MotionPressable accessibilityRole="button" accessibilityLabel="减少轮次" onPress={() => onChange(Math.max(1, value - 1))} style={({ pressed }) => [styles.stepButton, pressed && { opacity: 0.65 }]}><Text style={styles.stepGlyph}>−</Text></MotionPressable>
@@ -20,6 +21,7 @@ export function SeatPicker({ count, value, onChange, prefix, emptyLabel }: {
   prefix: string;
   emptyLabel?: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.pickerGrid}>
       {Array.from({ length: count }, (_, index) => index + 1).map(seat => (

@@ -1,7 +1,8 @@
+import { themedStyles } from '../appearance';
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 
-export const styles = StyleSheet.create({
+export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   notesInput: { minHeight: 120, textAlignVertical: 'top' },
   openingScript: { fontSize: 22, lineHeight: 34, color: colors.text },
   root: { flex: 1, backgroundColor: colors.bg },
@@ -94,4 +95,4 @@ export const styles = StyleSheet.create({
   stepperGlyph: { color: colors.text, fontSize: 18, lineHeight: 20 },
   stepperValue: { ...type.numeric, fontSize: 16, width: 22, textAlign: 'center' },
   builderTotal: { ...type.title2, textAlign: 'center', marginTop: spacing.md },
-});
+}));

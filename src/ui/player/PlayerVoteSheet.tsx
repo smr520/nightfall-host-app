@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { addVote, type PlayerNotebook } from '../../player/notes';
 import { Button, InlineError, Sheet } from '../kit';
 import { RoundStepper, SeatPicker } from './controls';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function PlayerVoteSheet({ notebook, visible, onChange, onClose }: {
   notebook: PlayerNotebook;
@@ -11,6 +11,7 @@ export function PlayerVoteSheet({ notebook, visible, onChange, onClose }: {
   onChange: (next: PlayerNotebook) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles();
   const [round, setRound] = useState(1);
   const [voter, setVoter] = useState<number | null>(null);
   const [target, setTarget] = useState<number | null | undefined>(undefined);

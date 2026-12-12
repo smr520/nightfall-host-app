@@ -1,3 +1,4 @@
+import { useTheme, themedStyles } from './appearance';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { FlatList, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MotionPressable as Pressable } from './motion';
@@ -8,7 +9,7 @@ import { ruleSummary } from '../game/config';
 import { ROLE_REFERENCE, REFERENCE_SOURCES } from '../game/role-reference';
 import { ROLES, ROLE_IDS, type Camp, type Role } from '../game/roles';
 import type { Game, Rules } from '../game/types';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing } from '../theme';
 import { Button, Card, Chip, EmptyState, TopBar } from './kit';
 import { CAMP_NAMES, SUPPORT_NAMES, RoleDetail, ReferenceSources as Sources } from './reference/RoleDetail';
 import { useResponsive } from './responsive';
@@ -44,6 +45,8 @@ export function ReferenceModal({ visible, onClose, game, initialRole, rules, rol
 }
 
 function ReferenceContent({ onClose, game, initialRole, rules, roles }: Omit<Props, 'visible'>) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const responsive = useResponsive();
   const [section, setSection] = useState<Section>(initialRole ? 'roles' : roles !== undefined || game !== undefined ? 'rules' : 'process');
   const [selectedRole, setSelectedRole] = useState<Role | null>(initialRole ?? null);
@@ -153,6 +156,8 @@ function ReferenceContent({ onClose, game, initialRole, rules, roles }: Omit<Pro
 }
 
 const RoleRow = memo(function RoleRow({ role, onOpen }: { role: Role; onOpen: (role: Role) => void }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const meta = ROLES[role];
   const reference = ROLE_REFERENCE[role];
   const camp = reference.camp ?? meta.camp;
@@ -170,14 +175,17 @@ const RoleRow = memo(function RoleRow({ role, onOpen }: { role: Role; onOpen: (r
 });
 
 function TextItems({ items }: { items: string[] }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return <View style={styles.textItems}>{items.map((item, index) => <View key={`${index}-${item}`} style={styles.textItem}><Text style={styles.dot}>·</Text><Text style={[type.body, styles.flex]}>{item}</Text></View>)}</View>;
 }
 
 function ReferenceSegments<T extends string>({ options, value, onChange }: { options: { label: string; value: T }[]; value: T; onChange: (value: T) => void }) {
+  const styles = useStyles();
   return <View style={styles.segmentTrack}>{options.map(option => <Pressable key={option.value} accessibilityRole="button" accessibilityLabel={option.label} accessibilityState={{ selected: value === option.value }} onPress={() => onChange(option.value)} style={({ pressed }) => [styles.segmentButton, value === option.value && styles.segmentSelected, pressed && styles.pressed]}><Text style={[styles.segmentLabel, value === option.value && styles.segmentLabelSelected]}>{option.label}</Text></Pressable>)}</View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1, minWidth: 0 },
   closeButton: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' },
@@ -211,4 +219,4 @@ const styles = StyleSheet.create({
   chevron: { fontSize: 24, color: colors.textTertiary },
   supportLabel: { ...type.caption, color: colors.textSecondary },
   pressed: { opacity: 0.65 },
-});
+}));

@@ -1,6 +1,10 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { MotionPressable } from '../motion';
+import { Crest } from '../Crest';
+import { roundLayout } from './roundLayout';
+import { spacing } from '../../theme';
 import { alive, nightIdentitySeats } from '../../game/engine';
 import { ROLES } from '../../game/roles';
 import { ROLE_REFERENCE } from '../../game/role-reference';
@@ -11,7 +15,10 @@ import { useResponsive } from '../responsive';
 import { Icon } from '../Icon';
 
 export function SeatsPage({ game, showRoles, onToggleRoles }: { game: Game; showRoles: boolean; onToggleRoles: (value: boolean) => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const [openSeat, setOpenSeat] = useState<number | null>(null);
+  const [round, setRound] = useState(false);
   const player = openSeat === null ? null : game.players.find(item => item.seat === openSeat) ?? null;
   const dead = game.players.filter(item => !item.alive);
   const identityConfirmed = game.identityConfirmed ?? [];
@@ -39,6 +46,8 @@ export function SeatsPage({ game, showRoles, onToggleRoles }: { game: Game; show
         <SwitchRow label="显示身份" hint={showRoles ? '座位上直接标出身份' : '默认隐藏，点座位单独查看'} value={showRoles} onChange={onToggleRoles} />
       </View>
 
+      <Button title={round ? '切换到座位网格' : '切换到圆桌'} variant="secondary" onPress={() => setRound(!round)} />
+      {round ? <RoundTable game={game} showRoles={showRoles} onSeat={setOpenSeat} /> : null}
       {progressiveIdentity ? <View style={styles.identityRecord}>
         <View style={styles.identityRecordHead}>
           <Text style={type.headline}>夜间行动身份记录</Text>
@@ -48,7 +57,7 @@ export function SeatsPage({ game, showRoles, onToggleRoles }: { game: Game; show
         <Text selectable style={styles.identityProgress}>{identityConfirmed.length ? identityConfirmed.map(seat => `${seat} 号`).join('、') : '尚未记录；轮到第一个夜间角色行动时开始逐步确认。'}</Text>
       </View> : null}
 
-      <View style={styles.seats}>
+      {!round ? <View style={styles.seats}>
         <SectionRule>在场座位</SectionRule>
         <SeatGrid filter={p => p.alive} game={game} selected={openSeat} onSelect={seat => setOpenSeat(seat)} showRoles={showRoles} tapDead />
         {dead.length > 0 ? <>
@@ -56,13 +65,13 @@ export function SeatsPage({ game, showRoles, onToggleRoles }: { game: Game; show
           <SeatGrid filter={p => !p.alive} game={game} selected={openSeat} onSelect={setOpenSeat} showRoles={showRoles} tapDead />
         </> : null}
         <View style={styles.privateHint}><Icon name="shield" size={15} color={colors.textTertiary} /><Text style={styles.hint}>点座位查看身份与出局原因，仅主持人可见。</Text></View>
-      </View>
+      </View> : null}
 
-      <View style={styles.legendRow}>
+      {!round ? <View style={styles.legendRow}>
         <Text style={styles.legendText}>警 · 警长</Text>
         <Text style={styles.legendText}>痴 · 翻牌白痴</Text>
         <Text style={styles.legendText}>划线 · 已出局</Text>
-      </View>
+      </View> : null}
 
       <Sheet visible={!!player} onClose={() => setOpenSeat(null)} title={player ? `${player.seat} 号座位` : ''} subtitle="仅主持人可见" footer={<Button title="关闭" variant="secondary" onPress={() => setOpenSeat(null)} />}>
         {player ? <PlayerDetail game={game} player={player} /> : null}
@@ -71,7 +80,38 @@ export function SeatsPage({ game, showRoles, onToggleRoles }: { game: Game; show
   );
 }
 
+function RoundTable({ game, showRoles, onSeat }: { game: Game; showRoles: boolean; onSeat: (seat: number) => void }) {
+  const { colors, type } = useTheme();
+  const [width, setWidth] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const { fontScale } = useWindowDimensions();
+  const count = game.players.length;
+  const { button, diameter, radius: r, positions } = roundLayout(count, width, fontScale, offset);
+  return <View style={{ gap: 12, width: '100%', maxWidth: 440, alignSelf: 'center' }} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+    <Text style={type.footnote}>顺时针座次 · 点座号查看详情{width && diameter > width ? ' · 左右滑动查看全桌' : ''}</Text>
+    <ScrollView horizontal>
+      <View style={{ width: diameter, height: diameter, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ position: 'absolute', width: r * 2, height: r * 2, borderRadius: r, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.bgSoft }} />
+        <Crest size={64} />
+        <Text style={type.footnote}>{game.players.filter(p => p.alive).length} 人在场</Text>
+        {game.players.map((p, i) => {
+          const state = !p.alive ? '出局' : game.sheriff === p.seat ? '警长' : '在场';
+          const label = showRoles ? ROLES[p.role].short : state;
+          return <MotionPressable key={p.seat} accessibilityRole="button" accessibilityLabel={`圆桌 ${p.seat} 号，${p.name}，${state}${showRoles ? `，${ROLES[p.role].name}` : ''}`} onPress={() => onSeat(p.seat)}
+            style={{ position: 'absolute', ...positions[i], width: button, height: button, borderRadius: button / 2, backgroundColor: p.alive ? colors.accentDim : colors.dangerDim, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[type.headline, !p.alive && { textDecorationLine: 'line-through', color: colors.danger }]}>{String(p.seat).padStart(2, '0')}</Text>
+            <Text numberOfLines={1} style={type.caption}>{label}</Text>
+          </MotionPressable>;
+        })}
+      </View>
+    </ScrollView>
+    <View style={{ flexDirection: 'row', gap: 8 }}>{[-1, 1].map(delta => <Button key={delta} style={{ flex: 1 }} title={delta < 0 ? '向左转一座' : '向右转一座'} variant="secondary" onPress={() => setOffset((offset + delta + count) % count)} />)}</View>
+  </View>;
+}
+
 function PlayerDetail({ game, player }: { game: Game; player: Player }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const role = ROLES[player.role];
   const camp = ROLE_REFERENCE[player.role].camp ?? role.camp;
   return (
@@ -92,7 +132,7 @@ function PlayerDetail({ game, player }: { game: Game; player: Player }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.huge, gap: spacing.xl },
   flex: { flex: 1, minWidth: 0 },
   summary: { paddingVertical: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
@@ -109,4 +149,4 @@ const styles = StyleSheet.create({
   detailHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: spacing.md },
   detailRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   detailValue: { ...type.body, flexShrink: 1, fontWeight: '600' },
-});
+}));

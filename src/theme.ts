@@ -31,7 +31,17 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, huge: 48
 export const radius = { sm: 6, md: 6, lg: 8, xl: 16, full: 999 } as const;
 export const motionTokens = { instant: 80, fast: 140, base: 200, slow: 280, exit: 160 } as const;
 
-export const type = {
+type Palette = Record<keyof typeof colors, string>;
+export const enamel = { ink: '#222D5F', rim: '#918CC0', foil: '#F4CE8A', pearl: '#F4F5FF' } as const;
+export const midnight: Palette = {
+  bg: '#10131E', bgSoft: '#141929', surface: '#191E2E', surfaceAlt: '#232B40', surfaceHigh: '#333D57',
+  line: '#404C68', lineSoft: '#2C354C', text: '#E8EBF5', textSecondary: '#C0C9DF', textTertiary: '#A2AEC9',
+  accent: '#A5B4FC', accentStrong: '#CED6FF', accentDim: '#303B61', onAccent: '#101633',
+  danger: '#FFA59F', dangerDim: '#41252F', success: '#8DD8B9', successDim: '#193B38',
+  wolf: '#F1C581', wolfDim: '#3B3026', gold: '#E8BB79', clay: '#F1BE99', clayDim: '#372B2C', overlay: 'rgba(2,5,14,0.72)',
+};
+
+function typography(colors: Palette) { return {
   display: { fontSize: 36, lineHeight: 46, fontWeight: '700' as const, letterSpacing: -0.8, color: colors.text },
   title: { fontSize: 28, lineHeight: 36, fontWeight: '700' as const, letterSpacing: -0.4, color: colors.text },
   title2: { fontSize: 22, lineHeight: 30, fontWeight: '600' as const, letterSpacing: -0.1, color: colors.text },
@@ -41,6 +51,10 @@ export const type = {
   footnote: { fontSize: 13, lineHeight: 19, fontWeight: '400' as const, color: colors.textSecondary },
   caption: { fontSize: 12, lineHeight: 18, fontWeight: '500' as const, letterSpacing: 0.15, color: colors.textTertiary },
   numeric: { fontSize: 20, lineHeight: 24, fontWeight: '700' as const, fontVariant: ['tabular-nums'] as const, color: colors.text },
-} as const;
+} as const; }
 
+export const type = typography(colors);
+export type Theme = { colors: Palette; type: typeof type; dark: boolean };
+export const dayTheme: Theme = { colors, type, dark: false };
+export const nightTheme: Theme = { colors: midnight, type: typography(midnight), dark: true };
 export const hitSlop = { top: 10, bottom: 10, left: 10, right: 10 } as const;

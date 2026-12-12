@@ -143,6 +143,9 @@ describe('host screen UI regression', () => {
     expect(app.text()).toContain('你是主持人，还是玩家？');
     expect(app.button('我是主持人')).toBeDefined();
     expect(app.button('我是玩家')).toBeDefined();
+    expect(readSession).not.toHaveBeenCalled();
+    expect(readHistory).not.toHaveBeenCalled();
+    expect(readPreferences).not.toHaveBeenCalled();
     expect(app.renderer.root.findAll(node => node.props.testID === 'main-navigation')).toHaveLength(0);
 
     app.press('我是主持人');
@@ -159,7 +162,7 @@ describe('host screen UI regression', () => {
     await flush();
 
     expect(persistAppRole).toHaveBeenLastCalledWith('player');
-    expect(app.text()).toContain('先选本，再记你的身份');
+    expect(app.text()).toContain('今晚玩什么？');
     expect(app.renderer.root.findAll(node => node.props.testID === 'main-navigation')).toHaveLength(0);
 
     const backAlert = jest.spyOn(Alert, 'alert');
@@ -180,10 +183,13 @@ describe('host screen UI regression', () => {
     const app = await mountSaved(null);
     await flush();
 
-    expect(app.text()).toContain('先选本，再记你的身份');
+    expect(app.text()).toContain('今晚玩什么？');
     expect(app.renderer.root.findAll(node => node.props.testID === 'main-navigation')).toHaveLength(0);
     expect(app.buttons().some(node => node.props.accessibilityLabel === '新建一场对局')).toBe(false);
     expect(app.button('主持')).toBeDefined();
+    expect(readSession).not.toHaveBeenCalled();
+    expect(readHistory).not.toHaveBeenCalled();
+    expect(readPreferences).not.toHaveBeenCalled();
 
     await flush(); act(() => app.renderer.unmount());
   });
@@ -197,7 +203,8 @@ describe('host screen UI regression', () => {
 
     const buttons = () => renderer.root.findAll(node => node.props.accessibilityRole === 'button' && typeof node.props.onPress === 'function');
     const text = () => renderer.root.findAllByType(Text).map(node => String(node.props.children)).join('\n');
-    expect(text()).toContain('先选本，再记你的身份');
+    expect(text()).toContain('今晚玩什么？');
+    expect(readSession).not.toHaveBeenCalled();
     expect(buttons().some(node => node.props.accessibilityLabel === '重试读档')).toBe(false);
     expect(buttons().some(node => node.props.accessibilityLabel === '备份后清除异常会话')).toBe(false);
     expect(buttons().some(node => node.props.accessibilityLabel === '分享原始数据')).toBe(false);
@@ -226,7 +233,7 @@ describe('host screen UI regression', () => {
     expect(toPlayer).toBeDefined();
     await act(async () => { toPlayer?.onPress?.(); });
     await flush();
-    expect(app.text()).toContain('先选本，再记你的身份');
+    expect(app.text()).toContain('今晚玩什么？');
 
     app.press('主持');
     const toHost = alert.mock.calls.at(-1)?.[2]?.find(item => item.text === '切换');

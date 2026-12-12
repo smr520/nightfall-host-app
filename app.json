@@ -10,7 +10,7 @@
       "web"
     ],
     "orientation": "default",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.nightfall.werewolfhost",

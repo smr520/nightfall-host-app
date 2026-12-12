@@ -1,3 +1,4 @@
+import { useTheme, themedStyles } from '../appearance';
 import React from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Alert } from '../alert';
@@ -5,7 +6,7 @@ import { tally } from '../../game/engine';
 import type { Action, Game } from '../../game/types';
 import { tableRules } from '../../game/table-rules';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { Button, Card, Chip, Divider, SeatGrid, SectionRule, Stat, Segmented } from '../kit';
 import { SpeechTimer } from './SpeechTimer';
 
@@ -13,6 +14,7 @@ import { useValueCue } from '../motion';
 import { Icon } from '../Icon';
 
 function RecordedMark({ recorded, active }: { recorded: boolean; active: boolean }) {
+  const { colors } = useTheme();
   const cue = useValueCue(Number(recorded), recorded);
   return recorded ? <Animated.View style={cue}><Icon name="check" size={16} color={active ? colors.onAccent : colors.accent} /></Animated.View> : null;
 }
@@ -34,6 +36,8 @@ type Props = {
 };
 
 export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, patch, doAction }: Props) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const vote = game.vote;
   const countCue = useValueCue(vote ? Object.keys(vote.ballots).length : 0);
   if (!vote) return null;
@@ -118,4 +122,4 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
   </Card>;
 }
 
-const styles = StyleSheet.create({ panel: { gap: spacing.md }, heading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm }, voters: { gap: spacing.sm }, voter: { minWidth: 64, minHeight: 60, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', gap: 2 }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, recorded: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line }, totals: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm } });
+const useStyles = themedStyles(({ colors }) => StyleSheet.create({ panel: { gap: spacing.md }, heading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm }, voters: { gap: spacing.sm }, voter: { minWidth: 64, minHeight: 60, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', gap: 2 }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, recorded: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line }, totals: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm } }));

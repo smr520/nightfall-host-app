@@ -1,6 +1,7 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useMemo } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { spacing } from '../../theme';
 import { ROLES } from '../../game/roles';
 import type { Game } from '../../game/types';
 import { Chip, PageHeader, SectionRule } from '../kit';
@@ -8,6 +9,8 @@ import { eventPeriodLabel, stageInfo } from '../labels';
 import { useResponsive } from '../responsive';
 
 export function LogPage({ game }: { game: Game }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const responsive = useResponsive();
   const groups = useMemo(() => {
     const map = new Map<string, { day: number; label: string; events: Game['events'] }>();
@@ -64,6 +67,7 @@ export function LogPage({ game }: { game: Game }) {
 }
 
 export function Timeline({ game, day }: { game: Game; day?: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.timeline}>
       {game.events.filter(event => day === undefined || event.day === day).map(event => (
@@ -79,7 +83,7 @@ export function Timeline({ game, day }: { game: Game; day?: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.huge, gap: spacing.lg },
   flex: { flex: 1, minWidth: 0 },
   head: { gap: spacing.sm },
@@ -100,4 +104,4 @@ const styles = StyleSheet.create({
   timeline: { gap: spacing.md },
   timelineRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   timelineMeta: { ...type.caption, fontWeight: '400', color: colors.textTertiary, marginTop: spacing.xs },
-});
+}));

@@ -6,17 +6,19 @@ import type { Role } from '../../game/roles';
 import { createPlayerNotebook, type PlayerNotebook } from '../../player/notes';
 import { PLAYER_ROLE_IDS } from '../../player/role-options';
 import type { PlayerNotebookStorage } from '../../player/storage';
-import { Button, InlineError, PageHeader, TopBar } from '../kit';
+import { Button, InlineError, PageHeader, ThemeButton, TopBar } from '../kit';
 import { PlayerBoard } from './PlayerBoard';
 import { PlayerSetup } from './PlayerSetup';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function PlayerScreen({ storage, onOpenReference, onSwitchRole }: {
   storage: PlayerNotebookStorage;
   onOpenReference?: (context: { roles: Role[]; initialRole?: Role }) => void;
   onSwitchRole?: () => void;
 }) {
+  const styles = useStyles();
   const [notebook, setNotebook] = useState<PlayerNotebook | null>(null);
+  const [passing, setPassing] = useState(false);
   const [covered, setCovered] = useState(true);
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => { if (state !== 'active') setCovered(true); });
@@ -151,15 +153,16 @@ export function PlayerScreen({ storage, onOpenReference, onSwitchRole }: {
 
   return (
     <View style={styles.root}>
-      <TopBar
+      {!passing ? <TopBar
         title="玩家笔记"
         subtitle="玩家席 · 私人桌册"
         right={onSwitchRole || onOpenReference ? <>
+          {!notebook ? <ThemeButton /> : null}
           {onSwitchRole ? <Button title="主持" variant="ghost" small onPress={switchRole} /> : null}
           {notebook && !covered ? <Button title="遮蔽" variant="secondary" small onPress={() => setCovered(true)} /> : null}
           {onOpenReference && (!notebook || !covered) ? <Button title="规则" variant="ghost" small onPress={() => onOpenReference({ roles: referenceRoles, initialRole: notebook?.ownRole })} /> : null}
         </> : undefined}
-      />
+      /> : null}
       {loading ? <View style={styles.center}><Text style={styles.centerText}>正在读取玩家笔记…</Text></View> : null}
       {!loading && error && !notebook ? (
         <View style={styles.center}>
@@ -168,7 +171,7 @@ export function PlayerScreen({ storage, onOpenReference, onSwitchRole }: {
           <Button title="清除损坏记录" variant="ghost" onPress={clearDamaged} />
         </View>
       ) : null}
-      {!loading && !error && !notebook ? <PlayerSetup onCreate={create} onOpenReference={onOpenReference} /> : null}
+      {!loading && !error && !notebook ? <PlayerSetup onPassingChange={setPassing} onCreate={create} onOpenReference={onOpenReference} /> : null}
       {!loading && notebook && covered ? <View style={styles.passPage}><PageHeader title="笔记已遮蔽" note="请将手机交还笔记主人。查看前，请确认屏幕只朝向自己。" /><Button title="查看我的笔记" onPress={() => setCovered(false)} /></View> : null}
       {!loading && notebook && !covered ? <PlayerBoard notebook={notebook} onChange={update} onReset={reset} /> : null}
       {!loading && notebook && !covered ? (

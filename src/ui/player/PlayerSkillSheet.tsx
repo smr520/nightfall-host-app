@@ -1,12 +1,12 @@
+import { useTheme } from '../appearance';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { ROLE_REFERENCE } from '../../game/role-reference';
 import { addSkillUse, MAX_SKILL_NAME, MAX_SKILL_RESULT, type PlayerNotebook } from '../../player/notes';
-import { colors } from '../../theme';
 import { Button, InlineError, Sheet } from '../kit';
 import { MotionPressable } from '../motion';
 import { RoundStepper, SeatPicker } from './controls';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 const SKILL_RULES: { label: string; terms: string[] }[] = [
   { label: '查验', terms: ['查验', '查身份'] },
@@ -28,6 +28,8 @@ export function PlayerSkillSheet({ notebook, visible, onChange, onClose }: {
   onChange: (next: PlayerNotebook) => void;
   onClose: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [round, setRound] = useState(1);
   const [skill, setSkill] = useState('');
   const [target, setTarget] = useState<number | null>(null);

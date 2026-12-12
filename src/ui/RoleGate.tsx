@@ -1,8 +1,10 @@
+import { useTheme, themedStyles } from './appearance';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { AppRole } from '../storage-store';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing } from '../theme';
 import { Icon, type IconName } from './Icon';
+import { Crest } from './Crest';
 import { MotionPressable } from './motion';
 import { useResponsive } from './responsive';
 
@@ -24,6 +26,8 @@ const OPTIONS: { role: AppRole; icon: IconName; title: string; description: stri
 ];
 
 export function RoleGate({ onSelect, error }: { onSelect: (role: AppRole) => void; error?: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const responsive = useResponsive();
   return (
     <ScrollView
@@ -31,7 +35,7 @@ export function RoleGate({ onSelect, error }: { onSelect: (role: AppRole) => voi
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.brand}>
-        <Icon name="moon" size={24} strokeWidth={1.4} />
+        <Crest size={44} />
         <Text style={styles.brandName}>夜幕</Text>
       </View>
 
@@ -67,7 +71,7 @@ export function RoleGate({ onSelect, error }: { onSelect: (role: AppRole) => voi
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.xxl, gap: spacing.xxl },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   brandName: { ...type.headline, letterSpacing: 1 },
@@ -87,4 +91,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   error: { ...type.footnote, color: colors.danger },
   footer: { ...type.caption, textAlign: 'center', fontWeight: '400' },
-});
+}));

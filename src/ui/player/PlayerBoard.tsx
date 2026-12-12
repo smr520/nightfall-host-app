@@ -1,10 +1,11 @@
+import { useTheme } from '../appearance';
 import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { boardById, boardRoles } from '../../game/boards';
 import { ROLES, isVillager } from '../../game/roles';
 import { EVENT_PHASE_LABELS, notebookMarkCounts, removeEvent, removeSkillUse, removeVote, SEAT_MARK_LABELS, SEAT_MARK_SHORT, setSummary, type EventPhase, type PlayerNotebook, type SeatMark } from '../../player/notes';
 import { PLAYER_ROLE_IDS } from '../../player/role-options';
-import { colors, spacing } from '../../theme';
+import { spacing } from '../../theme';
 import { Button, Chip, SectionRule } from '../kit';
 import { MotionPressable } from '../motion';
 import { useResponsive } from '../responsive';
@@ -13,22 +14,7 @@ import { PlayerProfileSheet } from './PlayerProfileSheet';
 import { PlayerSeatSheet } from './PlayerSeatSheet';
 import { PlayerSkillSheet } from './PlayerSkillSheet';
 import { PlayerVoteSheet } from './PlayerVoteSheet';
-import { styles } from './styles';
-
-const MARK_COLORS: Record<SeatMark, string> = {
-  unknown: colors.textTertiary,
-  wolf: colors.wolf,
-  good: colors.success,
-  god: colors.accent,
-  villager: colors.textSecondary,
-};
-const MARK_DOTS: Record<SeatMark, object> = {
-  unknown: styles.markUnknown,
-  wolf: styles.markWolf,
-  good: styles.markGood,
-  god: styles.markGod,
-  villager: styles.markVillager,
-};
+import { useStyles } from './styles';
 
 function roundLabel(phase: EventPhase, round: number): string {
   if (phase === 'night') return `第 ${round} 夜`;
@@ -41,6 +27,23 @@ export function PlayerBoard({ notebook, onChange, onReset }: {
   onChange: (next: PlayerNotebook) => void;
   onReset: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const MARK_COLORS: Record<SeatMark, string> = {
+    unknown: colors.textTertiary,
+    wolf: colors.wolf,
+    good: colors.success,
+    god: colors.accent,
+    villager: colors.textSecondary,
+  };
+  const MARK_DOTS: Record<SeatMark, object> = {
+    unknown: styles.markUnknown,
+    wolf: styles.markWolf,
+    good: styles.markGood,
+    god: styles.markGod,
+    villager: styles.markVillager,
+  };
+
   const responsive = useResponsive();
   const [seatOpen, setSeatOpen] = useState<number | null>(null);
   const [seatSession, setSeatSession] = useState(0);

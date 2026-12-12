@@ -1,20 +1,24 @@
+import { useTheme, themedStyles } from './appearance';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MotionPressable as Pressable } from './motion';
 import { Icon } from './Icon';
 import { Alert } from './alert';
 import { backupFilename, shareBackupText } from './backup-file';
-import { colors, spacing, type } from '../theme';
+import { spacing } from '../theme';
 import { winnerLabel } from '../game/host-ui';
 import { ROLES, isWolf } from '../game/roles';
 import type { Game } from '../game/types';
 import { Button, Card, Chip, Divider, EmptyState, InlineError, SectionRule, SeatToken, Sheet, TopBar } from './kit';
-import { Timeline } from './game/LogPage';
+import { Recap, Result } from './game/Recap';
+import { Crest } from './Crest';
 import { causeLabel } from './labels';
 import { formatRecap } from '../game/recap';
 import { useResponsive } from './responsive';
 
 export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[]; initialOpenId?: string; onBack: () => void }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const requestedOpenId = initialOpenId && games.some(game => game.id === initialOpenId) ? initialOpenId : null;
   const [selection, setSelection] = useState<{ source?: string; openId: string | null }>(() => ({ source: initialOpenId, openId: requestedOpenId }));
   if (selection.source !== initialOpenId) {
@@ -22,7 +26,9 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
   }
   const openId = selection.openId;
   const setOpenId = (gameId: string | null) => setSelection(current => ({ ...current, openId: gameId }));
-  const [day, setDay] = useState<number | null>(null);
+  const totals = new Map<string, number>();
+  for (const game of games) totals.set(game.board, (totals.get(game.board) ?? 0) + 1);
+  const most = [...totals].sort((a, b) => b[1] - a[1])[0];
   const [shareError, setShareError] = useState('');
   const responsive = useResponsive();
   const open = games.find(game => game.id === openId) ?? null;
@@ -38,9 +44,16 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
     <View style={styles.root}>
       <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}>
         <TopBar title="复盘" subtitle={`${games.length} 场已完成`} onBack={onBack} />
-        {games.length === 0 ? <Card><EmptyState title="还没有完成的对局" description="主持完一局并结束游戏后，会自动出现在这里。" /></Card> : null}
+        {most ? <Card style={{ gap: spacing.sm }}>
+          <Text style={type.headline}>最常玩 · {most[0]}（{most[1]} 场）</Text>
+          <Text style={type.caption}>本机已归档 · 占全部场次</Text>
+          <View style={styles.days}>{(['good', 'wolf', 'third', 'draw'] as const).map((side, i) => {
+            const count = games.filter(g => (g.winner ?? 'draw') === side).length;
+            return count || i < 2 ? <Chip key={side} tone={i === 0 ? 'success' : i === 1 ? 'wolf' : 'neutral'}>{['好人胜', '狼人胜', '第三方胜', '平局'][i]} {Math.round(count * 100 / games.length)}%</Chip> : null;
+          })}</View>
+        </Card> : <Card><Crest mark="compass" /><EmptyState title="还没有完成的对局" description="主持完一局并结束游戏后，会自动出现在这里。" /></Card>}
         {games.length > 0 ? <View style={[styles.historyList, responsive.isExpanded && styles.historyListWide]}>{games.map(game => (
-          <Pressable key={game.id} accessibilityRole="button" accessibilityLabel={`复盘 ${game.name}`} onPress={() => { setDay(null); setShareError(''); setOpenId(game.id); }} style={({ pressed }) => [styles.historyRow, responsive.isExpanded && styles.historyRowWide, pressed && styles.pressed]}>
+          <Pressable key={game.id} accessibilityRole="button" accessibilityLabel={`复盘 ${game.name}`} onPress={() => { setShareError(''); setOpenId(game.id); }} style={({ pressed }) => [styles.historyRow, responsive.isExpanded && styles.historyRowWide, pressed && styles.pressed]}>
             <Text style={styles.date}>{new Date(game.startedAt).toLocaleDateString('zh-CN')}</Text>
             <View style={styles.rowBetween}>
               <View style={styles.flex}>
@@ -59,10 +72,8 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
           <>
             <Text style={type.footnote}>分享内容包含玩家身份和完整主持记录。</Text>
             {shareError ? <InlineError>{shareError}</InlineError> : null}
-            <View style={styles.resultRow}>
-              <Text style={type.title2}>{winnerLabel(open.winner ?? 'draw')}</Text>
-              <Chip>{open.players.length} 人</Chip>
-            </View>
+            <Result game={open} />
+            <Recap key={open.id} game={open} />
             <Divider />
             <SectionRule>身份表</SectionRule>
             {open.players.map(player => (
@@ -75,10 +86,6 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
                 <Text style={styles.rosterDeath}>{player.alive ? '存活' : causeLabel(player.death?.cause)}</Text>
               </View>
             ))}
-            <Divider />
-            <SectionRule>时间线</SectionRule>
-            <View style={styles.days}>{[...new Set(open.events.map(event => event.day))].sort((a, b) => a - b).map((value, index) => <Button key={value} small variant="secondary" title={`第 ${value} 天`} selected={day === value || (day === null && index === 0)} onPress={() => setDay(value)} />)}</View>
-            {open.events.length ? <Timeline game={open} day={day ?? Math.min(...new Set(open.events.map(event => event.day)))} /> : <Text style={type.footnote}>这局没有留下行动记录。</Text>}
           </>
         ) : null}
       </Sheet>
@@ -90,7 +97,7 @@ export function gameSummary(game: Game) {
   return `${game.board} · ${game.players.length} 人`;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1, minWidth: 0 },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.huge, gap: spacing.md },
@@ -109,4 +116,4 @@ const styles = StyleSheet.create({
   rosterRoleWolf: { color: colors.wolf },
   rosterDeath: { ...type.footnote, flexShrink: 1, color: colors.textTertiary, textAlign: 'right' },
   sheetActions: { gap: spacing.sm },
-});
+}));

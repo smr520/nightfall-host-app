@@ -1,11 +1,12 @@
+import { useAppearance, useTheme, themedStyles } from './appearance';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert } from './alert';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing } from '../theme';
 import { ROLES } from '../game/roles';
 import { tableRules } from '../game/table-rules';
 import { shouldKeepDeadCalls } from '../game/flow';
-import { Button, Chip, Divider, InlineError, SectionRule, Sheet, TopBar } from './kit';
+import { Button, Chip, Divider, InlineError, SectionRule, Segmented, Sheet, TopBar } from './kit';
 import { Icon } from './Icon';
 import { MotionPressable as Pressable } from './motion';
 import { HOSTING_MODES, HOST_TEXT_SIZES, type HostingMode, type HostingProfile, type HostTextSize } from './preferences';
@@ -36,6 +37,9 @@ type Props = {
 };
 
 export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode, textSize = 'standard', disabled, error, onHostingModeChange, onTextSizeChange, onCreate, onEdit, onDuplicate, onSelect, onDelete, onRetry, onBackup, onSwitchRole, hostPinEnabled, onSetHostPin, onClearHostPin, onLockHost }: Props) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
+  const appearance = useAppearance();
   const atLimit = profiles.length >= 20;
   const responsive = useResponsive();
   const selectedProfile = profiles.find(profile => profile.id === selectedProfileId);
@@ -222,7 +226,9 @@ export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode
             <Text style={styles.rowAction}>{hostPinEnabled ? '管理' : '设置'}</Text>
           </Pressable>
           {onSwitchRole ? <Button title="切换到玩家模式" variant="secondary" disabled={disabled} onPress={onSwitchRole} /> : null}
-          <View style={styles.appearanceRow}><Text style={type.callout}>界面外观</Text><Text style={type.footnote}>深海靛</Text></View>
+          <View style={styles.appearanceRow}><Text style={type.callout}>界面外观</Text><Text style={type.footnote}>只在本机生效</Text></View>
+          <Segmented value={appearance.mode} onChange={appearance.change} options={[{ label: '跟随系统', value: 'system' }, { label: '深海靛', value: 'light' }, { label: '午夜靛', value: 'dark' }]} />
+          {appearance.error ? <InlineError>外观偏好无法保存，重开后请重新选择。</InlineError> : null}
           <View style={styles.readingSection}>
             <View style={styles.readingHead}>
               <Text style={type.callout}>主持提词字号</Text>
@@ -293,7 +299,7 @@ export function PersonalizationScreen({ profiles, selectedProfileId, hostingMode
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.huge, gap: spacing.lg },
   flex: { flex: 1, minWidth: 0 },
@@ -350,4 +356,4 @@ const styles = StyleSheet.create({
   pinWarning: { ...type.footnote, color: colors.textTertiary },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.7 },
-});
+}));

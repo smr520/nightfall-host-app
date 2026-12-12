@@ -1,3 +1,4 @@
+import { useTheme } from '../appearance';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { boardById, boardRoles } from '../../game/boards';
@@ -6,9 +7,8 @@ import { SEAT_MARKS, SEAT_MARK_LABELS, setSeatEliminated, setSeatMark, setSeatNo
 import { PLAYER_ROLE_IDS } from '../../player/role-options';
 import { Button, Chip, Sheet } from '../kit';
 import { MotionPressable } from '../motion';
-import { colors } from '../../theme';
 import { RoleChoiceList } from './RoleChoiceList';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function PlayerSeatSheet({ notebook, seat, onChange, onClose }: {
   notebook: PlayerNotebook;
@@ -16,6 +16,8 @@ export function PlayerSeatSheet({ notebook, seat, onChange, onClose }: {
   onChange: (next: PlayerNotebook) => void;
   onClose: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [rolePickerOpen, setRolePickerOpen] = useState(false);
   const [query, setQuery] = useState('');
   const note = seat === null ? null : notebook.seatNotes[seat];

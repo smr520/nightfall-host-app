@@ -1,7 +1,8 @@
+import { themedStyles } from '../appearance';
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 
-export const styles = StyleSheet.create({
+export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   split: { flex: 1, flexDirection: 'row', minHeight: 0 },
   splitHost: { flex: 1.35, minWidth: 0, borderRightWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
@@ -52,7 +53,7 @@ export const styles = StyleSheet.create({
   dayTools: { gap: spacing.sm, paddingTop: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
   toolsLabel: { ...type.caption, color: colors.textSecondary },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.bg, gap: spacing.xs },
-  hint: { ...type.footnote, flex: 1, minWidth: 0, fontSize: 11, lineHeight: 16 },
+  hint: { ...type.footnote, flex: 1, minWidth: 0 },
   footerMetaRow: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   footerRow: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
   primaryAction: { flex: 1.35 },
@@ -78,4 +79,4 @@ export const styles = StyleSheet.create({
   rosterRoleWolf: { color: colors.wolf },
   rosterDeath: { width: 64, fontSize: 11, color: colors.textTertiary },
   disabled: { opacity: 0.4 },
-});
+}));

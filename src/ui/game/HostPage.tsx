@@ -1,3 +1,4 @@
+import { useTheme } from '../appearance';
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Animated, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
@@ -7,24 +8,27 @@ import { hostingProgress } from '../../game/hosting-reference';
 import { hostNarration, latestPublicOutcome } from '../../game/narration';
 import { ROLES } from '../../game/roles';
 import type { Action, Game, NightCall, Stage } from '../../game/types';
-import { Button, Card, InlineError, SeatGrid } from '../kit';
+import { Button, Card, CompactSeats, InlineError, SeatGrid } from '../kit';
 import { stageInfo } from '../labels';
+import { ReadAloud } from './ReadAloud';
 import { SpeechTimer } from './SpeechTimer';
 import { DawnReview, dawnDraftNeedsConfirmation } from './DawnReview';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
 import { VotePanel } from './VotePanel';
 import { Icon } from '../Icon';
 import { useResponsive } from '../responsive';
-import { colors, type } from '../../theme';
-import { styles } from './styles';
+import { useStyles } from './styles';
 import type { Draft } from './draft';
 import { EndedPanel, HuntButton, NineTailsMarks, NightRecords, PendingPanel, WitchPanel } from './HostPanels';
 import type { HostTextSize } from '../../game/preferences';
 import { hostTextMetrics } from '../host-text';
 import { useDawnLight, useStageReveal } from '../motion';
 
-export function HostPage({ game, stage, draft, patch, doAction, showRoles, scroll, error, activeVoter, speechClock, hostTextSize = 'standard', supportTaskCount = 0, onOpenTools, onOpenSupport = () => {}, onGoSeats, onGoLog, onTemporarySpeech, onNote, footer }: {
+export function HostPage({ compact = false, onCompact, onRematch, game, stage, draft, patch, doAction, showRoles, scroll, error, activeVoter, speechClock, hostTextSize = 'standard', supportTaskCount = 0, onOpenTools, onOpenSupport = () => {}, onGoSeats, onGoLog, onTemporarySpeech, onNote, footer }: {
   game: Game;
+  compact?: boolean;
+  onCompact?: (next: boolean) => void;
+  onRematch?: () => void;
   stage: Stage;
   draft: Draft;
   patch: (next: Partial<Draft>) => void;
@@ -44,6 +48,8 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
   onNote: () => void;
   footer: React.ReactNode;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const info = stageInfo(stage, game);
   const responsive = useResponsive();
   const [footerHeight, setFooterHeight] = React.useState(0);
@@ -59,6 +65,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
   const outcomeMotion = useStageReveal(recentOutcome ? `outcome:${recentOutcome.eventId}` : 'no-outcome');
   const night = isNightStage(stage);
   const light = useDawnLight(night);
+  const position = night ? game.nightCalls.indexOf(stage as NightCall) + 1 : 0;
   const meta = night && stage !== 'wolves' ? ROLES[stage as keyof typeof ROLES] : null;
   const progress = hostingProgress(game);
   const actorStatus = night ? callActorStatus(game, stage as NightCall) : { hasActor: true, canAct: true, blockedByFear: false };
@@ -87,30 +94,35 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
     && draft.poison === null
     && !draft.save
     && stage !== 'treasure-master';
-  const identityHint = identityRequired
-    ? `请按本局实际身份牌，选出本步应睁眼的 ${expectedIdentitySeats.length} 个座位。`
-    : actorStatus.blockedByFear
+  const identityHint = actorStatus.blockedByFear
     ? '角色仍存活，但本夜被恐惧，不能行动；本步仍保留身份核对。'
     : !actorStatus.hasActor
       ? '角色已出局，按赛前设置保留空唤醒，不录入行动。'
       : '本步身份已确认，立即完成本步技能。';
 
   return (
+    <CompactSeats.Provider value={compact}>
     <Animated.View style={[styles.flex, light]}>
       <ScrollView style={{ flex: 1, minHeight: 0 }} ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: footerHeight, paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        {recentOutcome ? <Animated.View style={[styles.publicOutcome, outcomeMotion]}>
+        {stage !== 'ended' && recentOutcome ? <Animated.View style={[styles.publicOutcome, outcomeMotion]}>
           <View style={styles.scriptEyebrow}><Icon name="check" size={16} color={colors.danger} /><Text style={styles.outcomeLabel}>刚刚公布的结果</Text></View>
           <Text accessibilityRole="header" accessibilityLabel="刚刚公布的大字结果" style={[styles.speechHeadline, headlineTextStyle, styles.outcomeHeadline]}>{recentOutcome.headline}</Text>
           <Text accessibilityLabel="刚刚公布的台词" selectable style={[styles.script, scriptTextStyle]}>{recentOutcome.spoken}</Text>
         </Animated.View> : null}
-        <View style={styles.stageHead}>
+        {stage !== 'ended' ? <View style={[styles.stageHead, { paddingVertical: compact ? 4 : 8, gap: compact ? 0 : 8 }]}>
           <View style={styles.rowBetween}>
-            <View style={styles.scriptEyebrow}><Icon name={night ? 'moon' : 'mic'} size={18} color={colors.accent} /><Text style={styles.scriptLabel}>主持人口播 · {info.title}</Text></View>
-            <Text style={styles.scriptPage}>照读</Text>
+            <View style={styles.scriptEyebrow}>
+              <Icon name={night ? 'moon' : 'sun'} size={18} color={colors.accent} />
+              <Text style={[compact ? type.headline : styles.scriptLabel, { flexShrink: 1 }]}>{compact ? info.title : '主持人口播'}{position ? ` · ${position}/${game.nightCalls.length}` : ''}</Text>
+            </View>
+            {!compact ? <ReadAloud key={`${game.day}:${stage}:${narration.spoken}`} text={narration.spoken} /> : null}
+            {onCompact ? <Button title={compact ? '展开口播' : '收起口播'} small variant="ghost" onPress={() => onCompact(!compact)} /> : null}
           </View>
+          {!compact ? <>
           <Text accessibilityRole="header" accessibilityLabel="本环节大字提示" style={[styles.speechHeadline, headlineTextStyle, (stage === 'dawn' || stage === 'dawn-announcement' || stage === 'hunter' || stage === 'shot' || stage === 'link') && styles.outcomeHeadline]}>{narration.headline}</Text>
           <Animated.View style={[styles.scriptTextWrap, stageMotion]}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptTextStyle]}>{narration.spoken}</Text></Animated.View>
-        </View>
+          </> : null}
+        </View> : null}
 
         {stage !== 'ended' ? <View style={styles.operationHead}>
           <View style={styles.scriptEyebrow}><Icon name="shield" size={15} color={colors.textTertiary} /><Text style={[styles.operationLabel, { fontSize: hostText.operationSize }]}>主持人操作</Text></View>
@@ -131,7 +143,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
               <Text accessibilityLabel={`身份记录 ${identityConfirmed.length} / ${identityTotal} ${identityUnit}`} style={type.caption}>已记 {identityConfirmed.length} / {identityTotal} {identityUnit}</Text>
             </View>
             {identityRequired ? <>
-              <Text accessibilityLabel="本步身份选择说明" style={type.footnote}>请点选本步实际睁眼的座位。选定 {expectedIdentitySeats.length} 个座位后才能进行本步行动；身份不会在赛前预设。</Text>
+              <Text accessibilityLabel="本步身份选择说明" style={type.footnote}>{compact ? `请选择实际睁眼的 ${expectedIdentitySeats.length} 个座位。` : `请点选本步实际睁眼的座位。选定 ${expectedIdentitySeats.length} 个座位后才能进行本步行动；身份不会在赛前预设。`}</Text>
               <SeatGrid
                 game={game}
                 selected={null}
@@ -146,13 +158,10 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
                 showRoles={false}
                 tapDead
               />
-              <Text accessibilityLabel="本步身份选择进度" style={styles.pickedLine}>
-                已选：{draft.identitySeats.length ? draft.identitySeats.map(seat => `${seat}号`).join('、') : '尚未选择'}
-              </Text>
             </> : <>
               <Text accessibilityLabel="本步身份座位" selectable style={styles.identitySeats}>{identitySeats.length ? identitySeats.map(seat => `${seat}号`).join('、') : '暂无可显示座位'}</Text>
             </>}
-            <Text style={type.footnote}>{identityLabel}。{identityHint}{identityRequired ? '' : '公开台词仍只念角色名，不念座位号。'}</Text>
+            {!identityRequired ? <Text style={type.footnote}>{identityLabel}。{identityHint}公开台词仍只念角色名，不念座位号。</Text> : null}
           </Card></Animated.View>
         ) : null}
 
@@ -294,9 +303,9 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
           </Card>
         ) : null}
 
-        {stage === 'ended' ? <EndedPanel game={game} /> : null}
+        {stage === 'ended' ? <EndedPanel game={game} onRematch={onRematch} spoken={narration.spoken} /> : null}
 
-        <View style={styles.stepGuide}>
+        {stage !== 'ended' && !(compact && identityRequired) ? <View style={styles.stepGuide}>
           <Text style={styles.privateLabel}>主持人手记 · 请勿念出</Text>
           <Text accessibilityLabel="本步必须完成内容" selectable style={[styles.stepGuideText, ruleTextStyle]}>
             <Text style={styles.stepGuideInlineTitle}>本步必须完成 · </Text>{progress.check}
@@ -304,7 +313,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
           {info.help ? <Text accessibilityLabel="本步规则提醒" selectable style={[styles.stepGuideRule, ruleTextStyle]}>
             <Text style={styles.stepGuideInlineTitle}>规则提醒 · </Text>{info.help}
           </Text> : null}
-        </View>
+        </View> : null}
 
         {narration.privateNote && !identityRequired && !hideRedundantPrivatePrompt ? <View style={styles.privatePrompt}><Text style={styles.privateLabel}>仅主持人看</Text><Text style={[styles.privateText, privateTextStyle]}>{narration.privateNote}</Text></View> : null}
 
@@ -316,7 +325,7 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
         </View> : null}
         {game.rules.flow?.manualVictory && stage !== 'ended' ? <Text style={type.footnote}>本局胜负由主持人确认；满足本桌胜利条件后，到“更多”结束并选择获胜阵营。</Text> : null}
 
-        <View style={styles.nextStep}><Icon name="chevron-right" size={16} color={colors.textTertiary} /><Text style={[styles.nextStepText, hostTextSize !== 'standard' && { fontSize: hostText.operationSize + 2, lineHeight: hostText.operationSize + 7 }]}>下一环节：{progress.next}</Text></View>
+        {stage !== 'ended' ? <View style={styles.nextStep}><Icon name="chevron-right" size={16} color={colors.textTertiary} /><Text style={[styles.nextStepText, hostTextSize !== 'standard' && { fontSize: hostText.operationSize + 2, lineHeight: hostText.operationSize + 7 }]}>下一环节：{progress.next}</Text></View> : null}
 
         <View style={styles.bottomMeta}>
           <Pressable accessibilityRole="button" accessibilityLabel="查看主持记录" onPress={onGoLog} style={styles.logLink}><Icon name="history" size={16} color={colors.textSecondary} /><Text style={styles.linkText}>主持记录 · {game.events.length} 条</Text></Pressable>
@@ -326,5 +335,6 @@ export function HostPage({ game, stage, draft, patch, doAction, showRoles, scrol
       </ScrollView>
       <View onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}>{footer}</View>
     </Animated.View>
+    </CompactSeats.Provider>
   );
 }

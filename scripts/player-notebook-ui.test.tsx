@@ -55,9 +55,23 @@ async function mountPlayer(onSwitchRole?: () => void) {
 }
 
 describe('玩家笔记界面', () => {
+  it('传牌翻开后不提示交接；遮蔽后连点不会露出下一张或保存到笔记', async () => {
+    const player = await mountPlayer();
+    player.press('按座号传阅身份牌');
+    player.press('我是 1 号，查看身份');
+    expect(player.text()).not.toContain('请交给');
+    expect(player.text()).toContain('阵营');
+    player.press('遮蔽并结束本座查看');
+    player.press('我是 2 号，查看身份');
+    expect(player.text()).toContain('请交给 2 号本人');
+    expect(player.text()).not.toContain('阵营');
+    expect(player.kv.data.size).toBe(0);
+    player.unmount();
+  });
+
   it('建立自己的记录、标记座位并保存票型', async () => {
     const player = await mountPlayer();
-    expect(player.text()).toContain('先选本，再记你的身份');
+    expect(player.text()).toContain('今晚玩什么？');
     expect(player.text()).toContain('本局板子');
     expect(player.text()).toContain('你的座位');
 
@@ -257,7 +271,7 @@ describe('玩家笔记界面', () => {
     await act(async () => { clearAction?.onPress?.(); });
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 
-    expect(player.text()).toContain('先选本，再记你的身份');
+    expect(player.text()).toContain('今晚玩什么？');
     expect(kv.data.has(PLAYER_NOTEBOOK_KEY)).toBe(false);
     alert.mockRestore();
     player.unmount();
@@ -289,7 +303,7 @@ describe('玩家笔记界面', () => {
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 500)); });
 
     expect(await base.read()).toBeNull();
-    expect(player.text()).toContain('先选本，再记你的身份');
+    expect(player.text()).toContain('今晚玩什么？');
     alert.mockRestore();
     player.unmount();
   });

@@ -1,14 +1,15 @@
+import { useTheme } from '../appearance';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Alert } from '../alert';
 import { alive, seatName, type NightCallActorStatus } from '../../game/engine';
-import { canHandOffBadge, winnerLabel } from '../../game/host-ui';
+import { canHandOffBadge } from '../../game/host-ui';
+import { Recap, Result } from './Recap';
 import { ROLES, isWolf } from '../../game/roles';
 import type { Action, Game, Stage } from '../../game/types';
 import { SectionRule, SeatToken, Button, Card, Chip, Divider, SeatGrid } from '../kit';
 import { causeLabel } from '../labels';
-import { type } from '../../theme';
-import { styles } from './styles';
+import { useStyles } from './styles';
 import type { Draft } from './draft';
 
 export function markCount(game: Game, seat: number) {
@@ -16,6 +17,8 @@ export function markCount(game: Game, seat: number) {
 }
 
 export function NineTailsMarks({ game, title = '九尾标记' }: { game: Game; title?: string }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const marked = game.players.filter(player => markCount(game, player.seat) > 0);
   return (
     <View style={styles.records}>
@@ -50,6 +53,7 @@ export function HuntButton({ game, doAction }: { game: Game; doAction: (action: 
 }
 
 export function NightRecords({ game, stage }: { game: Game; stage: Stage }) {
+  const styles = useStyles();
   const rows = [
     stage === 'guard' || game.night.guard !== null ? { label: '守卫', value: game.night.guard } : null,
     stage === 'wolves' || game.night.knife !== null ? { label: '刀口', value: game.night.knife } : null,
@@ -65,6 +69,8 @@ export function NightRecords({ game, stage }: { game: Game; stage: Stage }) {
 }
 
 export function WitchPanel({ game, showRoles, draft, patch, actorStatus }: { game: Game; showRoles: boolean; draft: Draft; patch: (next: Partial<Draft>) => void; actorStatus: NightCallActorStatus }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const witch = game.players.find(player => player.alive && player.role === 'witch');
   const selfTarget = game.night.knife !== null && game.night.knife === witch?.seat;
   const selfSaveAllowed = !selfTarget || game.rules.selfSave === 'always' || game.rules.selfSave === 'first' && game.day === 1;
@@ -96,6 +102,8 @@ export function WitchPanel({ game, showRoles, draft, patch, actorStatus }: { gam
 }
 
 export function PendingPanel({ game, pending, selected, onSelect, showRoles }: { game: Game; pending: NonNullable<Game['pending'][0]>; selected: number | null; onSelect: (seat: number) => void; showRoles: boolean }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const isBadge = pending.kind === 'badge';
   const isHeir = pending.kind === 'heir';
   const roleName = pending.role ? ROLES[pending.role].name : '猎人';
@@ -111,12 +119,23 @@ export function PendingPanel({ game, pending, selected, onSelect, showRoles }: {
   );
 }
 
-export function EndedPanel({ game }: { game: Game }) {
+export function EndedPanel({ game, spoken, onRematch }: { game: Game; spoken: string; onRematch?: () => void }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const [review, setReview] = React.useState(false);
+  const { type } = useTheme();
+  const styles = useStyles();
   return (
     <Card style={styles.panel}>
       <SectionRule>终局 · 胜负裁定</SectionRule>
-      <Text style={styles.resultTitle}>{game.winner ? winnerLabel(game.winner) : '主持结束本局'}</Text>
+      <Result game={game} />
       <Text style={type.footnote}>{game.endReason}</Text>
+      <View style={styles.toolRow}>
+        <Button title={review ? '收起复盘' : '查看完整复盘'} variant="secondary" onPress={() => setReview(!review)} style={styles.flex} />
+        <Button title="再来一局" disabled={!onRematch} onPress={() => onRematch?.()} style={styles.flex} />
+      </View>
+      {review ? <Recap game={game} /> : null}
+      <Button title={expanded ? '收起结束口播' : '查看结束口播'} variant="ghost" small onPress={() => setExpanded(!expanded)} />
+      {expanded ? <Text accessibilityLabel="完整主持台词" style={type.body}>{spoken}</Text> : null}
       <Divider />
       <SectionRule>身份公开</SectionRule>
       {game.players.map(player => (

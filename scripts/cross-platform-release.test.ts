@@ -18,10 +18,10 @@ describe('cross-platform release contract', () => {
     expect(appConfig.expo.android.versionCode).toBe(15);
   });
 
-  it('uses the supplied artwork and a light application surface', () => {
+  it('uses the supplied artwork and supports system appearance changes', () => {
     expect(appConfig.expo.icon).toBe('./assets/icon.png');
     expect(appConfig.expo.plugins).toContainEqual(expect.arrayContaining(['expo-splash-screen']));
-    expect(appConfig.expo.userInterfaceStyle).toBe('light');
+    expect(appConfig.expo.userInterfaceStyle).toBe('automatic');
   });
 
   it('creates stable, filesystem-safe backup names', () => {

@@ -1,10 +1,10 @@
+import { useTheme } from './appearance';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
-import { colors, type } from '../theme';
 import { alive } from '../game/engine';
 import { canExplode } from '../game/role-behavior';
 import type { Action, Game, Stage } from '../game/types';
-import { Button, Divider, InlineError, PageTransition, SeatGrid, Sheet, TabBar, TopBar } from './kit';
+import { Button, Divider, InlineError, PageTransition, SeatGrid, Sheet, TabBar, ThemeButton, TopBar } from './kit';
 import { isNightStageId, stageInfo } from './labels';
 import { speechSecondsForGame } from '../game/speech';
 import { SeatsPage } from './game/SeatsPage';
@@ -13,7 +13,7 @@ import { MorePage } from './game/MorePage';
 import { TemporarySpeech } from './game/TemporarySpeech';
 import { useSpeechClock } from '../hooks/useSpeechClock';
 import { shouldSplitHost, useResponsive } from './responsive';
-import { styles } from './game/styles';
+import { useStyles } from './game/styles';
 import { emptyDraft, type Draft } from './game/draft';
 import { HostPage } from './game/HostPage';
 import { HostFooter } from './game/HostFooter';
@@ -30,7 +30,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'more', label: '更多' },
 ];
 
-export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, hostTextSize = 'standard', onBack, onUndo, onRedo, onReset, onOpenReference, dispatch }: {
+export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, hostTextSize = 'standard', onBack, onUndo, onRedo, onReset, onOpenReference, onRematch, dispatch }: {
   game: Game;
   canUndo: boolean;
   canRedo: boolean;
@@ -41,12 +41,16 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
   onUndo: () => void;
   onRedo: () => void;
   onReset: () => void;
+  onRematch?: () => void;
   onOpenReference?: () => void;
   dispatch: (action: Action) => boolean;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const scope = `${game.day}:${game.stage}:${game.vote?.round ?? 0}:${game.pending[0]?.seat ?? ''}:${selectionRevision}`;
   const speechClock = useSpeechClock(`${game.id}:${scope}`, speechSecondsForGame(game));
   const [tab, setTab] = useState<Tab>('host');
+  const [compact, setCompact] = useState(false);
   const [showRoles, setShowRoles] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
@@ -94,6 +98,9 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
   const supportTaskCount = hostTasks(game.players.map(player => player.role)).length;
   const hostPage = (
     <HostPage
+      compact={compact}
+      onCompact={setCompact}
+      onRematch={onRematch}
       game={game}
       stage={stage as Stage}
       draft={draft}
@@ -135,7 +142,7 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
         title={`第 ${game.day} ${isNightStageId(stage) || stage === 'dawn' || stage === 'dawn-announcement' ? '夜' : '日'} · ${info.short}`}
         subtitle={game.name}
         onBack={onBack}
-        right={<View style={styles.liveCount}><Text style={styles.liveCountValue}>{alive(game).length}<Text style={styles.liveCountTotal}> / {game.players.length}</Text></Text><Text style={styles.liveCountLabel}>在场</Text></View>}
+        right={<><ThemeButton /><View style={styles.liveCount}><Text style={styles.liveCountValue}>{alive(game).length}<Text style={styles.liveCountTotal}> / {game.players.length}</Text></Text><Text style={styles.liveCountLabel}>在场</Text></View></>}
       />
       {shouldSplitHost(responsive.width, tab) ? (
         <View testID="game-split" style={styles.split}>

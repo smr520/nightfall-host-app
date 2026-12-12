@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, type PressableProps } from 'react-native';
 import { motionTokens } from '../theme';
 
 export const motionEnabled = process.env.NODE_ENV !== 'test';
@@ -157,7 +157,11 @@ export function MotionPressable({ style, onPressIn, onPressOut, disabled, popSel
   };
   const resolvedStyle = typeof style === 'function' ? style({ pressed }) : style;
   const transform = StyleSheet.flatten(resolvedStyle)?.transform;
-  return <AnimatedPressable {...props} disabled={disabled}
+  const selected = props.accessibilityState?.selected;
+  const webState = Platform.OS === 'web' && selected !== undefined
+    ? props.accessibilityRole === 'button' ? { 'aria-pressed': selected } : { 'aria-selected': selected }
+    : {};
+  return <AnimatedPressable {...props} {...webState} disabled={disabled}
     onPressIn={event => { move(true); onPressIn?.(event); }}
     onPressOut={event => { move(false); onPressOut?.(event); }}
     style={[resolvedStyle, { transform: [...(Array.isArray(transform) ? transform : []), { scale: popSelected ? pop : scale }] }]} />;

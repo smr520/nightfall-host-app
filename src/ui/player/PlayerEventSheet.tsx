@@ -1,11 +1,11 @@
+import { useTheme } from '../appearance';
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { addEvent, EVENT_PHASE_LABELS, EVENT_PHASES, MAX_EVENT_TEXT, type EventPhase, type PlayerNotebook } from '../../player/notes';
-import { colors } from '../../theme';
 import { Button, InlineError, Sheet } from '../kit';
 import { MotionPressable } from '../motion';
 import { RoundStepper } from './controls';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function PlayerEventSheet({ notebook, visible, onChange, onClose }: {
   notebook: PlayerNotebook;
@@ -13,6 +13,8 @@ export function PlayerEventSheet({ notebook, visible, onChange, onClose }: {
   onChange: (next: PlayerNotebook) => void;
   onClose: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [round, setRound] = useState(1);
   const [phase, setPhase] = useState<EventPhase>('night');
   const [text, setText] = useState('');

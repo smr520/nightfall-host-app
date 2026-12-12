@@ -1,20 +1,31 @@
+import { useAppearance, useTheme, themedStyles } from './appearance';
 import React, { useState } from 'react';
 import {
   Animated, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions, type StyleProp, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, hitSlop, radius, spacing, type } from '../theme';
+import { hitSlop, radius, spacing } from '../theme';
 import { ROLES, isWolf } from '../game/roles';
 import type { Game, Player } from '../game/types';
 import { MotionPressable as Pressable, useAnimatedScalar, usePageEnter, useSheetMotion, type PageMotion } from './motion';
 import { Icon, type IconName } from './Icon';
 import { clampFontScale, useResponsive } from './responsive';
 
+export function ThemeButton() {
+  const { dark, colors } = useTheme();
+  const { change } = useAppearance();
+  return <Pressable accessibilityRole="button" accessibilityLabel={dark ? '切换到深海靛' : '切换到午夜靛'} onPress={() => change(dark ? 'light' : 'dark')} style={{ width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
+    <Icon name={dark ? 'sun' : 'moon'} color={colors.accent} size={21} />
+  </Pressable>;
+}
+
 export function Screen({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const kit = useKit();
   return <View style={[kit.screen, style]}>{children}</View>;
 }
 
 export function TopBar({ title, subtitle, onBack, right, large }: { title: string; subtitle?: string; onBack?: () => void; right?: React.ReactNode; large?: string }) {
+  const kit = useKit();
   const responsive = useResponsive();
   return (
     <View style={[kit.topBar, { paddingHorizontal: responsive.gutter }]}>
@@ -39,53 +50,67 @@ export function TopBar({ title, subtitle, onBack, right, large }: { title: strin
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export function Button({ title, accessibilityLabel, onPress, variant = 'primary', disabled, selected, small, style }: { title: string; accessibilityLabel?: string; onPress: () => void; variant?: ButtonVariant; disabled?: boolean; selected?: boolean; small?: boolean; style?: StyleProp<ViewStyle> }) {
+  const kit = useKit();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: !!disabled, selected: !!selected }}
+      accessibilityState={{ disabled: !!disabled, selected }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [kit.button, small && kit.buttonSmall, kit[`button_${variant}`], disabled && kit.buttonDisabled, pressed && !disabled && kit.pressed, style]}
+      style={({ pressed }) => [kit.button, small && kit.buttonSmall, kit[`button_${variant}`], pressed && !disabled && kit.pressed, style, disabled && kit.buttonDisabled]}
     >
-      <Text style={[kit.buttonText, variant === 'primary' && kit.buttonTextPrimary, variant === 'ghost' && kit.buttonTextGhost, variant === 'danger' && kit.buttonTextDanger]}>{title}</Text>
+      <Text style={[kit.buttonText, variant === 'primary' && kit.buttonTextPrimary, variant === 'ghost' && kit.buttonTextGhost, variant === 'danger' && kit.buttonTextDanger, disabled && kit.buttonTextDisabled]}>{title}</Text>
     </Pressable>
   );
 }
 
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const kit = useKit();
   return <View style={[kit.card, style]}>{children}</View>;
 }
 
 export function SectionLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+  const { type } = useTheme();
+  const kit = useKit();
   return <View style={kit.sectionLabel}><Text style={type.caption}>{children}</Text>{right}</View>;
 }
 
 export function PageHeader({ title, note }: { title: string; note: string }) {
+  const { type } = useTheme();
+  const kit = useKit();
   return <View style={kit.pageHead}><Text accessibilityRole="header" style={type.title}>{title}</Text><Text style={type.footnote}>{note}</Text></View>;
 }
 
 export function SectionRule({ children }: { children: React.ReactNode }) {
+  const { type } = useTheme();
+  const kit = useKit();
   return <View style={kit.sectionLabel}><Text accessibilityRole="header" style={type.headline}>{children}</Text></View>;
 }
 
 export function Stat({ label, value, tone }: { label: string; value: string; tone?: 'danger' | 'gold' }) {
+  const { colors, type } = useTheme();
+  const kit = useKit();
   return <View style={kit.stat}><Text style={[type.numeric, tone && { color: colors[tone] }]}>{value}</Text><Text style={type.caption}>{label}</Text></View>;
 }
 
 export function SeatToken({ seat, muted = false }: { seat: number; muted?: boolean }) {
+  const kit = useKit();
   return <Text style={[kit.seatToken, muted && kit.seatNumberDead]}>{String(seat).padStart(2, '0')}</Text>;
 }
 
 export function Divider({ inset = 0 }: { inset?: number }) {
+  const kit = useKit();
   return <View style={[kit.divider, { marginLeft: inset }]} />;
 }
 
 export function Chip({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'accent' | 'wolf' | 'success' | 'danger' }) {
+  const kit = useKit();
   return <View style={[kit.chip, kit[`chip_${tone}`]]}><Text style={[kit.chipText, kit[`chipText_${tone}`]]}>{children}</Text></View>;
 }
 
 export function Segmented<T extends string>({ options, value, onChange }: { options: { label: string; value: T }[]; value: T; onChange: (value: T) => void }) {
+  const kit = useKit();
   const [width, setWidth] = useState(0);
   const activeIndex = Math.max(0, options.findIndex(option => option.value === value));
   const itemWidth = options.length ? Math.max(0, width - 6) / options.length : 0;
@@ -106,6 +131,8 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 }
 
 export function Sheet({ visible, onClose, onRequestClose, contentKey, title, subtitle, children, footer }: { visible: boolean; onClose: () => void; onRequestClose?: () => void; contentKey?: string; title: string; subtitle?: string; children: React.ReactNode; footer?: React.ReactNode }) {
+  const { type } = useTheme();
+  const kit = useKit();
   const motion = useSheetMotion(visible);
   const responsive = useResponsive();
   return (
@@ -131,6 +158,8 @@ export function Sheet({ visible, onClose, onRequestClose, contentKey, title, sub
   );
 }
 
+export const CompactSeats = React.createContext(false);
+
 export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = [], disabled = false, tapDead = false }: {
   game: Game;
   selected: number | null;
@@ -141,12 +170,15 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
   disabled?: boolean;
   tapDead?: boolean;
 }) {
+  const kit = useKit();
+  const { colors } = useTheme();
+  const compact = React.useContext(CompactSeats);
   const players = game.players.filter(filter ?? (() => true));
   const [gridWidth, setGridWidth] = useState(0);
   const { fontScale } = useWindowDimensions();
   const supportedFontScale = clampFontScale(fontScale);
   const minSeatWidth = Math.max(66, Math.ceil(66 * supportedFontScale));
-  const seatMinHeight = Math.round(82 + Math.max(0, supportedFontScale - 1) * 22);
+  const seatMinHeight = Math.round((compact ? 58 : 82) + Math.max(0, supportedFontScale - 1) * 22);
   const maxColumns = gridWidth >= 900 ? 8 : gridWidth >= 600 ? 6 : 4;
   const columns = gridWidth ? Math.max(1, Math.min(maxColumns, Math.floor((gridWidth + spacing.sm) / (minSeatWidth + spacing.sm)))) : 4;
   const seatWidth = gridWidth ? (gridWidth - spacing.sm * (columns - 1)) / columns : undefined;
@@ -164,15 +196,16 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
             accessibilityState={{ selected: isSelected, disabled: seatDisabled }}
             disabled={seatDisabled}
             onPress={() => onSelect(p.seat)}
-            style={({ pressed }) => [kit.seat, { minHeight: seatMinHeight }, seatWidth ? { width: seatWidth } : kit.seatInitial, dead && kit.seatDead, isSelected && kit.seatSelected, pressed && !seatDisabled && kit.pressed]}
+            style={({ pressed }) => [kit.seat, compact && { paddingVertical: 4 }, { minHeight: seatMinHeight }, seatWidth ? { width: seatWidth } : kit.seatInitial, dead && kit.seatDead, isSelected && kit.seatSelected, pressed && !seatDisabled && kit.pressed]}
           >
             {p.seat === game.sheriff ? <Text style={[kit.badgeSheriff, isSelected && kit.seatSelectedText]}>警</Text> : null}
             {p.exposed ? <Text style={[kit.badgeExposed, isSelected && kit.seatSelectedText]}>痴</Text> : null}
             <Text style={[kit.seatNumber, dead && kit.seatNumberDead, isSelected && kit.seatSelectedText]}>{String(p.seat).padStart(2, '0')}</Text>
-            <Text style={[kit.seatName, isSelected && kit.seatSelectedText]}>{p.name === '未命名玩家' ? '未命名' : p.name}</Text>
-            {isSelected ? <Text style={[kit.seatState, kit.seatSelectedText]}>已选</Text> : null}
+            <Text numberOfLines={compact ? 1 : 2} style={[kit.seatName, isSelected && kit.seatSelectedText]}>{p.name === '未命名玩家' ? '未命名' : p.name}</Text>
+            {isSelected && !compact ? <Text style={[kit.seatState, kit.seatSelectedText]}>已选</Text> : null}
             {showRoles ? <Text style={[kit.seatRole, isWolf(p.role) && kit.seatRoleWolf, isSelected && kit.seatSelectedText]}>{ROLES[p.role].short}</Text> : null}
-            <Text style={[kit.seatState, dead && kit.seatStateDead, isSelected && kit.seatSelectedText]}>{dead ? '出局' : '存活'}</Text>
+            {!compact || dead ? <Text style={[kit.seatState, dead && kit.seatStateDead, isSelected && kit.seatSelectedText]}>{dead ? '出局' : '存活'}</Text> : null}
+            {compact && isSelected ? <View style={{ position: 'absolute', top: 4, right: 4 }}><Icon name="check" color={colors.onAccent} size={14} /></View> : null}
           </Pressable>
         );
       })}
@@ -181,10 +214,13 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
 }
 
 export function EmptyState({ title, description }: { title: string; description: string }) {
+  const { type } = useTheme();
+  const kit = useKit();
   return <View style={kit.empty}><Text style={type.headline}>{title}</Text><Text style={[type.footnote, kit.emptyText]}>{description}</Text></View>;
 }
 
 export function PageTransition({ pageKey, direction = 1, motion = 'slide', children }: { pageKey: string; direction?: number; motion?: PageMotion; children: React.ReactNode }) {
+  const kit = useKit();
   const style = usePageEnter(pageKey, direction, motion);
   return <Animated.View style={[kit.flex, style]}>{children}</Animated.View>;
 }
@@ -193,6 +229,8 @@ export type TabItem<T extends string> = { key: T; label: string; hint?: string; 
 const tabIcons: Record<string, IconName> = { home: 'home', player: 'users', skills: 'book', personalization: 'sliders', host: 'mic', seats: 'users', log: 'note', more: 'more' };
 
 export function TabBar<T extends string>({ tabs, value, onChange, disabled = false }: { tabs: TabItem<T>[]; value: T; onChange: (key: T) => void; disabled?: boolean }) {
+  const { colors } = useTheme();
+  const kit = useKit();
   const [width, setWidth] = useState(0);
   const responsive = useResponsive();
   const itemWidth = tabs.length ? Math.max(0, width - spacing.sm * 2) / tabs.length : 0;
@@ -218,6 +256,8 @@ export function TabBar<T extends string>({ tabs, value, onChange, disabled = fal
 }
 
 export function ListRow({ label, hint, onPress, disabled, tone, value }: { label: string; hint?: string; onPress: () => void; disabled?: boolean; tone?: 'danger'; value?: string }) {
+  const { colors, type } = useTheme();
+  const kit = useKit();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [kit.listRow, pressed && !disabled && kit.pressed, disabled && kit.rowDisabled]}>
       <View style={kit.flex}>
@@ -231,6 +271,8 @@ export function ListRow({ label, hint, onPress, disabled, tone, value }: { label
 }
 
 export function SwitchRow({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (value: boolean) => void }) {
+  const { colors, type } = useTheme();
+  const kit = useKit();
   return (
     <View style={kit.switchRow}>
       <View style={kit.flex}>
@@ -243,10 +285,11 @@ export function SwitchRow({ label, hint, value, onChange }: { label: string; hin
 }
 
 export function InlineError({ children }: { children: React.ReactNode }) {
+  const kit = useKit();
   return <View accessibilityRole="alert" style={kit.inlineError}><Text style={kit.inlineErrorText}>{children}</Text></View>;
 }
 
-export const kit = StyleSheet.create({
+export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   pageHead: { gap: spacing.xs, paddingTop: spacing.md, borderTopWidth: 3, borderColor: colors.accentStrong },
   stat: { flexGrow: 1, minWidth: 64, gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.accentDim },
@@ -271,7 +314,8 @@ export const kit = StyleSheet.create({
   button_secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   button_ghost: { backgroundColor: 'transparent' },
   button_danger: { backgroundColor: colors.dangerDim },
-  buttonDisabled: { opacity: 0.34 },
+  buttonDisabled: { backgroundColor: colors.surfaceAlt, borderColor: colors.line, borderWidth: 1 },
+  buttonTextDisabled: { color: colors.textSecondary },
   buttonText: { ...type.headline, fontSize: 15, textAlign: 'center', flexShrink: 1 },
   buttonTextPrimary: { color: colors.onAccent, fontWeight: '700' },
   buttonTextGhost: { color: colors.accent },
@@ -351,4 +395,4 @@ export const kit = StyleSheet.create({
   dangerText: { color: colors.danger },
   chevron: { color: colors.textTertiary, fontSize: 20 },
   switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingVertical: spacing.sm, gap: spacing.md },
-});
+}));

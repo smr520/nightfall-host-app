@@ -1,3 +1,4 @@
+import { useTheme, themedStyles } from '../appearance';
 import React from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { boardIntroduction } from '../../game/board-reference';
@@ -5,7 +6,7 @@ import { boardSupport, type BoardSupportLevel } from '../../game/board-support';
 import type { Board } from '../../game/boards';
 import { ROLE_REFERENCE } from '../../game/role-reference';
 import { ROLES, ROLE_IDS } from '../../game/roles';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { boardRoleList } from '../labels';
 import { Button } from '../kit';
 import { Chip } from '../kit';
@@ -18,6 +19,8 @@ const SUPPORT_TONE: Record<BoardSupportLevel, 'success' | 'wolf' | 'danger'> = {
 };
 
 export function BoardSupportBadge({ board, withSummary = false }: { board: Board; withSummary?: boolean }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const support = boardSupport(board);
   return (
     <View accessibilityLabel={`板子支持等级：${support.label}`} style={styles.supportBadge}>
@@ -31,6 +34,8 @@ export function BoardSupportBadge({ board, withSummary = false }: { board: Board
 }
 
 export function BoardIntroduction({ board, onOpenRoles }: { board: Board; onOpenRoles?: () => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const introduction = boardIntroduction(board);
   const support = boardSupport(board);
   const needsHost = ROLE_IDS.filter(role => (board.roles[role] ?? 0) > 0 && ROLE_REFERENCE[role].automation !== 'automatic');
@@ -76,10 +81,12 @@ export function BoardIntroduction({ board, onOpenRoles }: { board: Board; onOpen
 }
 
 function SectionHeading({ number, title }: { number: string; title: string }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return <View style={styles.sectionHeading}><Text style={styles.sectionNumber}>{number}</Text><Text accessibilityRole="header" style={[type.headline, styles.flex]}>{title}</Text></View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { gap: spacing.xl, paddingTop: spacing.sm },
   flex: { flex: 1, minWidth: 0 },
   introduction: { gap: spacing.lg },
@@ -105,4 +112,4 @@ const styles = StyleSheet.create({
   supportBadgeLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: spacing.sm },
   source: { ...type.caption, fontWeight: '400', color: colors.textSecondary, marginTop: spacing.xs },
   sourceMeta: { gap: spacing.xs },
-});
+}));

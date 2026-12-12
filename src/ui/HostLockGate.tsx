@@ -1,6 +1,7 @@
+import { useTheme, themedStyles } from './appearance';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing } from '../theme';
 import { MAX_HOST_PIN_LENGTH, MIN_HOST_PIN_LENGTH } from '../game/host-pin';
 import { Button, InlineError, PageHeader } from './kit';
 import { Icon } from './Icon';
@@ -13,6 +14,8 @@ export function HostLockGate({
   onUnlock: (pin: string) => Promise<boolean>;
   onSwitchRole?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const responsive = useResponsive();
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
@@ -79,7 +82,7 @@ export function HostLockGate({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: {
     flexGrow: 1,
@@ -115,4 +118,4 @@ const styles = StyleSheet.create({
   },
   lockedText: { ...type.footnote, color: colors.danger },
   note: { ...type.footnote, color: colors.textTertiary },
-});
+}));

@@ -6,7 +6,7 @@ import { canSkipNightAction } from '../../game/role-behavior';
 import type { Action, Game, NightCall, Stage } from '../../game/types';
 import { tableRules } from '../../game/table-rules';
 import { Button } from '../kit';
-import { styles } from './styles';
+import { useStyles } from './styles';
 import type { Draft } from './draft';
 import { dawnDraftNeedsConfirmation } from './DawnReview';
 
@@ -22,6 +22,7 @@ export function HostFooter({ game, stage, draft, activeVoter, voteRecorded, canU
   onUndo: () => void;
   onBack: () => void;
 }) {
+  const styles = useStyles();
   const night = isNightStage(stage);
   const actorStatus = night ? callActorStatus(game, stage as NightCall) : { hasActor: true, canAct: true, blockedByFear: false };
   const actorCanAct = actorStatus.canAct;
@@ -175,9 +176,9 @@ export function HostFooter({ game, stage, draft, activeVoter, voteRecorded, canU
 
   const hint = (() => {
     if (identityRequired) {
-      return draft.identitySeats.length === expectedIdentityCount
-        ? '身份座位已选齐，确认后才能进入本步技能操作'
-        : `还需选择 ${expectedIdentityCount - draft.identitySeats.length} 个本步身份座位`;
+      if (!draft.identitySeats.length) return '';
+      const remaining = expectedIdentityCount - draft.identitySeats.length;
+      return `已选 ${draft.identitySeats.join('、')} 号 · ${remaining ? `还差 ${remaining} 人` : '请核对'}`;
     }
     if (stage === 'identity-check') {
       return identityNext === null ? '全部座位已确认，可以进入第一夜' : `${identityNext} 号待确认；也可以直接点另一个未确认座位`;
@@ -209,8 +210,8 @@ export function HostFooter({ game, stage, draft, activeVoter, voteRecorded, canU
 
   return (
     <View style={styles.footer}>
-      {(canUndo && stage !== 'ended') || (!!hint && !identityRequired) ? <View style={styles.footerMetaRow}>
-        {hint && !identityRequired ? <Text style={styles.hint}>{hint}</Text> : <View style={styles.flex} />}
+      {(canUndo && stage !== 'ended') || !!hint ? <View style={styles.footerMetaRow}>
+        {hint ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{hint}</Text> : <View style={styles.flex} />}
         {canUndo && stage !== 'ended' ? <Button title="撤回上一步" variant="ghost" small onPress={onUndo} /> : null}
       </View> : null}
       <View testID="host-action-row" style={styles.footerRow}>

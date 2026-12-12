@@ -1,9 +1,10 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { REFERENCE_SOURCES, ROLE_REFERENCE } from '../../game/role-reference';
 import { ROLES, type Camp, type Role } from '../../game/roles';
 import { ROLE_CATALOG, cardTypeLabel } from '../../game/role-catalog';
-import { colors, spacing, type } from '../../theme';
+import { spacing } from '../../theme';
 import { Icon } from '../Icon';
 import { MotionPressable as Pressable } from '../motion';
 import { useResponsive } from '../responsive';
@@ -13,6 +14,8 @@ export const SUPPORT_NAMES = { automatic: '自动处理', partial: '部分处理
 
 /** The skill table and in-game lookup use the same versioned role reference. */
 export function RoleDetail({ role, initialExpanded = false }: { role: Role; initialExpanded?: boolean }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const [expanded, setExpanded] = useState(initialExpanded);
   const responsive = useResponsive();
   const meta = ROLES[role];
@@ -51,10 +54,14 @@ export function RoleDetail({ role, initialExpanded = false }: { role: Role; init
 }
 
 function TextItems({ items }: { items: string[] }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return <View style={styles.items}>{items.map((item, index) => <View key={`${index}-${item}`} style={styles.item}><Text style={styles.dot}>·</Text><Text style={[type.body, styles.flex]}>{item}</Text></View>)}</View>;
 }
 
 export function ReferenceSources({ sourceIds }: { sourceIds: string[] }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const sources = REFERENCE_SOURCES.filter(source => sourceIds.includes(source.id));
   if (!sources.length) return null;
   return <View style={styles.section}>
@@ -64,7 +71,7 @@ export function ReferenceSources({ sourceIds }: { sourceIds: string[] }) {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.huge, gap: spacing.xl },
   flex: { flex: 1, minWidth: 0 },
   hero: { gap: spacing.md, paddingBottom: spacing.sm },
@@ -87,4 +94,4 @@ const styles = StyleSheet.create({
   agreement: { ...type.footnote, color: colors.gold },
   source: { gap: spacing.xs },
   sourceUrl: { ...type.footnote, color: colors.accent },
-});
+}));

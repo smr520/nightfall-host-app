@@ -1,3 +1,4 @@
+import { useTheme, themedStyles } from '../appearance';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { callTitle, countsFromRoles } from '../../game/boards';
@@ -6,7 +7,7 @@ import { ROLES, ROLE_IDS } from '../../game/roles';
 import { isValidSpeechSeconds, MAX_SPEECH_SECONDS, MIN_SPEECH_SECONDS, speechSecondsForRules, SPEECH_LABELS, type SpeechKind } from '../../game/speech';
 import type { DeathResolutionStep, HostingFlow, LastWordsPolicy, NightCall, Role, Rules, Stage } from '../../game/types';
 import { shouldKeepDeadCalls } from '../../game/flow';
-import { colors, radius, spacing, type } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { Button, Card, InlineError, SwitchRow } from '../kit';
 import { ChoiceRow } from './Controls';
 
@@ -18,6 +19,8 @@ const fixedStages: { id: Stage; label: string }[] = [
 ];
 
 export function WorkflowSettings({ roles, rules, onChange }: { roles: Role[]; rules: Rules; onChange: (rules: Rules) => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const counts = countsFromRoles(Object.fromEntries(ROLE_IDS.map(role => [role, roles.filter(item => item === role).length])));
   const order = reconcileNightOrder(counts, rules.flow?.nightOrder);
   const resolutionOrder = deathResolutionOrder(rules.flow);
@@ -156,6 +159,8 @@ function PhaseDurations({ rules, onChange, onError }: {
   onChange: (rules: Rules) => void;
   onError: (message: string) => void;
 }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const kinds: SpeechKind[] = ['sheriff', 'pk', 'lastWords'];
   const [kind, setKind] = useState<SpeechKind>('sheriff');
   const current = speechSecondsForRules(rules, kind);
@@ -217,4 +222,4 @@ function PhaseDurations({ rules, onChange, onError }: {
     </View>
   </>;
 }
-const styles = StyleSheet.create({ root: { gap: spacing.md }, group: { gap: spacing.md }, flex: { flex: 1 }, orderRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft }, number: { ...type.numeric, fontSize: 15, width: 26, color: colors.textTertiary }, orderButton: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.surfaceAlt }, disabled: { opacity: 0.3 }, choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, choice: { minHeight: 48, paddingHorizontal: spacing.md, justifyContent: 'center', alignItems: 'center', borderRadius: radius.sm, backgroundColor: colors.surfaceAlt }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, durationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, durationInput: { minHeight: 48, flex: 1, borderRadius: radius.sm, paddingHorizontal: spacing.md, backgroundColor: colors.surfaceAlt, color: colors.text, fontSize: 16 }, scriptStages: { gap: spacing.sm }, scriptInput: { minHeight: 140, borderRadius: radius.sm, padding: spacing.md, backgroundColor: colors.surfaceAlt, color: colors.text, fontSize: 16, lineHeight: 24, textAlignVertical: 'top' } });
+const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({ root: { gap: spacing.md }, group: { gap: spacing.md }, flex: { flex: 1 }, orderRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft }, number: { ...type.numeric, fontSize: 15, width: 26, color: colors.textTertiary }, orderButton: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: colors.surfaceAlt }, disabled: { opacity: 0.3 }, choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, choice: { minHeight: 48, paddingHorizontal: spacing.md, justifyContent: 'center', alignItems: 'center', borderRadius: radius.sm, backgroundColor: colors.surfaceAlt }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, durationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, durationInput: { minHeight: 48, flex: 1, borderRadius: radius.sm, paddingHorizontal: spacing.md, backgroundColor: colors.surfaceAlt, color: colors.text, fontSize: 16 }, scriptStages: { gap: spacing.sm }, scriptInput: { minHeight: 140, borderRadius: radius.sm, padding: spacing.md, backgroundColor: colors.surfaceAlt, color: colors.text, fontSize: 16, lineHeight: 24, textAlignVertical: 'top' } }));

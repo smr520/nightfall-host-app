@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { persistPreferences, readPreferences } from '../storage';
-import { MAX_HOSTING_PROFILES, normalizePreferences, type HostPreferences, type HostingMode, type HostingProfile, type HostTextSize } from '../game/preferences';
+import { MAX_HOSTING_PROFILES, isHostingProfile, normalizePreferences, type HostPreferences, type HostingMode, type HostingProfile, type HostTextSize } from '../game/preferences';
 import type { SetupMemory } from '../game/setup-memory';
 import { createHostPinCredential, verifyHostPinCredential } from '../host-lock';
 
@@ -99,6 +99,13 @@ export function useHostingPreferences() {
     });
     if (mounted.current) setEditingProfile(undefined);
   };
+  const favoriteRules = (draft: ProfileDraft) => writePreferences(current => {
+    if (current.profiles.length >= MAX_HOSTING_PROFILES) throw new Error(`最多保存 ${MAX_HOSTING_PROFILES} 个方案，请先整理已有方案。`);
+    if (current.profiles.some(p => p.name === draft.name)) throw new Error('已有同名方案，请换一个名称。');
+    const profile = { ...draft, id: `profile-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+    if (!isHostingProfile(profile)) throw new Error('这套阵容或桌规无法保存为方案，请核对设置。');
+    return { ...current, profiles: [...current.profiles, profile] };
+  });
   const duplicateProfile = async (id: string) => {
     await writePreferences(current => {
       if (current.profiles.length >= MAX_HOSTING_PROFILES) throw new Error(`最多保存 ${MAX_HOSTING_PROFILES} 个方案`);
@@ -160,6 +167,6 @@ export function useHostingPreferences() {
     textSize: preferences.textSize ?? 'standard',
     hostPin: preferences.hostPin,
     changeHostingMode, changeTextSize, setHostPin, clearHostPin, verifyHostPin,
-    saveProfile, duplicateProfile, deleteProfile, selectProfile, rememberSetup,
+    saveProfile, favoriteRules, duplicateProfile, deleteProfile, selectProfile, rememberSetup,
   };
 }

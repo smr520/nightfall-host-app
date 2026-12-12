@@ -1,3 +1,4 @@
+import { useTheme } from '../appearance';
 import React from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { BOARD_LIBRARY, boardSeats, type Board } from '../../game/boards';
@@ -11,11 +12,10 @@ import { Button, Chip, InlineError, Segmented, Sheet } from '../kit';
 import { boardLine } from '../labels';
 import { Icon } from '../Icon';
 import { MotionPressable } from '../motion';
-import { colors, type } from '../../theme';
 import { BoardIntroduction, BoardSupportBadge } from './BoardIntroduction';
 import { RoleStepper } from './Controls';
 import { FILTERS, type Filter } from './board-filter';
-import { styles } from './styles';
+import { useStyles } from './styles';
 import type { SetupPlayer } from './types';
 
 export function BoardLibrarySheet({ visible, board, preview, filter, search, boards, isTablet, rules, onClose, onClearPreview, onPreview, onChoose, onEditLineup, onOpenReference, onFilterChange, onSearchChange }: {
@@ -36,6 +36,8 @@ export function BoardLibrarySheet({ visible, board, preview, filter, search, boa
   onFilterChange: (filter: Filter) => void;
   onSearchChange: (search: string) => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   return (
     <Sheet
       visible={visible}
@@ -104,6 +106,8 @@ export function CustomBoardSheet({ visible, name, roles, error, onClose, onApply
   onRoleChange: (role: Role, count: number) => void;
   onOpenReference?: (role: Role) => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const godRoles = ROLE_IDS.filter(role => (ROLE_REFERENCE[role].camp ?? ROLES[role].camp) === 'good' && role !== 'villager' && isIdentityCard(role));
   const thirdRoles = ROLE_IDS.filter(role => (ROLE_REFERENCE[role].camp ?? ROLES[role].camp) === 'third' && isIdentityCard(role));
   return (
@@ -135,6 +139,8 @@ export function RoleSwapSheet({ roleSeat, players, currentRoles, playerCounts, o
   onOpenReference?: (role: Role) => void;
   onSwap: (seat: number) => void;
 }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return (
     <Sheet visible={roleSeat !== null} onClose={onClose} title={roleSeat === null ? '' : `${roleSeat + 1} 号互换身份`} subtitle="选择另一座位交换身份；姓名、阵容和角色数量不变">
       {onOpenReference && roleSeat !== null ? <Button title="查看当前角色技能" variant="secondary" onPress={() => onOpenReference(players[roleSeat].role)} /> : null}

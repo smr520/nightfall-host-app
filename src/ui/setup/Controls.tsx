@@ -1,14 +1,16 @@
+import { useTheme } from '../appearance';
 import React from 'react';
 import { Switch, Text, View } from 'react-native';
 import { ROLE_REFERENCE } from '../../game/role-reference';
 import { ROLES } from '../../game/roles';
 import type { Role } from '../../game/types';
-import { colors, type } from '../../theme';
 import { MotionPressable } from '../motion';
 import { Icon } from '../Icon';
-import { styles } from './styles';
+import { useStyles } from './styles';
 
 export function RoleStepper({ role, value, onChange, onInfo, canIncrease = true }: { role: Role; value: number; onChange: (n: number) => void; onInfo?: () => void; canIncrease?: boolean }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.stepperRow}>
       <View style={styles.flex}>
@@ -25,6 +27,8 @@ export function RoleStepper({ role, value, onChange, onInfo, canIncrease = true 
 }
 
 export function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.toggleRow}>
       <Text style={[type.body, styles.flex]}>{label}</Text>
@@ -35,6 +39,8 @@ export function ToggleRow({ label, value, onChange }: { label: string; value: bo
 }
 
 export function ChoiceRow({ label, value, options, onChange }: { label: string; value: string; options: { label: string; value: string }[]; onChange: (v: string) => void }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.choiceRow}>
       <Text style={type.body}>{label}</Text>

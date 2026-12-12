@@ -1,8 +1,9 @@
+import { ThemeContext } from './appearance';
 import React, { type ErrorInfo, type ReactNode } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MotionPressable as Pressable } from './motion';
 import { Icon } from './Icon';
-import { colors, radius, spacing, type } from '../theme';
+import { radius, spacing, type Theme } from '../theme';
 
 type Props = {
   children: ReactNode;
@@ -21,6 +22,7 @@ type State = {
  * out of the interface because they can contain player names or role data.
  */
 export class ErrorBoundary extends React.Component<Props, State> {
+  static contextType = ThemeContext;
   state: State = {
     failed: false,
     attempt: 0,
@@ -62,6 +64,9 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (!this.state.failed) {
       return <React.Fragment key={this.state.attempt}>{this.props.children}</React.Fragment>;
     }
+    const theme = this.context as Theme;
+    const { colors } = theme;
+    const styles = constStyles(theme);
 
     return (
       <View testID="error-boundary" style={styles.root}>
@@ -112,7 +117,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 }
 
-const styles = StyleSheet.create({
+const constStyles = ({ colors, type }: Theme) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: {
     flexGrow: 1,
