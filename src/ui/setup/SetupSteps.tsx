@@ -222,7 +222,8 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
   );
 }
 
-export function RosterStep({ previousNames = [], total, wolfCount, goodCount, thirdCount, board, deal, players, tableSummary, support, supportedRules, error, seatNumberWidth, onNameChange, onShuffle, onRedeal, onRoleSeat, onOpenReference, onOpenFlow }: {
+export function RosterStep({ previousNames = [], total, wolfCount, goodCount, thirdCount, board, deal, players, tableSummary, support, supportedRules, error, seatNumberWidth, onNameChange, onShuffle, onRedeal, onRoleSeat, onOpenReference, onOpenFlow, onPhoneDeal }: {
+  onPhoneDeal: (method: 'random' | 'assigned') => void;
   previousNames?: string[];
   total: number;
   wolfCount: number;
@@ -264,6 +265,13 @@ export function RosterStep({ previousNames = [], total, wolfCount, goodCount, th
         {thirdCount ? <Chip>第三方 {thirdCount}</Chip> : null}
         <Chip>{board.name}</Chip>
       </View>
+      <View style={styles.group}>
+        <Text style={type.headline}>共用手机发牌</Text>
+        <Text style={type.footnote}>先在下方登记姓名（可选）。每人看完后交还主持，按发出的牌直接入夜。</Text>
+        <Button title="手机随机发牌" variant="secondary" onPress={() => onPhoneDeal('random')} />
+        {!progressiveIdentity ? <Button title="按当前座位发牌" variant="secondary" onPress={() => onPhoneDeal('assigned')} /> : null}
+      </View>
+      <Text style={type.headline}>用实体牌 · 点底部「开始主持」</Text>
       <Text style={type.footnote}>{progressiveIdentity
         ? '这里只确认人数、姓名和座位，不再提前设定每个座位是什么身份牌。身份将在夜间逐项确认：轮到狼人、预言家等角色时，主持台先请你点选本步实际睁眼的座位，再进入刀人或技能操作。'
         : `姓名可以不填。点击身份可与另一座位互换，板子的角色和人数保持一致。身份默认对玩家隐藏，主持台可临时查看。${supportedRules.flow?.identityCheck === 'at-nightfall' ? '开始后先完成逐座身份核对。' : '开始主持后直接进入第一夜。'}`}</Text>

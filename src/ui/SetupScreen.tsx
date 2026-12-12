@@ -25,12 +25,15 @@ import { hostingSupport, withSupportDefaults } from '../game/support-policy';
 import { mergeRuleOverrides, mergeRules, ruleChanges, rulesForBoard } from '../game/board-rules';
 import { matchesFilter, type Filter } from './setup/board-filter';
 import { dealBoard } from './setup/deal';
+import { HostDeal } from './setup/HostDeal';
 import { BoardLibrarySheet, CustomBoardSheet, RoleSwapSheet } from './setup/SetupSheets';
 import { BoardStep, RosterStep, RulesStep } from './setup/SetupSteps';
 import { useStyles } from './setup/styles';
 import type { Step, TreasureDeal } from './setup/types';
 
-export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, onBack, onStart, onSaveProfile, onFavorite, onOpenReference, history = [] }: {
+export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, onBack, onStart, onSaveProfile, onFavorite, onOpenReference, history = [], verifyPin, onHandOff }: {
+  verifyPin?: (pin: string) => Promise<boolean>;
+  onHandOff?: (active: boolean) => void;
   onFavorite?: (draft: Omit<HostingProfile, 'id'>) => Promise<void>;
   history?: Game[];
   mode: HostingMode;
@@ -49,6 +52,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
   const responsive = useResponsive();
   const seatNumberWidth = Math.max(38, Math.ceil(26 * clampFontScale(fontScale)));
   const [step, setStep] = useState<Step>(0);
+  const [handoff, setHandoff] = useState<{ game: Game; setup: SetupMemory } | null>(null);
   const [stepDirection, setStepDirection] = useState(1);
   const stepMotion = usePageEnter(String(step), stepDirection);
   const contentScroll = useRef<ScrollViewInstance>(null);
@@ -112,6 +116,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
   }, [dirty, editingProfile, onBack, profileSaving, step]);
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (handoff) return true;
       if (libraryOpen) { if (libraryPreview) setLibraryPreview(null); else setLibraryOpen(false); }
       else if (builderOpen) setBuilderOpen(false);
       else if (roleSeat !== null) setRoleSeat(null);
@@ -121,7 +126,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
       return true;
     });
     return () => subscription.remove();
-  }, [libraryOpen, libraryPreview, builderOpen, roleSeat, openingOpen, flowOpen, requestBack]);
+  }, [handoff, libraryOpen, libraryPreview, builderOpen, roleSeat, openingOpen, flowOpen, requestBack]);
 
   const total = players.length;
   const wolfCount = players.filter(p => isWolf(p.role)).length;
@@ -222,7 +227,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
     setRoleSeat(null);
   };
 
-  const start = () => {
+  const start = (method: 'table' | 'random' | 'assigned' = 'table') => {
     try {
       setError('');
       if (players.some(player => !isIdentityCard(player.role))) throw new Error('旧方案把幸运儿当成了独立身份。请返回板子页编辑阵容，移除幸运儿并补回玩家原身份。');
@@ -230,7 +235,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
       const treasure = deal && deal.boardId === board.id ? { reserve: deal.reserve, camp: deal.camp } : undefined;
       const rulesToUse = rulesForNewGame(normalizedRules());
       const rolesToUse = players.map(player => player.role);
-      const seatRoles = rulesToUse.flow?.identityCheck === 'during-night'
+      const seatRoles = method === 'random' || (method === 'table' && rulesToUse.flow?.identityCheck === 'during-night')
         ? shuffledRoles(rolesToUse)
         : rolesToUse;
       const setup = makeSetupMemory({
@@ -242,7 +247,10 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
         playerNames: players.map(player => player.name.trim()),
         gameName: name.trim() || '周末局',
       });
-      onStart(createGame(name, board.name, players.map((p, index) => ({ name: p.name || `${index + 1}号玩家`, role: seatRoles[index] })), rulesToUse, { privateNotes, ...(treasure ? { treasure } : {}) }), setup);
+      const gameRules: Rules = method === 'table' ? rulesToUse : { ...rulesToUse, flow: { ...rulesToUse.flow, identityCheck: 'after-deal' } };
+      const game = createGame(name, board.name, players.map((p, index) => ({ name: p.name || `${index + 1}号玩家`, role: seatRoles[index] })), gameRules, { privateNotes, ...(treasure ? { treasure } : {}) });
+      if (method === 'table') onStart(game, setup);
+      else { Keyboard.dismiss(); setHandoff({ game, setup }); }
     } catch (e) {
       setError(e instanceof Error ? e.message : '请检查开局配置');
     }
@@ -328,6 +336,9 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
     start();
   };
 
+  if (handoff) return <HostDeal game={handoff.game} verifyPin={verifyPin} onHandOff={onHandOff}
+    onCancel={() => setHandoff(null)} onStart={() => onStart(handoff.game, handoff.setup)} />;
+
   return (
     <View style={styles.root}>
       <TopBar
@@ -411,6 +422,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
             {savedFavorite ? <Text accessibilityLiveRegion="polite" style={type.footnote}>已收藏「{savedFavorite}」，可在个性化的主持方案中使用。</Text> : null}
           </View> : null}
           {step === 2 ? <RosterStep
+            onPhoneDeal={start}
             previousNames={history.flatMap(item => item.players.map(p => p.name))}
             total={total}
             wolfCount={wolfCount}

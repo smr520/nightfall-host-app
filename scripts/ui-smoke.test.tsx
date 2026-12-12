@@ -5,6 +5,8 @@ import App from '../App';
 import { clearDamagedSession, persistAppRole, persistPreferences, persistSession, retryPersistSession, readAppRole, readHistory, readPreferences, readSession } from '../src/storage';
 import { BOARD_LIBRARY, DEFAULT_RULES, ROLE_IDS, boardSeats } from '../src/game/config';
 import { createGame } from '../src/game/engine';
+import { ROLES } from '../src/game/roles';
+import { reportLayout } from '../src/ui/game/ReportImage';
 import type { Game, Session } from '../src/game/types';
 import { SetupScreen } from '../src/ui/SetupScreen';
 import { Sheet } from '../src/ui/kit';
@@ -129,6 +131,62 @@ describe('host screen UI regression', () => {
     const text = () => renderer.root.findAllByType(Text).map(node => String(node.props.children)).join('\n');
     return { renderer, buttons, button, press, selectMainTab, text };
   }
+
+  it('手机发牌按原座次入夜，暂停与错误交接码不泄露身份或写入存档', async () => {
+    const app = await mountSaved();
+    await flush();
+    const enter = (label: string, value: string) => act(() => {
+      app.renderer.root.findByProps({ accessibilityLabel: label }).props.onChangeText(value);
+    });
+    const begin = () => {
+      app.press('手机随机发牌');
+      enter('本局交接码', '4815');
+      enter('再次输入交接码', '4815');
+      app.press('开始传牌');
+    };
+    app.press('新建一场对局');
+    app.press('下一步');
+    app.press('下一步');
+    enter('1号玩家姓名', '私人姓名');
+    begin();
+    app.press('交还主持人');
+    enter('本局交接码', '4815');
+    app.press('验证并取消发牌');
+    expect(persistSession).not.toHaveBeenCalled();
+    begin();
+    const seen: string[] = [];
+    for (let seat = 1; seat <= 12; seat++) {
+      if (seat > 1) await act(async () => { await new Promise(resolve => setTimeout(resolve, 465)); });
+      if (seat === 3) {
+        app.press('交还主持人');
+        enter('本局交接码', '0000');
+        app.press('验证并取消发牌');
+        expect(app.text()).toContain('不正确');
+        app.press('继续传牌');
+      }
+      app.press(`我是 ${seat} 号，查看身份`);
+      expect(app.text()).not.toContain('私人姓名');
+      const role = app.renderer.root.findAllByType(Text).find(node => node.props.accessibilityRole === 'header')!.props.children;
+      seen.push(role);
+      app.press('遮蔽并结束本座查看');
+      expect(app.text()).not.toContain(role);
+    }
+    enter('本局交接码', '1234');
+    app.press('验证并进入第一夜');
+    expect(persistSession).not.toHaveBeenCalled();
+    enter('本局交接码', '4815');
+    app.press('验证并进入第一夜');
+    await flush();
+    expect(persistSession).toHaveBeenCalledTimes(1);
+    const game = jest.mocked(persistSession).mock.calls[0][0].current;
+    expect(game.players.map(p => ROLES[p.role].name)).toEqual(seen);
+    expect(game.rules.flow?.identityCheck).toBe('after-deal');
+    expect(game.players[0].name).toBe('私人姓名');
+    expect(() => reportLayout(game)).toThrow();
+    const layout = reportLayout({ ...game, stage: 'ended', winner: 'good', name: '私密局名' });
+    expect(JSON.stringify(layout)).not.toMatch(/私人姓名|私密局名/);
+    act(() => app.renderer.unmount());
+  });
 
   const profileFixture = (id = 'profile-test', name = '我的六人局'): HostingProfile => ({
     id, name, boardName: '六人速开', roles: ['wolf', 'wolf', 'villager', 'villager', 'seer', 'witch'],

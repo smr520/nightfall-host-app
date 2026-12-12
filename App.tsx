@@ -65,6 +65,7 @@ function AppContent() {
   const [saving, setSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<number>();
   const [hostUnlocked, setHostUnlocked] = useState(false);
+  const [handingOff, setHandingOff] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [recoveryWarning, setRecoveryWarning] = useState('');
   const [sessionLoadFailed, setSessionLoadFailed] = useState(false);
@@ -324,7 +325,7 @@ function AppContent() {
   }
 
   const hostMessage = [loadError, saveError, recoveryWarning, preferenceWarning, appRoleError].filter(Boolean).join('\n');
-  const banner = appRole === 'host' ? hostLocked ? '' : hostMessage : appRole === 'player' ? appRoleError : '';
+  const banner = appRole === 'host' ? hostLocked || handingOff ? '' : hostMessage : appRole === 'player' ? appRoleError : '';
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
@@ -372,6 +373,7 @@ function AppContent() {
           ) : null}
           {screen === 'skills' ? <SkillTableScreen onOpenGuide={() => setReferenceContext({})} /> : null}
           {screen === 'setup' ? <SetupScreen key="game-setup" history={history} mode={hostingMode}
+            verifyPin={hostPin ? verifyHostPin : undefined} onHandOff={setHandingOff}
             onFavorite={preferencesReadable && !writeBlocked ? favoriteRules : undefined}
             initialProfile={hostingMode === 'custom' ? selectedProfile : undefined} initialSetup={setupPrefill}
             initialRules={hostingMode === 'custom' && selectedProfile ? { ...selectedProfile.rules } : rulesForHostingMode(hostingMode)}

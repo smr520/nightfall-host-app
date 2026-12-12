@@ -55,7 +55,8 @@
         }
       ],
       "./plugins/with-android-release-signing",
-      "./plugins/with-android-privacy"
+      "./plugins/with-android-privacy",
+      "./plugins/with-nightfall-tools"
     ]
   }
 }
