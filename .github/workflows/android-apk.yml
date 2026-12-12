@@ -54,7 +54,12 @@ jobs:
           npm run test:regressions
           npm run test:ui
           npm run desktop:check
-          npx expo-doctor
+          if [[ "$(node -p "require('./package.json').version")" == *-beta.* ]]; then
+            # Match the locked SDK's bundled module matrix for this beta.
+            EXPO_OFFLINE=1 npx --yes expo-doctor@1.21.9
+          else
+            npx expo-doctor
+          fi
 
   android:
     name: Android APK
@@ -359,6 +364,17 @@ jobs:
               sha256sum "$file" > "$file.sha256"
             done
           )
+          if [[ "$VERSION" == *-* ]]; then
+            if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)" = true
+              gh release upload "$GITHUB_REF_NAME" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+            else
+              gh release create "$GITHUB_REF_NAME" release-assets/* LICENSE NOTICE \
+                --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --latest=false \
+                --title "夜幕 $VERSION" --notes "夜幕 $VERSION 多端预发布版。安装前请导出本机备份。"
+            fi
+            exit 0
+          fi
           cat > release-notes.md <<EOF
           夜幕 ${VERSION} 多端正式发布。
 

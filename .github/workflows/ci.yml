@@ -49,4 +49,10 @@ jobs:
           npm run desktop:prepare
 
       - name: Expo config checks
-        run: npx expo-doctor
+        run: |
+          if [[ "$(node -p "require('./package.json').version")" == *-beta.* ]]; then
+            # Use the same SDK compatibility matrix as the beta build.
+            EXPO_OFFLINE=1 npx --yes expo-doctor@1.21.9
+          else
+            npx expo-doctor
+          fi
