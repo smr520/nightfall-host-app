@@ -399,12 +399,23 @@ jobs:
 
           本项目源代码及此 Release 中的官方发布物采用 **GPL-3.0-only**。许可证全文见随附的 LICENSE 文件，第三方权利说明见 NOTICE。分发修改后的安装包时，必须按同一许可证向接收者提供对应源代码。
           EOF
+          if [[ -f "docs/releases/$VERSION/notes.md" ]]; then
+            cp "docs/releases/$VERSION/notes.md" release-notes.md
+          fi
+          (
+            cd release-assets
+            for suffix in .apk -windows-x64-setup.exe -windows-x64-portable.exe -mac-arm64.dmg -mac-x64.dmg -ios-unsigned.ipa; do
+              file="nightfall-host-${VERSION}${suffix}"
+              test -s "$file"
+              sha256sum --check "$file.sha256"
+            done
+          )
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" release-assets/* LICENSE NOTICE --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "夜幕 $VERSION" --notes-file release-notes.md --latest
           else
             gh release create "$GITHUB_REF_NAME" release-assets/* LICENSE NOTICE \
-              --repo "$GITHUB_REPOSITORY" \
+              --repo "$GITHUB_REPOSITORY" --verify-tag \
               --title "夜幕 $VERSION" \
               --notes-file release-notes.md \
               --latest

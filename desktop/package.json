@@ -1,6 +1,6 @@
 {
   "name": "nightfall-host-desktop",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0",
   "private": true,
   "description": "夜幕主持助手的 Windows 与 macOS 桌面端",
   "author": "Nightfall Host contributors",
