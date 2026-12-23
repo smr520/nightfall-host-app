@@ -97,7 +97,6 @@ export const STAGES: Record<FixedStage, StageInfo> = {
   },
 };
 
-export const FIXED_STAGE_IDS = Object.keys(STAGES) as FixedStage[];
 
 function lastWordsPolicySummary(rules: Rules): string | null {
   const policy = rules.flow?.lastWords;

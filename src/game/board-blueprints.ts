@@ -100,7 +100,6 @@ export const JINGCHENG_TREASURE_MASTER: BoardBlueprint = {
   ],
 };
 
-export const BOARD_BLUEPRINTS: readonly BoardBlueprint[] = [JINGCHENG_TREASURE_MASTER];
 
 /** Validate physical reserve cards before deriving the actual seated lineup. */
 export function validateBlueprintReserve(blueprint: BoardBlueprint, cardIds: readonly string[]): string[] {

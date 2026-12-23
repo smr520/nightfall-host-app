@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Platform, Text } from 'react-native';
 import { useTheme } from '../appearance';
 import { androidTools } from './nightfallTools';

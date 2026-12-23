@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from './appearance';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { parseBackup, type BackupPayload } from '../game/backup';
@@ -8,6 +8,7 @@ import { radius, spacing } from '../theme';
 import { useResponsive } from './responsive';
 import { backupFilename, readBackupFile, saveBackupText, shareBackupText } from './backup-file';
 import { Alert } from './alert';
+import { errorText } from './error-text';
 
 const MAX_BACKUP_CHARACTERS = 5_000_000;
 
@@ -79,7 +80,7 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
       setInput(raw); setPreview(null); setReplaceCurrent(false);
       setMessage(`已读取文件：${asset.name}。请先检查备份摘要。`);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '读取备份文件失败，未修改本机数据');
+      setError(errorText(reason, '读取备份文件失败，未修改本机数据'));
     } finally { finishOperation(); }
   };
 
@@ -93,7 +94,7 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
       if (result === 'downloaded') setMessage('备份文件已下载到浏览器的下载目录。');
       if (result === 'shared') setMessage('已打开系统分享面板，请选择“存储到文件”或可信的位置。');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '保存备份文件失败，数据未修改');
+      setError(errorText(reason, '保存备份文件失败，数据未修改'));
     } finally { finishOperation(); }
   };
 
@@ -104,7 +105,7 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
       const parsed = parseBackup(input.trim());
       setPreview(backupPreview(parsed.backup, parsed.legacy));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '备份无法读取');
+      setError(errorText(reason, '备份无法读取'));
     }
   };
 
@@ -116,7 +117,7 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
       if (result === 'copied') setMessage('备份文本已复制到剪贴板。');
       if (result === 'downloaded') setMessage('当前环境不能直接分享，已下载备份文件。');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '备份分享失败，数据未修改');
+      setError(errorText(reason, '备份分享失败，数据未修改'));
     } finally { finishOperation(); }
   };
 
@@ -145,7 +146,7 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
       ], { cancelable: true, onDismiss: dismissConfirmation });
     } catch (reason) {
       dismissConfirmation();
-      setError(reason instanceof Error ? reason.message : '无法打开导入确认，请重试');
+      setError(errorText(reason, '无法打开导入确认，请重试'));
     }
   };
 
@@ -156,7 +157,7 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
       setMessage('导入完成。本机对局、复盘和方案已更新。');
       onImported?.();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '导入失败，本机数据未修改');
+      setError(errorText(reason, '导入失败，本机数据未修改'));
     } finally { finishOperation(); }
   };
 

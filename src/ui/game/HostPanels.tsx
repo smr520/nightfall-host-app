@@ -86,11 +86,25 @@ export function WitchPanel({ game, showRoles, draft, patch, actorStatus }: { gam
       </View>
       <Text style={type.footnote}>今晚刀口：{seatName(game, game.night.knife)}。女巫在 {game.players.filter(p => p.alive && p.role === 'witch').map(p => `${p.seat} 号`).join('、')}。可以只救、只毒，或都不用药。</Text>
       <View style={styles.medRow}>
-        <Pressable accessibilityRole="checkbox" accessibilityLabel="使用解药" accessibilityState={{ checked: draft.save, disabled: !canSave }} disabled={!canSave} onPress={() => patch({ save: !draft.save, ...(!draft.save && !game.rules.doubleMedicine ? { poison: null, selected: null } : {}) })} style={[styles.medCard, draft.save && styles.medCardActive, !canSave && styles.disabled]}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel="使用解药"
+          accessibilityState={{ checked: draft.save, disabled: !canSave }}
+          disabled={!canSave}
+          onPress={() => patch({ save: !draft.save, ...(!draft.save && !game.rules.doubleMedicine ? { poison: null, selected: null } : {}) })}
+          style={[styles.medCard, draft.save && styles.medCardActive, !canSave && styles.disabled]}
+        >
           <Text style={styles.medTitle}>解药 {draft.save ? '✓' : ''}</Text>
           <Text style={type.footnote}>{!game.medicine.save ? '已用完' : game.night.knife === null ? '空刀不可用' : !selfSaveAllowed ? '本局不允许此时自救' : '救活今晚的刀口'}</Text>
         </Pressable>
-        <Pressable accessibilityRole="checkbox" accessibilityLabel="使用毒药" accessibilityState={{ checked: draft.poison !== null, disabled: !game.medicine.poison }} disabled={!game.medicine.poison} onPress={() => choosePoison(draft.poison === null ? draft.selected : null)} style={[styles.medCard, draft.poison !== null && styles.medCardActive, !game.medicine.poison && styles.disabled]}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel="使用毒药"
+          accessibilityState={{ checked: draft.poison !== null, disabled: !game.medicine.poison }}
+          disabled={!game.medicine.poison}
+          onPress={() => choosePoison(draft.poison === null ? draft.selected : null)}
+          style={[styles.medCard, draft.poison !== null && styles.medCardActive, !game.medicine.poison && styles.disabled]}
+        >
           <Text style={styles.medTitle}>毒药 {draft.poison !== null ? '✓' : ''}</Text>
           <Text style={type.footnote}>{!game.medicine.poison ? '已用完' : draft.poison === null ? '在下方选择目标' : `毒 ${draft.poison} 号`}</Text>
         </Pressable>

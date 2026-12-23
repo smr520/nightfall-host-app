@@ -42,18 +42,10 @@ describe('host reading size', () => {
             draft={draft}
             patch={jest.fn()}
             doAction={jest.fn()}
-            showRoles={false}
             scroll={scroll}
-            error=""
-            activeVoter={null}
-            speechClock={clock}
-            hostTextSize="xlarge"
-            onOpenTools={jest.fn()}
-            onGoSeats={jest.fn()}
-            onGoLog={jest.fn()}
-            onTemporarySpeech={jest.fn()}
-            onNote={jest.fn()}
             footer={null}
+            view={{ compact: false, showRoles: false, error: '', activeVoter: null, speechClock: clock, hostTextSize: 'xlarge' }}
+            actions={{ onOpenTools: jest.fn(), onGoSeats: jest.fn(), onGoLog: jest.fn(), onTemporarySpeech: jest.fn(), onNote: jest.fn() }}
           />
         </MotionProvider>,
       );

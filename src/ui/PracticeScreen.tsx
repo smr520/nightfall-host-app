@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { redoSession, undoSession } from '../game/session';
 import type { Action, Game, Session } from '../game/types';
 import { GameScreen } from './GameScreen';
 import { lesson, practiceStep, rehearsal } from './game/rehearsal';
+import { errorText } from './error-text';
 
 export function PracticeScreen({ onBack, onReference }: { onBack: () => void; onReference: (game: Game) => void }) {
   const [session, setSession] = useState(rehearsal);
@@ -18,7 +19,7 @@ export function PracticeScreen({ onBack, onReference }: { onBack: () => void; on
       if (demo) restore(next);
       else { setSession(next); setError(''); }
       return true;
-    } catch (e) { setError(e instanceof Error ? e.message : '请核对本步选择。'); return false; }
+    } catch (e) { setError(errorText(e, '请核对本步选择。')); return false; }
   };
   const step = lesson(session.current);
   return <GameScreen game={session.current} selectionRevision={revision} error={error}

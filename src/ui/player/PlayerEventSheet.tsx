@@ -1,11 +1,12 @@
 import { useTheme } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { addEvent, EVENT_PHASE_LABELS, EVENT_PHASES, MAX_EVENT_TEXT, type EventPhase, type PlayerNotebook } from '../../player/notes';
 import { Button, InlineError, Sheet } from '../kit';
 import { MotionPressable } from '../motion';
 import { RoundStepper } from './controls';
 import { useStyles } from './styles';
+import { errorText } from '../error-text';
 
 export function PlayerEventSheet({ notebook, visible, onChange, onClose }: {
   notebook: PlayerNotebook;
@@ -25,7 +26,7 @@ export function PlayerEventSheet({ notebook, visible, onChange, onClose }: {
       onChange(addEvent(notebook, { round, phase, text }));
       onClose();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法保存事件');
+      setError(errorText(reason, '无法保存事件'));
     }
   };
 

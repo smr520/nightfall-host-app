@@ -1,6 +1,6 @@
 import { useTheme, themedStyles } from './appearance';
 import { Crest } from './Crest';
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ROLE_REFERENCE } from '../game/role-reference';
 import { ROLES, ROLE_IDS, type Camp, type Role } from '../game/roles';

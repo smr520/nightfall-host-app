@@ -1,5 +1,4 @@
 import { useTheme, themedStyles } from './appearance';
-import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { radius, spacing } from '../theme';
 import { alive } from '../game/engine';
@@ -10,7 +9,7 @@ import { Icon } from './Icon';
 import { Moonridge } from './Moonridge';
 import { MotionPressable as Pressable } from './motion';
 import { phaseLabel } from './labels';
-import { hostingModeLabel, type HostingMode, type HostingProfile } from './preferences';
+import { hostingModeLabel, type HostingMode, type HostingProfile } from '../game/preferences';
 import { setupSummary, type SetupMemory } from '../game/setup-memory';
 import { useResponsive } from './responsive';
 
@@ -179,7 +178,6 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   memoryTitle: { ...type.headline, marginTop: 2 },
   memoryHint: { ...type.caption, color: colors.textTertiary, marginTop: 2 },
   newTitle: { ...type.title, fontSize: 28, lineHeight: 36, marginTop: 4, marginBottom: 2 },
-  preparationText: { ...type.caption, color: colors.textSecondary, letterSpacing: 0.4 },
   scheme: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   schemeLabel: { ...type.caption, fontSize: 11, fontWeight: '400' },
   schemeValue: { ...type.callout, marginTop: 3 },
@@ -194,7 +192,6 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   result: { ...type.caption, fontSize: 11, color: colors.textSecondary, maxWidth: '25%' },
   resultWolf: { color: colors.wolf },
   resultGood: { color: colors.success },
-  emptyHistory: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 24, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
   pressed: { opacity: 0.72 },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 5, paddingTop: 2 },
   footerText: { ...type.caption, fontSize: 10, fontWeight: '400' },

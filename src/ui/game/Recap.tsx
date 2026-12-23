@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import type { Game } from '../../game/types';
 import { winnerLabel } from '../../game/host-ui';

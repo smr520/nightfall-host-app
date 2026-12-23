@@ -22,15 +22,12 @@ export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   sectionTitle: { ...type.headline },
   caption: { ...type.caption },
 
-  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl, paddingVertical: spacing.sm },
   stepButton: { width: 48, height: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
   stepGlyph: { fontSize: 22, color: colors.text, lineHeight: 26 },
   countValue: { ...type.numeric, fontSize: 42, lineHeight: 52, minWidth: 70, textAlign: 'center' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { minHeight: 48, minWidth: 56, paddingHorizontal: spacing.md, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: 'transparent' },
-  chipActive: { backgroundColor: colors.accentDim, borderColor: colors.accent },
   chipText: { ...type.callout, color: colors.textSecondary },
-  chipTextActive: { color: colors.accent },
 
   seatGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   seatButton: { minWidth: 48, minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: 'transparent' },
@@ -38,10 +35,8 @@ export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   seatText: { ...type.numeric, fontSize: 16 },
   seatTextActive: { color: colors.accent },
 
-  roleCard: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
   roleName: { ...type.title2 },
   roleTagline: { ...type.footnote },
-  roleEmpty: { ...type.body, color: colors.textSecondary },
   input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16 },
   primary: { marginTop: spacing.sm },
 
@@ -68,11 +63,9 @@ export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   seatCardNote: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
   seatCardRole: { ...type.caption, fontSize: 13, color: colors.accent },
 
-  voteSection: { gap: spacing.sm },
   voteRound: { ...type.caption, fontWeight: '600', marginTop: spacing.sm },
   voteRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
   voteText: { ...type.body, flex: 1 },
-  voteDelete: { ...type.caption, color: colors.danger, minHeight: 48, paddingHorizontal: spacing.sm, textAlignVertical: 'center' },
   summaryInput: { minHeight: 120, textAlignVertical: 'top', paddingTop: spacing.md },
 
   pickerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -100,10 +93,7 @@ export const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   recordMeta: { ...type.caption, fontWeight: '600', marginBottom: 2 },
   recordText: { ...type.body, flexShrink: 1 },
   roleRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
-  roleRowName: { ...type.callout },
-  roleRowMeta: { ...type.caption, marginTop: 2 },
   roleGroup: { ...type.caption, fontWeight: '600', marginTop: spacing.md },
-  sheetHint: { ...type.footnote, marginBottom: spacing.sm },
   roundRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl, paddingVertical: spacing.sm },
   reset: { marginTop: spacing.lg },
 }));

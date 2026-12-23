@@ -1,5 +1,5 @@
 import { useTheme } from '../appearance';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { ROLES, type Role } from '../../game/roles';
 import { CAMP_LABELS, CAMP_ORDER, campOfRole, filterPlayerRoles, PLAYER_ROLE_IDS } from '../../player/role-options';

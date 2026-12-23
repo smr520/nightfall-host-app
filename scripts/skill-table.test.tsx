@@ -1,4 +1,3 @@
-import React from 'react';
 import { BackHandler, FlatList, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { ROLE_REFERENCE } from '../src/game/role-reference';

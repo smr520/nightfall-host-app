@@ -1,5 +1,4 @@
 import { useTheme, themedStyles } from '../appearance';
-import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getNightAnnouncement, nightDeaths, seatName } from '../../game/engine';
 import { DAWN_CAUSES } from '../../game/flow';
@@ -48,10 +47,40 @@ export function DawnReview({ game, draft, onChange, doAction }: { game: Game; dr
     {game.stage === 'dawn' && game.rules.flow?.manualDawn ? <>
       <Divider /><Text style={type.headline}>主持人确认昨夜名单</Text>
       <Text style={type.footnote}>点选应当出局的座位，并核对出局原因。全部取消表示平安夜。原因会影响猎人等出局技能。</Text>
-      <SeatGrid game={game} selected={null} multi={selectedDeaths} onSelect={seat => onChange({ selectedDeaths: selectedDeaths.includes(seat) ? selectedDeaths.filter(item => item !== seat) : [...selectedDeaths, seat].sort((a, b) => a - b) })} showRoles filter={player => player.alive} />
-      {selectedDeaths.map(seat => <View key={seat} style={styles.causeRow}><Text style={type.callout}>{seat} 号出局原因</Text><View style={styles.causes}>{DAWN_CAUSES.map(cause => <Pressable key={cause} accessibilityRole="button" accessibilityLabel={`${seat}号出局原因 ${causeLabel(cause)}`} accessibilityState={{ selected: (causes[seat] ?? 'ruling') === cause }} onPress={() => onChange({ causes: { ...causes, [seat]: cause } })} style={[styles.cause, (causes[seat] ?? 'ruling') === cause && styles.active]}><Text style={[type.footnote, (causes[seat] ?? 'ruling') === cause && styles.activeText]}>{causeLabel(cause)}</Text></Pressable>)}</View></View>)}
+      <SeatGrid
+        game={game}
+        selected={null}
+        multi={selectedDeaths}
+        onSelect={seat => onChange({ selectedDeaths: selectedDeaths.includes(seat) ? selectedDeaths.filter(item => item !== seat) : [...selectedDeaths, seat].sort((a, b) => a - b) })}
+        showRoles
+        filter={player => player.alive}
+      />
+      {selectedDeaths.map(seat => (
+        <View key={seat} style={styles.causeRow}>
+          <Text style={type.callout}>{seat} 号出局原因</Text>
+          <View style={styles.causes}>
+            {DAWN_CAUSES.map(cause => (
+              <Pressable
+                key={cause}
+                accessibilityRole="button"
+                accessibilityLabel={`${seat}号出局原因 ${causeLabel(cause)}`}
+                accessibilityState={{ selected: (causes[seat] ?? 'ruling') === cause }}
+                onPress={() => onChange({ causes: { ...causes, [seat]: cause } })}
+                style={[styles.cause, (causes[seat] ?? 'ruling') === cause && styles.active]}
+              >
+                <Text style={[type.footnote, (causes[seat] ?? 'ruling') === cause && styles.activeText]}>{causeLabel(cause)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ))}
       <TextInput accessibilityLabel="天亮复核原因" value={reason} onChangeText={value => onChange({ reason: value })} placeholder="补充说明（可不填）" placeholderTextColor={colors.textTertiary} style={styles.input} />
-      <Button title={game.night.manualDeaths ? '更新昨夜出局名单' : '确认昨夜出局名单'} variant="secondary" disabled={!!reason.trim() && reason.trim().length < 2} onPress={() => doAction({ type: 'set-dawn-deaths', deaths: dawnDraftDeaths(draft), reason: reason.trim() || '已按赛前桌规核对' })} />
+      <Button
+        title={game.night.manualDeaths ? '更新昨夜出局名单' : '确认昨夜出局名单'}
+        variant="secondary"
+        disabled={!!reason.trim() && reason.trim().length < 2}
+        onPress={() => doAction({ type: 'set-dawn-deaths', deaths: dawnDraftDeaths(draft), reason: reason.trim() || '已按赛前桌规核对' })}
+      />
       {game.night.manualDeaths ? <Text style={type.footnote}>{dawnDraftNeedsConfirmation(game, draft) ? '名单或原因已修改，请先更新确认，再继续结算。' : `已复核：${game.night.manualReason}`}</Text> : null}
     </> : null}
     <SectionRule>公布用语</SectionRule>

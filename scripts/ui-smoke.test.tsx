@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, BackHandler, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import App from '../App';
@@ -12,7 +11,7 @@ import { SetupScreen } from '../src/ui/SetupScreen';
 import { Sheet } from '../src/ui/kit';
 import { MotionPressable } from '../src/ui/motion';
 import { ReferenceModal } from '../src/ui/ReferenceModal';
-import type { HostingProfile } from '../src/ui/preferences';
+import type { HostingProfile } from '../src/game/preferences';
 
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-screen-capture', () => ({ usePreventScreenCapture: jest.fn() }));

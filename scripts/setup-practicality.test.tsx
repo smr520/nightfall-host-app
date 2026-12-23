@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, BackHandler, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { BOARD_LIBRARY } from '../src/game/boards';

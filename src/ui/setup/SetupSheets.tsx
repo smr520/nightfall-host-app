@@ -1,5 +1,4 @@
 import { useTheme } from '../appearance';
-import React from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { BOARD_LIBRARY, boardSeats, type Board } from '../../game/boards';
 import { compareBoardSupport } from '../../game/board-support';
@@ -14,6 +13,7 @@ import { Icon } from '../Icon';
 import { MotionPressable } from '../motion';
 import { BoardIntroduction, BoardSupportBadge } from './BoardIntroduction';
 import { RoleStepper } from './Controls';
+import { WorkflowSettings } from './WorkflowSettings';
 import { FILTERS, type Filter } from './board-filter';
 import { useStyles } from './styles';
 import type { SetupPlayer } from './types';
@@ -160,6 +160,52 @@ export function RoleSwapSheet({ roleSeat, players, currentRoles, playerCounts, o
           </Pressable>
         ) : null) : null}
       </View>
+    </Sheet>
+  );
+}
+
+/** 收藏桌规：把当前阵容和桌规保存为自定义主持方案。 */
+export function FavoriteSheet({ visible, name, error, saving, onNameChange, onClose, onSave }: {
+  visible: boolean;
+  name: string | null;
+  error: string;
+  saving: boolean;
+  onNameChange: (value: string) => void;
+  onClose: () => void;
+  onSave: () => void;
+}) {
+  const { type } = useTheme();
+  const styles = useStyles();
+  return (
+    <Sheet visible={visible} onClose={onClose} title="收藏桌规" subtitle="保存阵容和桌规，保留原来的默认开局方式。" footer={<Button title="保存到我的主持方案" disabled={saving || !name?.trim()} onPress={onSave} />}>
+      <Text style={type.callout}>方案名称</Text>
+      <TextInput style={styles.input} accessibilityLabel="收藏方案名称" value={name ?? ''} onChangeText={onNameChange} editable={!saving} maxLength={24} />
+      {error ? <InlineError>{error}</InlineError> : null}
+    </Sheet>
+  );
+}
+
+/** 自定义主持流程（夜间顺序、天亮复核、发言时长与主持词）。 */
+export function FlowSheet({ visible, onClose, roles, rules, onChange }: {
+  visible: boolean;
+  onClose: () => void;
+  roles: Role[];
+  rules: Rules;
+  onChange: (nextRules: Rules) => void;
+}) {
+  return (
+    <Sheet visible={visible} onClose={onClose} title="自定义主持流程" subtitle="调整立即保留在本次设置中，保存方案后可重复使用" footer={<Button title="完成流程设置" onPress={onClose} />}>
+      {visible ? <WorkflowSettings roles={roles} rules={rules} onChange={onChange} /> : null}
+    </Sheet>
+  );
+}
+
+/** 开场宣读：按本局设置生成可念出的开场桌规。 */
+export function OpeningSheet({ visible, onClose, script }: { visible: boolean; onClose: () => void; script: string }) {
+  const styles = useStyles();
+  return (
+    <Sheet visible={visible} onClose={onClose} title="开场宣读" subtitle="按本局设置生成，可直接向全桌念出" footer={<Button title="完成宣读" onPress={onClose} />}>
+      <Text selectable accessibilityLabel="完整开场桌规台词" style={styles.openingScript}>{script}</Text>
     </Sheet>
   );
 }

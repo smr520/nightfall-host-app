@@ -1,4 +1,3 @@
-import React from 'react';
 import * as Native from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { createGame } from '../src/game/engine';

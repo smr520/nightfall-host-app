@@ -1,5 +1,5 @@
 import { useTheme } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { ROLE_REFERENCE } from '../../game/role-reference';
 import { addSkillUse, MAX_SKILL_NAME, MAX_SKILL_RESULT, type PlayerNotebook } from '../../player/notes';
@@ -7,6 +7,7 @@ import { Button, InlineError, Sheet } from '../kit';
 import { MotionPressable } from '../motion';
 import { RoundStepper, SeatPicker } from './controls';
 import { useStyles } from './styles';
+import { errorText } from '../error-text';
 
 const SKILL_RULES: { label: string; terms: string[] }[] = [
   { label: '查验', terms: ['查验', '查身份'] },
@@ -47,7 +48,7 @@ export function PlayerSkillSheet({ notebook, visible, onChange, onClose }: {
       onChange(addSkillUse(notebook, { round, skill, target, result }));
       onClose();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法保存技能记录');
+      setError(errorText(reason, '无法保存技能记录'));
     }
   };
 

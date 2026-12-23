@@ -1,5 +1,5 @@
 import { useTheme } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { BOARD_LIBRARY, boardRoles, type Board } from '../../game/boards';
 import { ROLES, type Role } from '../../game/roles';
@@ -12,6 +12,7 @@ import { PlayerBoardPickerSheet } from './PlayerBoardPickerSheet';
 import { RoleChoiceList } from './RoleChoiceList';
 import { PassCards } from './PassCards';
 import { useStyles } from './styles';
+import { errorText } from '../error-text';
 
 function PlayerRolePickerSheet({ visible, board, selected, onSelect, onClose }: {
   visible: boolean;
@@ -90,7 +91,7 @@ export function PlayerSetup({ onCreate, onOpenReference, onPassingChange }: {
         ownRole,
       });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法创建玩家笔记');
+      setError(errorText(reason, '无法创建玩家笔记'));
     }
   };
 

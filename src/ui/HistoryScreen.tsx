@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from './appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MotionPressable as Pressable } from './motion';
 import { Icon } from './Icon';
@@ -95,9 +95,6 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
   );
 }
 
-export function gameSummary(game: Game) {
-  return `${game.board} · ${game.players.length} 人`;
-}
 
 const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
@@ -111,11 +108,8 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   pressed: { opacity: 0.7 },
-  resultRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   rosterRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 58, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft, paddingVertical: spacing.sm },
-  rosterSeat: { ...type.numeric, minWidth: 26, fontSize: 16, color: colors.textSecondary },
   rosterRole: { ...type.footnote, fontWeight: '600', color: colors.success },
-  rosterRoleWolf: { color: colors.wolf },
   rosterDeath: { ...type.footnote, flexShrink: 1, color: colors.textTertiary, textAlign: 'right' },
   sheetActions: { gap: spacing.sm },
 }));

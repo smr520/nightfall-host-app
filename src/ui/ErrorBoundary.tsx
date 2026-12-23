@@ -138,7 +138,6 @@ const constStyles = ({ colors, type }: Theme) => StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
   },
-  markLine: { width: 18, height: 2, borderRadius: 1, backgroundColor: colors.textSecondary },
   title: { ...type.title2, fontSize: 24, lineHeight: 32 },
   body: { ...type.body, color: colors.textSecondary },
   note: { ...type.footnote, color: colors.textTertiary },

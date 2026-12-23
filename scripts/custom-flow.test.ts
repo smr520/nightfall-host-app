@@ -4,7 +4,7 @@ import { applyAction, createGame, nightDeaths } from '../src/game/engine';
 import { validateFlow } from '../src/game/flow';
 import { decodeSession, isValidGame } from '../src/game/save-schema';
 import type { Action, Game, HostingFlow, NightCall, Role, Rules } from '../src/game/types';
-import { normalizePreferences, type HostingProfile } from '../src/ui/preferences';
+import { normalizePreferences, type HostingProfile } from '../src/game/preferences';
 
 const roles: Role[] = ['wolf', 'wolf', 'villager', 'villager', 'seer', 'witch', 'hunter', 'guard'];
 // A legal non-default order: the seer may act before the wolf kill, while

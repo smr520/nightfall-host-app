@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Game } from '../../game/types';
 import { speechSecondsForRules } from '../../game/speech';

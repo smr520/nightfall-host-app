@@ -1,4 +1,3 @@
-import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 import { applyAction, createGame } from '../src/game/engine';
 import { BOARD_LIBRARY, boardSeats } from '../src/game/boards';

@@ -46,11 +46,3 @@ export function hostTaskLogText(task: HostTask, detail: string): string {
   return `主持清单：${task.name}（${task.levelLabel}）· ${detail.trim()}`;
 }
 
-export function completedHostTaskLogs(
-  events: readonly { day: number; text: string }[],
-  day: number,
-): string[] {
-  return events
-    .filter(event => event.day === day && event.text.startsWith('主持清单：'))
-    .map(event => event.text);
-}

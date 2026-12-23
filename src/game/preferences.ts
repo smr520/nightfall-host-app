@@ -57,9 +57,6 @@ export function hostingModeLabel(mode: HostingMode): string {
   return HOSTING_MODES.find(item => item.key === mode)?.title ?? '标准流程';
 }
 
-export function hostTextSizeLabel(size: HostTextSize | undefined): string {
-  return HOST_TEXT_SIZES.find(item => item.key === (size ?? 'standard'))?.title ?? '标准';
-}
 
 /** Device lock credentials stay on the current installation and never enter portable backups. */
 export function portablePreferences(preferences: HostPreferences): HostPreferences {

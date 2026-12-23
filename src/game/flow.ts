@@ -86,11 +86,3 @@ export function validateFlow(value: unknown, counts?: Counts): value is HostingF
   return true;
 }
 
-export function flowForCounts(counts: Counts, flow?: HostingFlow): HostingFlow | undefined {
-  if (!flow) return undefined;
-  return {
-    ...flow,
-    nightOrder: resolveNightOrder(counts, flow),
-    ...(flow.deathResolutionOrder ? { deathResolutionOrder: [...flow.deathResolutionOrder] } : {}),
-  };
-}

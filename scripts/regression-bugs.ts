@@ -6,7 +6,7 @@ import { createPersistenceQueue } from '../src/storage-queue';
 import packageJson from '../package.json';
 import { getConfig } from '@expo/config';
 import type { Game, Session } from '../src/game/types';
-import { rulesForHostingMode } from '../src/ui/preferences';
+import { rulesForHostingMode } from '../src/game/preferences';
 
 function assertEqual<T>(actual: T, expected: T, message = 'Values should match.') {
   if (actual !== expected) throw new Error(`${message} Expected ${String(expected)}, got ${String(actual)}.`);

@@ -2,7 +2,7 @@ import { BOARD_LIBRARY, boardSeats } from '../src/game/boards';
 import { DEFAULT_RULES } from '../src/game/config';
 import type { SetupMemory } from '../src/game/setup-memory';
 import { createGameStorage, STORAGE_KEYS } from '../src/storage-store';
-import { normalizePreferences, profileBoard, type HostingProfile } from '../src/ui/preferences';
+import { normalizePreferences, profileBoard, type HostingProfile } from '../src/game/preferences';
 
 function profile(id = 'fixed-table'): HostingProfile {
   return { id, name: '周五固定桌', boardName: '预女猎白', roles: boardSeats(BOARD_LIBRARY[0]), rules: { ...DEFAULT_RULES, sheriff: false, guardSave: 'live' } };

@@ -1,5 +1,4 @@
 import { useTheme, themedStyles } from './appearance';
-import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { AppRole } from '../storage-store';
 import { radius, spacing } from '../theme';

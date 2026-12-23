@@ -1,5 +1,5 @@
 import { useTheme } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { boardById, boardRoles } from '../../game/boards';
 import { ROLES, type Role } from '../../game/roles';
@@ -9,6 +9,7 @@ import { Button, Chip, InlineError, Sheet } from '../kit';
 import { MotionPressable } from '../motion';
 import { RoleChoiceList } from './RoleChoiceList';
 import { useStyles } from './styles';
+import { errorText } from '../error-text';
 
 export function PlayerProfileSheet({ notebook, visible, onChange, onClose }: {
   notebook: PlayerNotebook;
@@ -32,7 +33,7 @@ export function PlayerProfileSheet({ notebook, visible, onChange, onClose }: {
       onChange(updatePlayerBasics(notebook, { gameName, ownSeat, ownRole }));
       onClose();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法保存基本信息');
+      setError(errorText(reason, '无法保存基本信息'));
     }
   };
 

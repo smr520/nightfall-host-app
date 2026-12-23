@@ -1,4 +1,3 @@
-import React from 'react';
 import { Dimensions } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { HomeScreen } from '../src/ui/HomeScreen';

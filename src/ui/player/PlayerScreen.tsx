@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
 import { Alert } from '../alert';
 import { boardById, boardRoles } from '../../game/boards';
@@ -10,6 +10,7 @@ import { Button, InlineError, PageHeader, ThemeButton, TopBar } from '../kit';
 import { PlayerBoard } from './PlayerBoard';
 import { PlayerSetup } from './PlayerSetup';
 import { useStyles } from './styles';
+import { errorText } from '../error-text';
 
 export function PlayerScreen({ storage, onOpenReference, onSwitchRole }: {
   storage: PlayerNotebookStorage;
@@ -50,7 +51,7 @@ export function PlayerScreen({ storage, onOpenReference, onSwitchRole }: {
       setError('');
       setSaveState('idle');
     }).catch((reason: unknown) => {
-      if (!cancelled) setError(reason instanceof Error ? reason.message : '读取玩家笔记失败');
+      if (!cancelled) setError(errorText(reason, '读取玩家笔记失败'));
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });

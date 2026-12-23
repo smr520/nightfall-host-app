@@ -1,5 +1,4 @@
 import { useTheme } from '../appearance';
-import React from 'react';
 import { Switch, Text, View } from 'react-native';
 import { ROLE_REFERENCE } from '../../game/role-reference';
 import { ROLES } from '../../game/roles';

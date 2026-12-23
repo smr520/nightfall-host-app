@@ -1,4 +1,3 @@
-import React from 'react';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { ROLE_IDS, type Role } from '../game/roles';
 import { useTheme } from './appearance';

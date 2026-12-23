@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from './appearance';
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { FlatList, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MotionPressable as Pressable } from './motion';
 import { Icon } from './Icon';

@@ -1,4 +1,3 @@
-import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 import { DEFAULT_RULES } from '../src/game/config';
 import type { HostingProfile } from '../src/game/preferences';

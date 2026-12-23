@@ -197,5 +197,3 @@ export function isCallScheduled(call: Role | 'wolves', day: number): boolean {
 export const NIGHT_ROLE_ORDER = ROLE_IDS
   .filter(role => ROLES[role].night)
   .sort((a, b) => (ROLES[a].night!.order) - (ROLES[b].night!.order));
-
-export const WOLF_TEAM_ROLES: Role[] = ROLE_IDS.filter(isWolf);

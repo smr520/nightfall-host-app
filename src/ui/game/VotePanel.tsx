@@ -1,5 +1,4 @@
 import { useTheme, themedStyles } from '../appearance';
-import React from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Alert } from '../alert';
 import { tally } from '../../game/engine';

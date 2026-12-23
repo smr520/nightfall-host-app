@@ -70,13 +70,3 @@ export function useResponsive(): Responsive {
   };
 }
 
-/** ScrollView / FlatList 内容容器的通用宽度约束。 */
-export function contentStyle(responsive: Responsive, extraGap = 0) {
-  return {
-    width: '100%' as const,
-    maxWidth: responsive.maxContentWidth,
-    alignSelf: 'center' as const,
-    paddingHorizontal: responsive.gutter,
-    ...(extraGap ? { gap: extraGap } : {}),
-  };
-}

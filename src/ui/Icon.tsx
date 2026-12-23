@@ -1,5 +1,4 @@
 import { useTheme } from './appearance';
-import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Platform } from 'react-native';
 

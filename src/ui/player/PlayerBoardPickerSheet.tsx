@@ -1,5 +1,5 @@
 import { useTheme } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { BOARD_LIBRARY, boardOrigins, boardRoles, type Board } from '../../game/boards';
 import { ROLES } from '../../game/roles';

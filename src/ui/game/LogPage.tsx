@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from '../appearance';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { spacing } from '../../theme';
 import { ROLES } from '../../game/roles';
@@ -91,10 +91,8 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   panel: { gap: spacing.md, paddingVertical: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   group: { gap: spacing.sm },
-  groupTitle: { ...type.callout, fontWeight: '600', color: colors.textSecondary },
   eventList: { paddingLeft: spacing.md, borderLeftWidth: 1, borderColor: colors.line },
   event: { gap: spacing.sm, paddingVertical: spacing.md },
-  eventDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft },
   eventHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   eventTime: { ...type.caption, fontWeight: '400', color: colors.textTertiary, fontVariant: ['tabular-nums'] },
   eventStage: { ...type.caption, fontWeight: '500', color: colors.textSecondary },

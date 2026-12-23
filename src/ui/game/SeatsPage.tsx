@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MotionPressable } from '../motion';
 import { Crest } from '../Crest';

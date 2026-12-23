@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { callTitle, countsFromRoles } from '../../game/boards';
 import { DEFAULT_DEATH_RESOLUTION_ORDER, deathResolutionOrder, reconcileNightOrder, resolveNightOrder } from '../../game/flow';
@@ -10,6 +10,7 @@ import { shouldKeepDeadCalls } from '../../game/flow';
 import { radius, spacing } from '../../theme';
 import { Button, Card, InlineError, SwitchRow } from '../kit';
 import { ChoiceRow } from './Controls';
+import { errorText } from '../error-text';
 
 const fixedStages: { id: Stage; label: string }[] = [
   { id: 'identity-check', label: '旧版逐座确认' }, { id: 'dawn', label: '天亮核对' }, { id: 'dawn-announcement', label: '公布结果' }, { id: 'sheriff-signup', label: '警长竞选' },
@@ -37,7 +38,7 @@ export function WorkflowSettings({ roles, rules, onChange }: { roles: Role[]; ru
     if (destination < 0 || destination >= order.length) return;
     const next = [...order]; [next[index], next[destination]] = [next[destination], next[index]];
     try { resolveNightOrder(counts, { nightOrder: next }); patch({ nightOrder: next }); setError(''); }
-    catch (failure) { setError(failure instanceof Error ? failure.message : '请检查行动顺序'); }
+    catch (failure) { setError(errorText(failure, '请检查行动顺序')); }
   };
   const moveResolution = (step: DeathResolutionStep, delta: -1 | 1) => {
     const index = resolutionOrder.indexOf(step);
@@ -100,7 +101,22 @@ export function WorkflowSettings({ roles, rules, onChange }: { roles: Role[]; ru
       <Text style={type.footnote}>这里只列本局阵容的夜间行动。用上下按钮调整，更换阵容时保留已有顺序并补上新增角色。{roles.includes('witch') ? '女巫在狼人之后用药。' : ''}</Text>
       {order.map((call, index) => <View key={call} style={styles.orderRow}>
         <Text style={styles.number}>{String(index + 1).padStart(2, '0')}</Text><Text style={[type.body, styles.flex]}>{callTitle(call)}</Text>
-        {([-1, 1] as const).map(delta => <Pressable key={delta} accessibilityRole="button" accessibilityLabel={`${delta === -1 ? '上移' : '下移'}${callTitle(call)}`} accessibilityState={{ disabled: delta === -1 ? index === 0 : index === order.length - 1 }} disabled={delta === -1 ? index === 0 : index === order.length - 1} onPress={() => move(call, delta)} style={[styles.orderButton, (delta === -1 ? index === 0 : index === order.length - 1) && styles.disabled]}><Text style={type.headline}>{delta === -1 ? '↑' : '↓'}</Text></Pressable>)}
+        {([-1, 1] as const).map(delta => {
+          const disabled = delta === -1 ? index === 0 : index === order.length - 1;
+          return (
+            <Pressable
+              key={delta}
+              accessibilityRole="button"
+              accessibilityLabel={`${delta === -1 ? '上移' : '下移'}${callTitle(call)}`}
+              accessibilityState={{ disabled }}
+              disabled={disabled}
+              onPress={() => move(call, delta)}
+              style={[styles.orderButton, disabled && styles.disabled]}
+            >
+              <Text style={type.headline}>{delta === -1 ? '↑' : '↓'}</Text>
+            </Pressable>
+          );
+        })}
       </View>)}
       <Button title="恢复默认行动顺序" variant="ghost" small onPress={() => { patch({ nightOrder: reconcileNightOrder(counts) }); setError(''); }} />
       {error ? <InlineError>{error}</InlineError> : null}
@@ -140,15 +156,70 @@ export function WorkflowSettings({ roles, rules, onChange }: { roles: Role[]; ru
       <SwitchRow label="技能带走有遗言" hint="被开枪、殉情或其他已记录技能带走的玩家进入遗言队列。" value={rules.flow?.lastWords?.skill === true} onChange={skill => patchLastWords({ skill })} />
       <SwitchRow label="自爆有遗言" hint="狼人自爆后按本桌约定进入遗言队列。" value={rules.flow?.lastWords?.explode === true} onChange={explode => patchLastWords({ explode })} />
       <Text style={type.headline}>每位玩家发言时长</Text>
-      <View style={styles.choices}>{[60, 90, 120, 180].map(seconds => <Pressable key={seconds} accessibilityRole="button" accessibilityLabel={`发言时长 ${seconds} 秒`} accessibilityState={{ selected: rules.speechSeconds === seconds }} onPress={() => { onChange({ ...rules, speechSeconds: seconds }); setDuration(String(seconds)); }} style={[styles.choice, rules.speechSeconds === seconds && styles.active]}><Text style={[type.callout, rules.speechSeconds === seconds && styles.activeText]}>{seconds} 秒</Text></Pressable>)}</View>
-      <View style={styles.durationRow}><TextInput value={duration} onChangeText={setDuration} keyboardType="number-pad" maxLength={4} accessibilityLabel="自定义发言秒数" style={styles.durationInput} /><Button title="应用秒数" small variant="secondary" onPress={() => { const seconds = Number(duration); if (!Number.isInteger(seconds) || seconds < 15 || seconds > 1800) { setError('发言时长支持 15–1800 秒的整数'); return; } onChange({ ...rules, speechSeconds: seconds }); setError(''); }} /></View>
+      <View style={styles.choices}>
+        {[60, 90, 120, 180].map(seconds => (
+          <Pressable
+            key={seconds}
+            accessibilityRole="button"
+            accessibilityLabel={`发言时长 ${seconds} 秒`}
+            accessibilityState={{ selected: rules.speechSeconds === seconds }}
+            onPress={() => { onChange({ ...rules, speechSeconds: seconds }); setDuration(String(seconds)); }}
+            style={[styles.choice, rules.speechSeconds === seconds && styles.active]}
+          >
+            <Text style={[type.callout, rules.speechSeconds === seconds && styles.activeText]}>{seconds} 秒</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.durationRow}>
+        <TextInput
+          value={duration}
+          onChangeText={setDuration}
+          keyboardType="number-pad"
+          maxLength={4}
+          accessibilityLabel="自定义发言秒数"
+          style={styles.durationInput}
+        />
+        <Button
+          title="应用秒数"
+          small
+          variant="secondary"
+          onPress={() => {
+            const seconds = Number(duration);
+            if (!Number.isInteger(seconds) || seconds < 15 || seconds > 1800) { setError('发言时长支持 15–1800 秒的整数'); return; }
+            onChange({ ...rules, speechSeconds: seconds });
+            setError('');
+          }}
+        />
+      </View>
       <Text style={type.footnote}>15–1800 秒。计时到零后由主持人决定何时结束发言。</Text>
       <PhaseDurations rules={rules} onChange={next => { onChange(next); setError(''); }} onError={setError} />
     </Card>
     <Card style={styles.group}>
       <Text style={type.headline}>我的主持词</Text><Text style={type.footnote}>这里只列本局会用到的环节。选择后编辑，留空沿用标准口播。可用 {'{目标}'}、{'{候选人}'}、{'{投票人}'}、{'{发言人}'}、{'{昨夜结果}'}。</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scriptStages}>{scriptStages.map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`编辑口播：${item.label}`} accessibilityState={{ selected: activeScriptStage === item.id }} onPress={() => setScriptStage(item.id)} style={[styles.choice, activeScriptStage === item.id && styles.active]}><Text style={[type.callout, activeScriptStage === item.id && styles.activeText]}>{item.label}</Text></Pressable>)}</ScrollView>
-      <TextInput value={rules.flow?.scripts?.[activeScriptStage] ?? ''} onChangeText={value => patch({ scripts: { ...rules.flow?.scripts, [activeScriptStage]: value } })} multiline maxLength={1200} accessibilityLabel={`自定义主持词：${scriptStages.find(item => item.id === activeScriptStage)?.label ?? activeScriptStage}`} placeholder="留空使用标准口播" placeholderTextColor={colors.textTertiary} style={styles.scriptInput} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scriptStages}>
+        {scriptStages.map(item => (
+          <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            accessibilityLabel={`编辑口播：${item.label}`}
+            accessibilityState={{ selected: activeScriptStage === item.id }}
+            onPress={() => setScriptStage(item.id)}
+            style={[styles.choice, activeScriptStage === item.id && styles.active]}
+          >
+            <Text style={[type.callout, activeScriptStage === item.id && styles.activeText]}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <TextInput
+        value={rules.flow?.scripts?.[activeScriptStage] ?? ''}
+        onChangeText={value => patch({ scripts: { ...rules.flow?.scripts, [activeScriptStage]: value } })}
+        multiline
+        maxLength={1200}
+        accessibilityLabel={`自定义主持词：${scriptStages.find(item => item.id === activeScriptStage)?.label ?? activeScriptStage}`}
+        placeholder="留空使用标准口播"
+        placeholderTextColor={colors.textTertiary}
+        style={styles.scriptInput}
+      />
       <Text style={type.footnote}>夜间角色座位与目标会显示在私密提示中。公开口播只提供当前环节可公开的信息。</Text>
     </Card>
   </View>;

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Text, View } from 'react-native';
 import { callActorStatus, callIdentitySeats, nightCallIdentityConfirmed } from '../../game/engine';
 import { canNightStageProceed, getStageActionLabel, isNightStage } from '../../game/host-ui';

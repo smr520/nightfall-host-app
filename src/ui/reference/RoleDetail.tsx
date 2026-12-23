@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from '../appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { REFERENCE_SOURCES, ROLE_REFERENCE } from '../../game/role-reference';
 import { ROLES, type Camp, type Role } from '../../game/roles';

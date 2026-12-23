@@ -1,5 +1,5 @@
 import { useTheme, themedStyles } from './appearance';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { radius, spacing } from '../theme';
 import { MAX_HOST_PIN_LENGTH, MIN_HOST_PIN_LENGTH } from '../game/host-pin';

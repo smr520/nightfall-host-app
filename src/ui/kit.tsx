@@ -70,11 +70,6 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
   return <View style={[kit.card, style]}>{children}</View>;
 }
 
-export function SectionLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
-  const { type } = useTheme();
-  const kit = useKit();
-  return <View style={kit.sectionLabel}><Text style={type.caption}>{children}</Text>{right}</View>;
-}
 
 export function PageHeader({ title, note }: { title: string; note: string }) {
   const { type } = useTheme();
@@ -356,7 +351,6 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   sheetHead: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.md },
   sheetSubtitle: { marginTop: 2 },
   sheetCloseButton: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center', marginTop: -spacing.sm, borderRadius: radius.full, backgroundColor: colors.surfaceAlt },
-  sheetClose: { color: colors.accent, fontSize: 15, fontWeight: '600' },
   sheetBody: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
   sheetFooter: { padding: spacing.lg, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, gap: spacing.sm },
 

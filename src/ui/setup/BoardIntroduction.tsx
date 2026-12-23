@@ -1,5 +1,4 @@
 import { useTheme, themedStyles } from '../appearance';
-import React from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { boardIntroduction } from '../../game/board-reference';
 import { boardSupport, type BoardSupportLevel } from '../../game/board-support';
