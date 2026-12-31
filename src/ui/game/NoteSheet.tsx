@@ -40,6 +40,6 @@ export function NoteSheet({ visible, onClose, dispatch, error }: {
 }
 
 const useStyles = themedStyles(({ colors }) => StyleSheet.create({
-  input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16 },
+  input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.line, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16 },
   noteInput: { minHeight: 132, textAlignVertical: 'top', paddingTop: spacing.md },
 }));

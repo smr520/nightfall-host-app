@@ -101,9 +101,9 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   trigger: { ...type.footnote, maxWidth: '48%', textAlign: 'right' },
   input: {
     minHeight: 84,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
     borderColor: colors.line,
     color: colors.text,
     fontSize: 16,

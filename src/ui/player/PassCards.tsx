@@ -10,7 +10,7 @@ import { Alert } from '../alert';
 import { useTheme } from '../appearance';
 import { Crest } from '../Crest';
 import { useAnimatedScalar, useReduceMotion } from '../motion';
-import { enamel, motionTokens } from '../../theme';
+import { enamel, motionTokens, radius } from '../../theme';
 import { useStyles } from './styles';
 
 function deal(board: Board) {
@@ -77,8 +77,8 @@ export function PassCards(props: { board: Board; onDone: () => void } | {
       <Text style={type.numeric}>{String(seat).padStart(2, '0')} / {total}</Text>
     </View>
     <ScrollView key={`card-${seat}-${open}`} style={styles.flex} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 8 }}>
-      <Animated.View style={[{ padding: 8, backgroundColor: open ? colors.surface : enamel.ink, borderWidth: 1, borderColor: open ? colors.line : enamel.rim, borderRadius: 18 }, open && !reduce && { transform: [{ perspective: 800 }, { rotateY: flip.interpolate({ inputRange: [0, 1], outputRange: ['65deg', '0deg'] }) }] }]}>
-        <View style={{ minHeight: 388, justifyContent: 'center', alignItems: 'center', gap: 16, borderWidth: 1, borderColor: open ? colors.line : enamel.rim, borderRadius: 12, padding: 24 }}>
+      <Animated.View style={[{ padding: 8, backgroundColor: open ? colors.surface : enamel.ink, borderWidth: 1, borderColor: open ? colors.line : enamel.rim, borderRadius: radius.xl }, open && !reduce && { transform: [{ perspective: 800 }, { rotateY: flip.interpolate({ inputRange: [0, 1], outputRange: ['65deg', '0deg'] }) }] }]}>
+        <View style={{ minHeight: 388, justifyContent: 'center', alignItems: 'center', gap: 16, borderWidth: 1, borderColor: open ? colors.line : enamel.rim, borderRadius: radius.md, padding: 24 }}>
           <Text style={[type.callout, { letterSpacing: 2, color: open ? colors.textSecondary : enamel.pearl }]}>第 {seat} 号座位</Text>
           {open ? <>
             <Moonridge tone={card.camp} height={88} />
@@ -104,7 +104,7 @@ export function PassCards(props: { board: Board; onDone: () => void } | {
       <Button title={'handBack' in props ? '交还主持人' : '退出传牌'} variant="ghost" small onPress={quit} />
     </View> : null}
     {hold ? <Pressable accessibilityRole="button" accessibilityLabel="按住查看，松手遮蔽" disabled={waiting} onPressIn={reveal} onPressOut={() => setOpen(false)}
-      style={{ minHeight: 48, padding: 12, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ minHeight: 48, padding: 12, borderRadius: radius.lg, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={[type.callout, { color: colors.onAccent }]}>按住查看，松手遮蔽</Text>
     </Pressable> : null}
   </View>;

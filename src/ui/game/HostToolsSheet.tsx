@@ -46,5 +46,5 @@ export function HostToolsSheet({ game, draft, patch, doAction, visible, onClose 
 }
 
 const useStyles = themedStyles(({ colors }) => StyleSheet.create({
-  input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16 },
+  input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.line, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16 },
 }));

@@ -102,6 +102,6 @@ export function HostPinSheet({ visible, hostPinEnabled, onClose, onSetHostPin, o
 
 const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   pinEnabled: { gap: spacing.md },
-  pinInput: { minHeight: 56, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, color: colors.text, paddingHorizontal: spacing.md, fontSize: 20, letterSpacing: 4, textAlign: 'center' },
+  pinInput: { minHeight: 56, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceAlt, color: colors.text, paddingHorizontal: spacing.md, fontSize: 20, letterSpacing: 4, textAlign: 'center' },
   pinWarning: { ...type.footnote, color: colors.textTertiary },
 }));

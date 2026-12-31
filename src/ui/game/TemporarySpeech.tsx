@@ -31,4 +31,4 @@ export function TemporarySpeech({ game, visible, onClose }: { game: Game; visibl
   </Sheet>;
 }
 
-const useStyles = themedStyles(({ colors }) => StyleSheet.create({ presets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, input: { minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, color: colors.text, fontSize: 16 } }));
+const useStyles = themedStyles(({ colors }) => StyleSheet.create({ presets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, input: { minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.line, color: colors.text, fontSize: 16 } }));

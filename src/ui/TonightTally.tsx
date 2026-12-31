@@ -31,11 +31,11 @@ export function TonightTallyCard({ tally }: { tally: TonightTally }) {
 }
 
 const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
-  card: { gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.accentDim },
+  card: { gap: spacing.md, padding: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { ...type.headline, fontSize: 16 },
   row: { flexDirection: 'row', gap: spacing.md },
-  stat: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surface },
+  stat: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.line },
   value: { ...type.numeric, fontSize: 26, lineHeight: 32 },
   label: { ...type.caption, fontSize: 11 },
 }));

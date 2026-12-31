@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Game } from '../../game/types';
 import { gameHighlights } from '../../game/highlights';
 import { themedStyles, useTheme } from '../appearance';
-import { spacing } from '../../theme';
+import { radius, spacing } from '../../theme';
 
 /** 结算页的“本局高光”：来自真实事件的名场面小结，没有就整段隐藏。 */
 export function HighlightList({ game }: { game: Game }) {
@@ -27,7 +27,7 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   list: { gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { ...type.headline, fontSize: 16 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingLeft: spacing.sm, paddingVertical: 2, borderLeftWidth: 3, borderColor: colors.line },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, borderLeftWidth: 3, borderColor: colors.line },
   label: { ...type.caption, fontWeight: '600', minWidth: 92 },
   detail: { ...type.footnote, flex: 1 },
 }));

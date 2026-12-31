@@ -41,9 +41,9 @@ export function FinishSheet({ game, dispatch, visible, onClose }: {
 
 const useStyles = themedStyles(({ colors }) => StyleSheet.create({
   choiceGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  choice: { flex: 1, minHeight: 48, paddingHorizontal: spacing.xs, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
-  choiceActive: { backgroundColor: colors.accentDim },
+  choice: { flex: 1, minHeight: 48, paddingHorizontal: spacing.xs, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
+  choiceActive: { backgroundColor: colors.accentDim, borderColor: colors.accent },
   choiceText: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   choiceTextActive: { color: colors.accent },
-  input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16 },
+  input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.line, paddingHorizontal: spacing.md, color: colors.text, fontSize: 16 },
 }));

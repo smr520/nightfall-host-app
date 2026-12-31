@@ -105,7 +105,7 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   roleCount: { ...type.callout, fontVariant: ['tabular-nums'], fontWeight: '600' },
   point: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   pointNumber: { ...type.footnote, fontVariant: ['tabular-nums'], width: 20, paddingTop: 2 },
-  support: { backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: spacing.lg, gap: spacing.md },
+  support: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md },
   supportHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   supportBadge: { gap: spacing.xs, marginTop: spacing.sm },
   supportBadgeLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: spacing.sm },

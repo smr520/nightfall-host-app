@@ -49,7 +49,7 @@ export function PlayerBoardPickerSheet({ visible, selectedId, onSelect, onClose 
         maxLength={40}
       />
       {!boards.length ? <Text style={styles.footnote}>没有符合条件的板子。</Text> : null}
-      <View>
+      <View style={styles.boardPickerList}>
         {boards.map(board => {
           const selected = board.id === selectedId;
           const origins = boardOrigins(board);
@@ -60,7 +60,7 @@ export function PlayerBoardPickerSheet({ visible, selectedId, onSelect, onClose 
               accessibilityLabel={`使用板子：${board.name}`}
               accessibilityState={{ selected }}
               onPress={() => onSelect(board)}
-              style={({ pressed }) => [styles.boardPickerRow, pressed && { opacity: 0.65 }]}
+              style={({ pressed }) => [styles.boardPickerRow, selected && styles.boardPickerRowActive, pressed && { opacity: 0.65 }]}
             >
               <View style={styles.flex}>
                 <View style={styles.sectionHead}>

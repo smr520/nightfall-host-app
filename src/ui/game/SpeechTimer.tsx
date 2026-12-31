@@ -42,7 +42,7 @@ export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingl
     <View style={styles.head}><Text style={[type.title, styles.flex]}>{title}</Text><Icon name="clock" size={18} color={colors.textTertiary} /></View>
     <View style={styles.clockWrap}>
       <Svg width={196} height={196} style={styles.ring}>
-        <Circle cx={98} cy={98} r={84} stroke={colors.surface} strokeWidth={12} fill="none" />
+        <Circle cx={98} cy={98} r={84} stroke={colors.surfaceAlt} strokeWidth={12} fill="none" />
         <Circle cx={98} cy={98} r={84} stroke={remaining === 0 ? colors.danger : colors.accent} strokeWidth={12} fill="none" strokeDasharray={`${ringLength}`} strokeDashoffset={`${ringLength * (1 - progress)}`} strokeLinecap="round" transform="rotate(-90 98 98)" />
       </Svg>
       <View style={styles.clockCenter}>
@@ -69,7 +69,6 @@ export function SpeechTimer({ game, clock, eligibleSeats, label, autoSelectSingl
 const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  clockFace: { alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.lg, backgroundColor: colors.accentDim, borderLeftWidth: 4, borderColor: colors.accent, borderRadius: radius.sm },
   clockWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.sm },
   ring: { position: 'absolute' },
   clockCenter: { alignItems: 'center', justifyContent: 'center', gap: 4, width: 196, height: 196 },
@@ -90,7 +89,7 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   directionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6, minHeight: 48 },
   directionText: { ...type.footnote, fontSize: 12 },
   seats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  seat: { minWidth: 48, minHeight: 48, paddingHorizontal: spacing.sm, borderRadius: radius.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, justifyContent: 'center', alignItems: 'center' },
+  seat: { minWidth: 48, minHeight: 48, paddingHorizontal: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, justifyContent: 'center', alignItems: 'center' },
   seatNumber: { ...type.numeric, fontSize: 16, fontWeight: '500' },
   selected: { backgroundColor: colors.accent, borderColor: colors.accent },
   selectedText: { color: colors.onAccent },

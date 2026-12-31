@@ -24,10 +24,10 @@ type HostTextStyle = { fontSize: number; lineHeight: number };
 type GuideProgress = ReturnType<typeof hostingProgress>;
 /** 模拟练习提示条。 */
 export function PracticeBanner({ stage, practice }: { stage: Stage; practice: { tip: string; show?: () => void; exit: () => void } }) {
-  const { colors, type } = useTheme();
+  const { type } = useTheme();
   const styles = useStyles();
   return (
-    <View style={{ padding: 12, gap: 8, borderRadius: 12, backgroundColor: colors.accentDim }}>
+    <View style={styles.practiceBanner}>
       <Text style={type.headline}>{stage === 'ended' ? '练习完成 · 本局不计战绩' : '模拟练习 · 仅自己可见'}</Text>
       {stage !== 'ended' && <Text style={type.body}>{practice.tip}</Text>}
       <View style={styles.toolRow}>

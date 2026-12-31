@@ -296,7 +296,7 @@ export function InlineError({ children }: { children: React.ReactNode }) {
 
 export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  pageHead: { gap: spacing.xs, paddingTop: spacing.md, borderTopWidth: 3, borderColor: colors.accentStrong },
+  pageHead: { gap: spacing.xs, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   stat: { flexGrow: 1, minWidth: 64, gap: 2, paddingVertical: spacing.xs, paddingRight: spacing.sm },
   seatToken: { ...type.numeric, minWidth: 48, paddingVertical: spacing.xs, textAlign: 'center', backgroundColor: colors.accentDim },
   flex: { flex: 1 },
@@ -346,9 +346,9 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   chipText_success: { color: colors.success },
   chipText_danger: { color: colors.danger },
 
-  segmented: { flexDirection: 'row', backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 3 },
-  segmentIndicator: { position: 'absolute', left: 3, top: 3, bottom: 3, backgroundColor: colors.surface, borderRadius: 9, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  segment: { flex: 1, minHeight: 48, paddingHorizontal: spacing.xs, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: 6 },
+  segmented: { flexDirection: 'row', backgroundColor: colors.surfaceAlt, borderRadius: radius.lg, padding: 3 },
+  segmentIndicator: { position: 'absolute', left: 3, top: 3, bottom: 3, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  segment: { flex: 1, minHeight: 48, paddingHorizontal: spacing.xs, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
   segmentActive: { backgroundColor: colors.surface },
   segmentText: { fontSize: 14, lineHeight: 20, textAlign: 'center', fontWeight: '600', color: colors.textSecondary },
   segmentTextActive: { color: colors.text },
@@ -359,7 +359,7 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   sheet: { maxHeight: '88%', backgroundColor: colors.bgSoft, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   sheetTablet: { width: '92%', maxWidth: 760, borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   sheetSafeArea: { flexShrink: 1 },
-  sheetHandle: { width: 48, height: 4, borderRadius: 2, backgroundColor: colors.accent, alignSelf: 'center', marginTop: spacing.sm },
+  sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, alignSelf: 'center', marginTop: spacing.sm },
   sheetHead: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.md },
   sheetSubtitle: { marginTop: 2 },
   sheetCloseButton: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center', marginTop: -spacing.sm, borderRadius: radius.full, backgroundColor: colors.surfaceAlt },
