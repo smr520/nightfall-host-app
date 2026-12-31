@@ -1,11 +1,16 @@
 import { useTheme } from '../appearance';
+import React from 'react';
 import { Animated, Text, View } from 'react-native';
 import { isNightStage } from '../../game/host-ui';
+import { alive } from '../../game/engine';
+import { ROLES } from '../../game/roles';
+import { callTitle } from '../../game/boards';
 import { hostingProgress } from '../../game/hosting-reference';
+import { spacing } from '../../theme';
 import type { StageInfo } from '../../game/config';
 import type { HostNarration, PublicOutcome } from '../../game/narration';
 import type { Game, NightCall, Stage } from '../../game/types';
-import { Button } from '../kit';
+import { Button, Chip } from '../kit';
 import { Icon } from '../Icon';
 import { useStageReveal } from '../motion';
 import { ReadAloud } from './ReadAloud';
@@ -45,7 +50,7 @@ export function RecentOutcome({ outcome, headlineStyle, scriptStyle }: { outcome
     </Animated.View>
   );
 }
-/** 主持人口播区：大字提示、完整台词和可选的朗读按钮。 */
+/** 主持人口播区：夜间步骤轨道 + 只含可念台词的白色卡片。 */
 export function HostScriptPanel({ game, stage, info, narration, compact, onCompact, voiceRevision, headlineStyle, scriptStyle }: {
   game: Game;
   stage: Stage;
@@ -61,21 +66,80 @@ export function HostScriptPanel({ game, stage, info, narration, compact, onCompa
   const styles = useStyles();
   const night = isNightStage(stage);
   const position = night ? game.nightCalls.indexOf(stage as NightCall) + 1 : 0;
+  const stepShort = (call: NightCall) => call === 'wolves' ? '狼人' : ROLES[call].short;
   const motion = useStageReveal(`${game.day}:${stage}`);
   return (
-    <View style={[styles.stageHead, { paddingVertical: compact ? 4 : 8, gap: compact ? 0 : 8 }]}>
-      <View style={styles.rowBetween}>
-        <View style={styles.scriptEyebrow}>
-          <Icon name={night ? 'moon' : 'sun'} size={18} color={colors.accent} />
-          <Text style={[compact ? type.headline : styles.scriptLabel, { flexShrink: 1 }]}>{compact ? info.title : '主持人口播'}{position ? ` · ${position}/${game.nightCalls.length}` : ''}</Text>
+    <View style={{ gap: compact ? spacing.xs : spacing.md }}>
+      {!compact && night && game.nightCalls.length > 1 ? (
+        <View style={styles.nightRailRow}>
+          <View style={styles.nightRail} accessibilityLabel={`夜间行动进度：第 ${position} / ${game.nightCalls.length} 步，当前 ${callTitle(stage as NightCall)}`}>
+            {game.nightCalls.map((call, index) => {
+              const active = call === stage;
+              const done = index + 1 < position;
+              return (
+                <View key={call} style={[styles.nightStep, done && styles.nightStepDone, active && styles.nightStepActive]}>
+                  <Text style={[styles.nightStepText, done && styles.nightStepTextDone, active && styles.nightStepTextActive]}>
+                    {done ? '✓ ' : ''}{stepShort(call)}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={styles.nightRailPosition}>{position} / {game.nightCalls.length}</Text>
         </View>
-        {onCompact ? <Button title={compact ? '展开口播' : '收起口播'} small variant="ghost" onPress={() => onCompact(!compact)} /> : null}
+      ) : null}
+      <View style={[styles.stageHead, { paddingVertical: compact ? spacing.sm : spacing.lg, gap: compact ? 0 : spacing.md }]}>
+        <View style={styles.rowBetween}>
+          <View style={styles.scriptEyebrow}>
+            <Icon name={night ? 'moon' : 'sun'} size={18} color={colors.accent} />
+            <Text style={[compact ? type.headline : styles.scriptLabel, { flexShrink: 1 }]}>{compact ? info.title : '照读'}</Text>
+          </View>
+          {onCompact ? <Button title={compact ? '展开口播' : '收起口播'} small variant="ghost" onPress={() => onCompact(!compact)} /> : null}
+        </View>
+        {!compact ? <>
+        <Text accessibilityRole="header" accessibilityLabel="本环节大字提示" style={[styles.speechHeadline, headlineStyle, (stage === 'dawn' || stage === 'dawn-announcement' || stage === 'hunter' || stage === 'shot' || stage === 'link') && styles.outcomeHeadline]}>{narration.headline}</Text>
+        <Animated.View style={[styles.scriptTextWrap, motion]}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptStyle]}>{narration.spoken}</Text></Animated.View>
+        <ReadAloud key={voiceRevision} text={narration.spoken} turn={`${game.day}:${stage}`} night={night && !game.rules.flow?.scripts?.[stage]?.trim()} />
+        </> : null}
       </View>
-      {!compact ? <>
-      <Text accessibilityRole="header" accessibilityLabel="本环节大字提示" style={[styles.speechHeadline, headlineStyle, (stage === 'dawn' || stage === 'dawn-announcement' || stage === 'hunter' || stage === 'shot' || stage === 'link') && styles.outcomeHeadline]}>{narration.headline}</Text>
-      <Animated.View style={[styles.scriptTextWrap, motion]}><Text accessibilityLabel="完整主持台词" selectable style={[styles.script, scriptStyle]}>{narration.spoken}</Text></Animated.View>
-      <ReadAloud key={voiceRevision} text={narration.spoken} turn={`${game.day}:${stage}`} night={night && !game.rules.flow?.scripts?.[stage]?.trim()} />
-      </> : null}
+    </View>
+  );
+}
+/** 顶部状态条：第几夜/日 + 当前环节，右侧在场人数。 */
+export function StageBanner({ game, title }: { game: Game; title: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const night = isNightStage(game.stage) || game.stage === 'dawn' || game.stage === 'dawn-announcement';
+  return (
+    <View style={styles.stageBanner} accessibilityLabel={`第 ${game.day} ${night ? '夜' : '日'}，${title}，在场 ${alive(game).length} 人`}>
+      <View style={styles.stageBannerIcon}><Icon name={night ? 'moon' : 'sun'} size={18} color={colors.accent} /></View>
+      <View style={styles.stageBannerText}><Text style={styles.stageBannerTitle}>第 {game.day} {night ? '夜' : '日'} · {title}</Text></View>
+      <View style={styles.stageBannerCount}><Text style={styles.stageBannerNumber}>{alive(game).length} / {game.players.length}</Text><Text style={styles.stageBannerUnit}>在场</Text></View>
+    </View>
+  );
+}
+/** 出局结算队列：遗言 → 出局技能 → 警徽，让主持人知道处理完这一项后面还有谁。 */
+export function PendingQueue({ game }: { game: Game }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const items = game.pending;
+  if (items.length < 2) return null;
+  const label = (item: Game['pending'][number]) => item.kind === 'last-words' ? `遗言 ${item.seat} 号`
+    : item.kind === 'hunter' ? `猎人开枪 ${item.seat} 号`
+      : item.kind === 'shot' ? `${item.role ? ROLES[item.role].short : '出局技能'}带人 ${item.seat} 号`
+        : item.kind === 'link' ? `狼美人殉情 ${item.seat} 号`
+          : item.kind === 'badge' ? `警徽处理 ${item.seat} 号`
+            : `白泽传承 ${item.seat} 号`;
+  return (
+    <View style={styles.pendingQueue} accessibilityLabel={`待处理 ${items.length} 项：${items.map(label).join('，')}`}>
+      <Icon name="clock" size={14} color={colors.accent} />
+      <Text style={styles.pendingQueueLabel}>待处理</Text>
+      {items.map((item, index) => (
+        <React.Fragment key={`${item.kind}:${item.seat}:${index}`}>
+          {index > 0 ? <Icon name="chevron-right" size={12} color={colors.textTertiary} /> : null}
+          <Chip tone={index === 0 ? 'accent' : 'neutral'}>{label(item)}</Chip>
+        </React.Fragment>
+      ))}
     </View>
   );
 }

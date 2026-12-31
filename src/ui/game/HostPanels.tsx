@@ -86,28 +86,32 @@ export function WitchPanel({ game, showRoles, draft, patch, actorStatus }: { gam
       </View>
       <Text style={type.footnote}>今晚刀口：{seatName(game, game.night.knife)}。女巫在 {game.players.filter(p => p.alive && p.role === 'witch').map(p => `${p.seat} 号`).join('、')}。可以只救、只毒，或都不用药。</Text>
       <View style={styles.medRow}>
+        <Text style={styles.medRowLabel}>解药</Text>
         <Pressable
           accessibilityRole="checkbox"
           accessibilityLabel="使用解药"
           accessibilityState={{ checked: draft.save, disabled: !canSave }}
           disabled={!canSave}
           onPress={() => patch({ save: !draft.save, ...(!draft.save && !game.rules.doubleMedicine ? { poison: null, selected: null } : {}) })}
-          style={[styles.medCard, draft.save && styles.medCardActive, !canSave && styles.disabled]}
+          style={[styles.medPill, draft.save && styles.medPillActive, !canSave && styles.disabled]}
         >
-          <Text style={styles.medTitle}>解药 {draft.save ? '✓' : ''}</Text>
-          <Text style={type.footnote}>{!game.medicine.save ? '已用完' : game.night.knife === null ? '空刀不可用' : !selfSaveAllowed ? '本局不允许此时自救' : '救活今晚的刀口'}</Text>
+          <Text style={[styles.medPillText, draft.save && styles.medPillTextActive]}>{draft.save ? `✓ 救 ${game.night.knife} 号` : '不用'}</Text>
         </Pressable>
+        <Text style={[type.footnote, styles.flex]}>{!game.medicine.save ? '解药已用完' : game.night.knife === null ? '今晚空刀，无刀口可救' : !selfSaveAllowed ? '本局不允许此时自救' : draft.save ? '救活今晚的刀口' : `不救 ${game.night.knife} 号`}</Text>
+      </View>
+      <View style={styles.medRow}>
+        <Text style={styles.medRowLabel}>毒药</Text>
         <Pressable
           accessibilityRole="checkbox"
           accessibilityLabel="使用毒药"
           accessibilityState={{ checked: draft.poison !== null, disabled: !game.medicine.poison }}
           disabled={!game.medicine.poison}
           onPress={() => choosePoison(draft.poison === null ? draft.selected : null)}
-          style={[styles.medCard, draft.poison !== null && styles.medCardActive, !game.medicine.poison && styles.disabled]}
+          style={[styles.medPill, draft.poison !== null && styles.medPillActive, !game.medicine.poison && styles.disabled]}
         >
-          <Text style={styles.medTitle}>毒药 {draft.poison !== null ? '✓' : ''}</Text>
-          <Text style={type.footnote}>{!game.medicine.poison ? '已用完' : draft.poison === null ? '在下方选择目标' : `毒 ${draft.poison} 号`}</Text>
+          <Text style={[styles.medPillText, draft.poison !== null && styles.medPillTextActive]}>{!game.medicine.poison ? '已用完' : draft.poison === null ? '不使用' : `✓ 毒 ${draft.poison} 号`}</Text>
         </Pressable>
+        <Text style={[type.footnote, styles.flex]}>{!game.medicine.poison ? '毒药已用完' : draft.poison === null ? '在下方点选目标' : `将毒 ${draft.poison} 号`}</Text>
       </View>
       {!game.rules.doubleMedicine ? <Text style={type.footnote}>本局一夜只能用一瓶药，选择另一种药会取消前一种。</Text> : null}
       {game.medicine.poison ? <SeatGrid game={game} selected={draft.poison} onSelect={seat => choosePoison(draft.poison === seat ? null : seat)} showRoles={showRoles} filter={p => p.alive} /> : null}
@@ -139,13 +143,12 @@ export function EndedPanel({ game, spoken, onRematch }: { game: Game; spoken: st
   const { type } = useTheme();
   const styles = useStyles();
   return (
-    <Card style={styles.panel}>
-      <SectionRule>终局 · 胜负裁定</SectionRule>
+    <View style={styles.endedPanel}>
       <Result game={game} />
       <Text style={type.footnote}>{game.endReason}</Text>
       <View style={styles.toolRow}>
-        <Button title={review ? '收起复盘' : '查看完整复盘'} variant="secondary" onPress={() => setReview(!review)} style={styles.flex} />
         <Button title="再来一局" disabled={!onRematch} onPress={() => onRematch?.()} style={styles.flex} />
+        <Button title={review ? '收起复盘' : '查看完整复盘'} variant="secondary" onPress={() => setReview(!review)} style={styles.flex} />
       </View>
       {review ? <Recap game={game} /> : null}
       <Button title={expanded ? '收起结束口播' : '查看结束口播'} variant="ghost" small onPress={() => setExpanded(!expanded)} />
@@ -160,6 +163,6 @@ export function EndedPanel({ game, spoken, onRematch }: { game: Game; spoken: st
           <Text style={styles.rosterDeath}>{player.alive ? '存活' : causeLabel(player.death?.cause)}</Text>
         </View>
       ))}
-    </Card>
+    </View>
   );
 }

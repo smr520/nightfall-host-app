@@ -15,8 +15,8 @@ export function SetupStepsBar({ step, editingProfile }: { step: Step; editingPro
     <View style={styles.steps}>
       {labels.map((label, index) => (
         <View key={label} style={[styles.stepItem, index === step && styles.currentStep]} accessibilityLabel={`第${index + 1}步 ${label}${index === step ? '，当前步骤' : index < step ? '，已完成' : ''}`}>
-          <Text style={styles.stepLabel}>{index === step ? '当前' : index < step ? '已完成' : '待办'}</Text>
-          <View style={styles.stepCaption}><Text style={[styles.stepNumber, index === step && styles.stepLabelActive]}>{String(index + 1).padStart(2, '0')}</Text><Text style={[styles.stepLabel, index === step && styles.stepLabelActive]}>{label}</Text></View>
+          <Text style={[styles.stepNumber, index === step && styles.stepLabelActive, index < step && styles.stepLabelDone]}>{index < step ? '✓' : String(index + 1).padStart(2, '0')}</Text>
+          <Text style={[styles.stepLabel, index === step && styles.stepLabelActive, index < step && styles.stepLabelDone]}>{label}</Text>
         </View>
       ))}
     </View>

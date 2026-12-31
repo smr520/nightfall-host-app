@@ -21,7 +21,7 @@ import { BoardSupportBadge } from './BoardIntroduction';
 import { useStyles } from './styles';
 import type { SetupPlayer, TreasureDeal } from './types';
 
-export function BoardStep({ editingProfile, board, total, name, players, error, onNameChange, onOpenLibrary, onPreviewBoard, onEditLineup }: {
+export function BoardStep({ editingProfile, board, total, name, players, error, onNameChange, onOpenLibrary, onPreviewBoard, onEditLineup, onRandomBoard }: {
   editingProfile: boolean;
   board: Board;
   total: number;
@@ -32,6 +32,7 @@ export function BoardStep({ editingProfile, board, total, name, players, error, 
   onOpenLibrary: () => void;
   onPreviewBoard: () => void;
   onEditLineup: () => void;
+  onRandomBoard?: () => void;
 }) {
   const { colors, type } = useTheme();
   const styles = useStyles();
@@ -58,6 +59,7 @@ export function BoardStep({ editingProfile, board, total, name, players, error, 
       </MotionPressable>
       <View style={styles.boardLinks}><Icon name="book" size={19} color={colors.textSecondary} /><View style={styles.flex}><Button title="查看当前板子介绍" variant="ghost" small onPress={onPreviewBoard} /></View></View>
       <Button title="自定义人数和角色" variant="secondary" onPress={onEditLineup} />
+      {onRandomBoard ? <Button title="今晚玩什么 · 随机抽一板" variant="secondary" onPress={onRandomBoard} /> : null}
       {!editingProfile && players.some(player => !isIdentityCard(player.role)) ? <>
         <InlineError>旧方案把幸运儿当成了独立身份，需要补回这名玩家的原身份。</InlineError>
         <Button title="修正旧阵容" variant="secondary" onPress={onEditLineup} />

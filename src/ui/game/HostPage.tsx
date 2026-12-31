@@ -18,7 +18,7 @@ import { useResponsive } from '../responsive';
 import { useStyles } from './styles';
 import type { Draft } from './draft';
 import { EndedPanel, PendingPanel, WitchPanel } from './HostPanels';
-import { GuidedSteps, HostNoteGuide, HostScriptPanel, PracticeBanner, RecentOutcome } from './HostSections';
+import { GuidedSteps, HostNoteGuide, HostScriptPanel, PendingQueue, PracticeBanner, RecentOutcome, StageBanner } from './HostSections';
 import { DawnAnnouncementCard, DiscussionCard, IdentityCheckCard, IdentityStageCard, LastWordsCard, LinkPendingCard, NightTargetCard, SheriffSignupCard } from './HostStageCards';
 import type { HostTextSize } from '../../game/preferences';
 import { hostTextMetrics } from '../host-text';
@@ -124,6 +124,7 @@ export function HostPage({ game, stage, draft, patch, doAction, scroll, footer, 
         keyboardShouldPersistTaps="handled"
       >
         {practice ? <PracticeBanner stage={stage} practice={practice} /> : null}
+        {stage !== 'ended' ? <StageBanner game={game} title={info.title} /> : null}
         {stage !== 'ended' && recentOutcome ? <RecentOutcome outcome={recentOutcome} headlineStyle={headlineTextStyle} scriptStyle={scriptTextStyle} /> : null}
         {stage !== 'ended' ? <HostScriptPanel
           game={game}
@@ -137,16 +138,19 @@ export function HostPage({ game, stage, draft, patch, doAction, scroll, footer, 
           scriptStyle={scriptTextStyle}
         /> : null}
 
-        {stage !== 'ended' ? <View style={styles.operationHead}>
-          <View style={styles.scriptEyebrow}><Icon name="shield" size={15} color={colors.textTertiary} /><Text style={[styles.operationLabel, { fontSize: hostText.operationSize }]}>主持人操作</Text></View>
+        {stage !== 'ended' ? <View style={styles.privateZone}>
+        <View style={styles.privateZoneHead}>
+          <View style={styles.scriptEyebrow}><Icon name="eye-off" size={15} color={colors.accent} /><Text style={[styles.privateZoneLabel, { fontSize: hostText.operationSize }]}>仅主持人 · 请勿念出</Text></View>
           <View style={styles.operationMeta}>
-            <Text style={styles.operationHint}>只给主持人</Text>
-            {onGuided && !compact && <Button title={guided ? '收起引导' : '新手引导'} small variant="ghost" onPress={onGuided} />}
-            {supportTaskCount > 0 ? <Button title={`清单 ${supportTaskCount}`} accessibilityLabel="打开技能清单" variant="ghost" small onPress={onOpenSupport} /> : null}
+            {onGuided && !compact && <Button title={guided ? '收起引导' : '新手引导'} small variant="secondary" onPress={onGuided} />}
+            {supportTaskCount > 0 ? <Button title={`清单 ${supportTaskCount}`} accessibilityLabel="打开技能清单" variant="secondary" small onPress={onOpenSupport} /> : null}
           </View>
-        </View> : null}
+        </View>
+        <PendingQueue game={game} />
 
-        {guided && !compact && stage !== 'ended' ? <GuidedSteps identityRequired={identityRequired} expectedCount={expectedIdentitySeats.length} progress={progress} info={info} ruleStyle={ruleTextStyle} /> : null}
+        {narration.privateNote && !identityRequired && !hideRedundantPrivatePrompt ? <View style={styles.privatePrompt}><Text style={styles.privateCardLabel}>仅主持人 · 刀口 / 查验 / 目标</Text><Text style={[styles.privateText, privateTextStyle]}>{narration.privateNote}</Text></View> : null}
+
+        {guided && !compact ? <GuidedSteps identityRequired={identityRequired} expectedCount={expectedIdentitySeats.length} progress={progress} info={info} ruleStyle={ruleTextStyle} /> : null}
         {progressiveIdentity ? (
           <IdentityStageCard game={game} stage={stage} draft={draft} patch={patch} compact={compact} identity={{
             required: identityRequired, expectedCount: expectedIdentitySeats.length, confirmedCount: identityConfirmed.length,
@@ -176,11 +180,10 @@ export function HostPage({ game, stage, draft, patch, doAction, scroll, footer, 
 
         {stage === 'link' && pending ? <LinkPendingCard pending={pending} /> : null}
 
+        {!(guided && !compact) && !(compact && identityRequired) ? <HostNoteGuide progress={progress} info={info} ruleStyle={ruleTextStyle} /> : null}
+        </View> : null}
+
         {stage === 'ended' ? <EndedPanel game={game} onRematch={onRematch} spoken={narration.spoken} /> : null}
-
-        {stage !== 'ended' && !(guided && !compact) && !(compact && identityRequired) ? <HostNoteGuide progress={progress} info={info} ruleStyle={ruleTextStyle} /> : null}
-
-        {narration.privateNote && !identityRequired && !hideRedundantPrivatePrompt ? <View style={styles.privatePrompt}><Text style={styles.privateLabel}>仅主持人看</Text><Text style={[styles.privateText, privateTextStyle]}>{narration.privateNote}</Text></View> : null}
 
         {error ? <InlineError>{error}</InlineError> : null}
 

@@ -10,6 +10,7 @@ import { Moonridge } from '../Moonridge';
 import { campChanges, groupsFor, voteRounds } from './recapModel';
 import { Timeline } from './LogPage';
 import { ReportImage } from './ReportImage';
+import { HighlightList } from './Highlights';
 
 export function Result({ game }: { game: Game }) {
   const { colors, type } = useTheme();
@@ -17,7 +18,7 @@ export function Result({ game }: { game: Game }) {
   const wolf = game.winner === 'wolf';
   const ink = wolf ? colors.wolf : colors.accent;
   return <View style={{ gap: 12 }}>
-    <View style={{ alignItems: 'center', gap: 8, padding: 16, borderRadius: 12, backgroundColor: wolf ? colors.wolfDim : colors.accentDim }}>
+    <View style={{ alignItems: 'center', gap: 8, padding: 16, borderRadius: 20, backgroundColor: wolf ? colors.wolfDim : colors.accentDim }}>
       <Moonridge tone={game.winner === 'draw' ? 'night' : game.winner} height={112} />
       <Crest mark={wolf ? 'wolf' : game.winner === 'good' ? 'sun' : game.winner === 'third' ? 'star' : 'balance'} tint={ink} size={48} />
       <Text accessibilityRole="header" style={[type.title, { color: ink }]}>{game.winner ? winnerLabel(game.winner) : '本局结束'}</Text>
@@ -29,6 +30,7 @@ export function Result({ game }: { game: Game }) {
     </View>)}
     {game.rules.flow?.identityCheck === 'during-night' ? <Text style={type.footnote}>按夜间确认记录分组。集体睁眼只确认阵营，未核对的预排身份不写入长图。</Text> : null}
     {game.special?.heir?.kind === 'villager' ? <Text style={type.callout}>白泽传承 · {game.special.heir.seat} 号由平民变为神民双身份</Text> : null}
+    <HighlightList game={game} />
     <ReportImage game={game} />
   </View>;
 }

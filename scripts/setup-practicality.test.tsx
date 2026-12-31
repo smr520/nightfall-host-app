@@ -1,6 +1,7 @@
 import { Alert, BackHandler, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { BOARD_LIBRARY } from '../src/game/boards';
+import { boardSupport } from '../src/game/board-support';
 import { DEFAULT_RULES } from '../src/game/config';
 import { normalizePreferences, type HostingProfile } from '../src/game/preferences';
 import { decodeSession } from '../src/game/save-schema';
@@ -125,3 +126,14 @@ describe('practical pregame controls', () => {
     app.unmount(); addHandler.mockRestore(); alert.mockRestore();
   });
 });
+  it('draws a random verified board for the table', () => {
+    const app = mount();
+    const current = BOARD_LIBRARY[0];
+    const pool = BOARD_LIBRARY.filter(item => item.id !== current.id && boardSupport(item).level === 'verified');
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0);
+    app.press('今晚玩什么 · 随机抽一板');
+    expect(app.button(`当前板子 ${pool[0].name}，点击更换`)).toBeDefined();
+    random.mockRestore();
+    app.unmount();
+  });
+

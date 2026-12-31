@@ -24,7 +24,7 @@ export function Screen({ children, style }: { children: React.ReactNode; style?:
   return <View style={[kit.screen, style]}>{children}</View>;
 }
 
-export function TopBar({ title, subtitle, onBack, right, large }: { title: string; subtitle?: string; onBack?: () => void; right?: React.ReactNode; large?: string }) {
+export function TopBar({ title, subtitle, onBack, right, large, icon }: { title: string; subtitle?: string; onBack?: () => void; right?: React.ReactNode; large?: string; icon?: React.ReactNode }) {
   const kit = useKit();
   const responsive = useResponsive();
   return (
@@ -37,7 +37,10 @@ export function TopBar({ title, subtitle, onBack, right, large }: { title: strin
             </Pressable>
           ) : null}
           <View style={kit.topCenter}>
-            <Text style={[kit.topTitle, large && kit.topEyebrow]}>{title}</Text>
+            <View style={kit.topTitleRow}>
+              {icon}
+              <Text style={[kit.topTitle, large && kit.topEyebrow]}>{title}</Text>
+            </View>
             {subtitle && !large ? <Text style={kit.topSubtitle}>{subtitle}</Text> : null}
           </View>
           <View style={kit.topRight}>{right}</View>
@@ -60,7 +63,7 @@ export function Button({ title, accessibilityLabel, onPress, variant = 'primary'
       onPress={onPress}
       style={({ pressed }) => [kit.button, small && kit.buttonSmall, kit[`button_${variant}`], pressed && !disabled && kit.pressed, style, disabled && kit.buttonDisabled]}
     >
-      <Text style={[kit.buttonText, variant === 'primary' && kit.buttonTextPrimary, variant === 'ghost' && kit.buttonTextGhost, variant === 'danger' && kit.buttonTextDanger, disabled && kit.buttonTextDisabled]}>{title}</Text>
+      <Text style={[kit.buttonText, variant === 'primary' && kit.buttonTextPrimary, variant === 'secondary' && kit.buttonTextSecondary, variant === 'ghost' && kit.buttonTextGhost, variant === 'danger' && kit.buttonTextDanger, disabled && kit.buttonTextDisabled]}>{title}</Text>
     </Pressable>
   );
 }
@@ -155,7 +158,7 @@ export function Sheet({ visible, onClose, onRequestClose, contentKey, title, sub
 
 export const CompactSeats = React.createContext(false);
 
-export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = [], disabled = false, tapDead = false }: {
+export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = [], disabled = false, tapDead = false, muted = [], mutedText = '' }: {
   game: Game;
   selected: number | null;
   onSelect: (seat: number) => void;
@@ -164,6 +167,9 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
   multi?: number[];
   disabled?: boolean;
   tapDead?: boolean;
+  /** 这些座位保留显示但不可选，用于当前投票人等“在场但不能作为目标”的座位。 */
+  muted?: number[];
+  mutedText?: string;
 }) {
   const kit = useKit();
   const { colors } = useTheme();
@@ -182,24 +188,25 @@ export function SeatGrid({ game, selected, onSelect, showRoles, filter, multi = 
       {players.map(p => {
         const isSelected = selected === p.seat || multi.includes(p.seat);
         const dead = !p.alive;
-        const seatDisabled = disabled || (dead && !tapDead);
+        const mutedSeat = muted.includes(p.seat);
+        const seatDisabled = disabled || mutedSeat || (dead && !tapDead);
         return (
           <Pressable popSelected={isSelected}
             key={p.seat}
             accessibilityRole="button"
-            accessibilityLabel={`${p.seat}号 ${p.alive ? '存活' : '出局'}`}
+            accessibilityLabel={`${p.seat}号 ${dead ? '出局' : mutedSeat && mutedText ? mutedText : '存活'}`}
             accessibilityState={{ selected: isSelected, disabled: seatDisabled }}
             disabled={seatDisabled}
             onPress={() => onSelect(p.seat)}
-            style={({ pressed }) => [kit.seat, compact && { paddingVertical: 4 }, { minHeight: seatMinHeight }, seatWidth ? { width: seatWidth } : kit.seatInitial, dead && kit.seatDead, isSelected && kit.seatSelected, pressed && !seatDisabled && kit.pressed]}
+            style={({ pressed }) => [kit.seat, compact && { paddingVertical: 4 }, { minHeight: seatMinHeight }, seatWidth ? { width: seatWidth } : kit.seatInitial, dead && kit.seatDead, mutedSeat && !dead && kit.seatMuted, isSelected && kit.seatSelected, pressed && !seatDisabled && kit.pressed]}
           >
             {p.seat === game.sheriff ? <Text style={[kit.badgeSheriff, isSelected && kit.seatSelectedText]}>警</Text> : null}
             {p.exposed ? <Text style={[kit.badgeExposed, isSelected && kit.seatSelectedText]}>痴</Text> : null}
-            <Text style={[kit.seatNumber, dead && kit.seatNumberDead, isSelected && kit.seatSelectedText]}>{String(p.seat).padStart(2, '0')}</Text>
+            <Text style={[kit.seatNumber, (dead || mutedSeat) && kit.seatNumberDead, isSelected && kit.seatSelectedText]}>{String(p.seat).padStart(2, '0')}</Text>
             <Text numberOfLines={compact ? 1 : 2} style={[kit.seatName, isSelected && kit.seatSelectedText]}>{p.name === '未命名玩家' ? '未命名' : p.name}</Text>
             {isSelected && !compact ? <Text style={[kit.seatState, kit.seatSelectedText]}>已选</Text> : null}
             {showRoles ? <Text style={[kit.seatRole, isWolf(p.role) && kit.seatRoleWolf, isSelected && kit.seatSelectedText]}>{ROLES[p.role].short}</Text> : null}
-            {!compact || dead ? <Text style={[kit.seatState, dead && kit.seatStateDead, isSelected && kit.seatSelectedText]}>{dead ? '出局' : '存活'}</Text> : null}
+            {!compact || dead || mutedSeat ? <Text style={[kit.seatState, dead && kit.seatStateDead, mutedSeat && kit.seatStateMuted, isSelected && kit.seatSelectedText]}>{dead ? '出局' : mutedSeat && mutedText ? mutedText : '存活'}</Text> : null}
             {compact && isSelected ? <View style={{ position: 'absolute', top: 4, right: 4 }}><Icon name="check" color={colors.onAccent} size={14} /></View> : null}
           </Pressable>
         );
@@ -227,12 +234,11 @@ export function TabBar<T extends string>({ tabs, value, onChange, disabled = fal
   const { colors } = useTheme();
   const kit = useKit();
   const [width, setWidth] = useState(0);
-  const responsive = useResponsive();
   const itemWidth = tabs.length ? Math.max(0, width - spacing.sm * 2) / tabs.length : 0;
   const activeIndex = Math.max(0, tabs.findIndex(tab => tab.key === value));
   const x = useAnimatedScalar(spacing.sm + itemWidth * (activeIndex + 0.5) - 10);
   return (
-    <View style={[kit.tabBarWrap, { maxWidth: responsive.isTablet ? 620 : undefined }]}>
+    <View style={kit.tabBarWrap}>
       <View style={kit.tabBar} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
         {width > 0 ? <Animated.View pointerEvents="none" style={[kit.tabIndicator, { transform: [{ translateX: x }] }]} /> : null}
         {tabs.map(tab => {
@@ -296,6 +302,7 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   backButton: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.surfaceAlt, marginLeft: -8, marginRight: 4 },
   topCenter: { flex: 1, minWidth: 0, alignItems: 'flex-start' },
   topTitle: { ...type.headline, fontSize: 18 },
+  topTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   topSubtitle: { ...type.footnote, fontSize: 12, marginTop: 1 },
   topRight: { minWidth: 0, maxWidth: '48%', flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm, flexShrink: 1 },
   topEyebrow: { ...type.caption, color: colors.textSecondary },
@@ -303,22 +310,23 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   largeTitle: { ...type.title },
   largeSubtitle: { ...type.footnote },
 
-  button: { minHeight: 54, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: 14 },
-  buttonSmall: { minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm },
+  button: { minHeight: 50, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: 12 },
+  buttonSmall: { minHeight: 44, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },
   button_primary: { backgroundColor: colors.accent },
   button_secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   button_ghost: { backgroundColor: 'transparent' },
   button_danger: { backgroundColor: colors.dangerDim },
-  buttonDisabled: { backgroundColor: colors.surfaceAlt, borderColor: colors.line, borderWidth: 1 },
-  buttonTextDisabled: { color: colors.textSecondary },
+  buttonDisabled: { backgroundColor: colors.surfaceAlt, borderColor: 'transparent', borderWidth: 0 },
+  buttonTextDisabled: { color: colors.textTertiary },
   buttonText: { ...type.headline, fontSize: 15, textAlign: 'center', flexShrink: 1 },
   buttonTextPrimary: { color: colors.onAccent, fontWeight: '700' },
+  buttonTextSecondary: { color: colors.accent, fontWeight: '600' },
   buttonTextGhost: { color: colors.accent },
   buttonTextDanger: { color: colors.danger },
   pressed: { opacity: 0.72 },
 
-  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: spacing.lg },
-  sectionLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 2, borderColor: colors.accentStrong, paddingTop: spacing.sm, marginTop: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg },
+  sectionLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: spacing.xs, marginBottom: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: spacing.sm },
 
   chip: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: colors.surfaceAlt },
@@ -359,11 +367,13 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   seatInitial: { width: '22%' },
   seatSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
   seatDead: { backgroundColor: colors.surface, borderStyle: 'dashed', borderColor: colors.line },
+  seatMuted: { backgroundColor: colors.surface, borderColor: colors.line, opacity: 0.55 },
   seatNumber: { ...type.numeric, fontSize: 26, lineHeight: 32 },
   seatNumberDead: { textDecorationLine: 'line-through', color: colors.textTertiary },
   seatName: { fontSize: 12, lineHeight: 18, color: colors.textSecondary, maxWidth: '95%' },
   seatState: { fontSize: 11, lineHeight: 16, color: colors.textTertiary, fontWeight: '500' },
   seatStateDead: { color: colors.danger },
+  seatStateMuted: { color: colors.accent, fontWeight: '600' },
   seatRole: { fontSize: 12, lineHeight: 18, color: colors.success, fontWeight: '600' },
   seatRoleWolf: { color: colors.wolf },
   seatSelectedText: { color: colors.onAccent },
@@ -375,12 +385,12 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   inlineError: { backgroundColor: colors.dangerDim, borderRadius: radius.md, padding: spacing.md },
   inlineErrorText: { color: colors.danger, fontSize: 13, lineHeight: 19 },
 
-  tabBarWrap: { width: '100%', alignSelf: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft, backgroundColor: colors.bgSoft },
+  tabBarWrap: { width: '100%', alignSelf: 'stretch', borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineSoft, backgroundColor: colors.bgSoft },
   tabBar: { flexDirection: 'row', backgroundColor: colors.bgSoft, paddingHorizontal: spacing.sm, paddingBottom: spacing.xs },
   tabItem: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 2, paddingVertical: spacing.sm },
   tabIndicator: { position: 'absolute', top: 0, left: 0, width: 20, height: 2, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: colors.accent },
   tabLabel: { fontSize: 11, lineHeight: 17, textAlign: 'center', fontWeight: '500', color: colors.textTertiary },
-  tabLabelActive: { color: colors.accentStrong, fontWeight: '700', textDecorationLine: 'underline' },
+  tabLabelActive: { color: colors.accentStrong, fontWeight: '700' },
   tabBadge: { position: 'absolute', top: 5, right: 10, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceHigh },
   tabBadgeText: { fontSize: 10, lineHeight: 14, color: colors.textSecondary, fontVariant: ['tabular-nums'], fontWeight: '600' },
   listRow: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: spacing.lg, gap: spacing.md, borderBottomWidth: 1, borderColor: colors.line },

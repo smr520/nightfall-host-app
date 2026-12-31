@@ -3,6 +3,7 @@ import { BackHandler, ScrollView, Text, useWindowDimensions, View } from 'react-
 import type { SpeechClock } from '../../hooks/useSpeechClock';
 import { useTheme } from '../appearance';
 import { Button } from '../kit';
+import { useTimerVoice } from './voiceCue';
 
 export const ShowClock = React.createContext<((seats: number[]) => void) | null>(null);
 
@@ -12,6 +13,7 @@ export function PublicClock({ clock, seats, onExit }: { clock: SpeechClock; seat
   const { width, height } = useWindowDimensions();
   const [leaving, setLeaving] = useState(false);
   const { remaining, speaker, running } = clock;
+  useTimerVoice(remaining, running, true);
   const next = seats.length > 1 ? seats[(seats.indexOf(speaker!) + 1) % seats.length] : null;
   const size = Math.min(200, Math.floor((width - 48) / 3.3), Math.floor(height * 0.24));
   useEffect(() => {

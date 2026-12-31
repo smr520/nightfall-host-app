@@ -6,7 +6,7 @@ import type { Action, Game } from '../../game/types';
 import { tableRules } from '../../game/table-rules';
 import type { SpeechClock } from '../../hooks/useSpeechClock';
 import { radius, spacing } from '../../theme';
-import { Button, Card, Chip, Divider, SeatGrid, SectionRule, Stat, Segmented } from '../kit';
+import { Button, Card, Chip, Divider, SeatGrid, SectionRule, Segmented } from '../kit';
 import { SpeechTimer } from './SpeechTimer';
 
 import { useValueCue } from '../motion';
@@ -76,13 +76,16 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
     </> : <>
       {vote.round > 1 ? <Button title="PK 发言计时" variant="ghost" small onPress={() => patch({ pkSpeaking: true })} /> : null}
       <Animated.View style={[styles.heading, countCue]}>
-        <Stat label="已登记" value={String(vote.voters.length - unrecorded.length)} />
-        <Stat label="待登记" value={String(unrecorded.length)} />
+        <Text accessibilityLabel={`已录 ${vote.voters.length - unrecorded.length} 票，共 ${vote.voters.length} 票`} style={styles.tallyLine}>已录 <Text style={styles.tallyNumber}>{vote.voters.length - unrecorded.length}</Text> / {vote.voters.length} 票</Text>
+        {unrecorded.length ? <Button title={`其余 ${unrecorded.length} 人全部弃票`} small variant="secondary" onPress={remainingAbstain} /> : <Chip tone="success">已全部记录</Chip>}
       </Animated.View>
       <SectionRule>登记方式</SectionRule>
       <Segmented options={[{ label: '逐人录票', value: 'individual' }, { label: '按得票人录票', value: 'group' }]} value={draft.voteMode} onChange={voteMode => patch({ voteMode, selected: null, voter: null, batchVoters: [] })} />
       {draft.voteMode === 'individual' ? <>
-        <Text accessibilityRole="header" style={type.title2}>{activeVoter === null ? '核对票型' : `投票人　${activeVoter} 号`}</Text>
+        <Text accessibilityRole="header" style={[type.title, styles.voteHeadline]}>{activeVoter === null ? '核对票型' : `请 ${activeVoter} 号玩家投票`}</Text>
+        <Text style={type.footnote}>{legacySelfVote ? `原票是 ${activeVoter} 号投给自己；当前桌规禁止自投，请重新选择目标或改为弃票。` : editing ? `正在修改 ${selectedVoter} 号投票，确认后覆盖原票。` : activeVoter !== null ? `请选择 ${activeVoter} 号投给谁。已录的票也可以点开修改。` : '全部录齐；计票前仍可点选投票人改票。'}</Text>
+        <SeatGrid game={game} selected={draft.selected} onSelect={seat => patch({ selected: draft.selected === seat ? null : seat })} showRoles={showRoles} filter={player => vote.candidates.includes(player.seat)} muted={!allowExileSelfVote && activeVoter !== null ? [activeVoter] : []} mutedText="投票人" />
+        {vote.kind === 'exile' && !allowExileSelfVote ? <Text style={type.footnote}>本桌禁止自投，当前投票人的座位已置灰，不能作为目标。</Text> : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.voters}>
           {vote.voters.map(seat => {
             const recorded = vote.ballots[seat] !== undefined;
@@ -97,9 +100,7 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
             </Pressable>;
           })}
         </ScrollView>
-        <Text style={type.footnote}>{legacySelfVote ? `原票是 ${activeVoter} 号投给自己；当前桌规禁止自投，请重新选择目标或改为弃票。` : editing ? `正在修改 ${selectedVoter} 号投票，确认后覆盖原票。` : activeVoter !== null ? `请选择 ${activeVoter} 号投给谁。已录的票也可以点开修改。` : '全部录齐；计票前仍可点选投票人改票。'}</Text>
-        <SeatGrid game={game} selected={draft.selected} onSelect={seat => patch({ selected: draft.selected === seat ? null : seat })} showRoles={showRoles} filter={player => vote.candidates.includes(player.seat) && (allowExileSelfVote || activeVoter === null || player.seat !== activeVoter)} />
-        {vote.kind === 'exile' && !allowExileSelfVote ? <Text style={type.footnote}>本桌禁止自投，当前投票人的座位不会出现在可选目标中。</Text> : null}
+        <Text style={type.caption}>点选投票人可改票</Text>
         {editing ? <Button title="取消改票" small variant="ghost" onPress={() => patch({ voter: null, selected: null })} /> : null}
       </> : <>
         <Text style={type.callout}>1. 选择得票人</Text>
@@ -113,12 +114,10 @@ export function VotePanel({ game, draft, activeVoter, showRoles, speechClock, pa
         {vote.kind === 'exile' && !allowExileSelfVote ? <Text style={type.footnote}>本桌禁止自投，当前得票人不会出现在可选的投票人中。</Text> : null}
         <Text style={type.footnote}>按现场举手情况多选，再一次确认。已录玩家可重新选择，更新其原票；警长票权自动计算。</Text>
       </>}
-      <SectionRule>弃票处理</SectionRule>
-      {unrecorded.length ? <Button title={`其余 ${unrecorded.length} 人全部弃票`} small variant="ghost" onPress={remainingAbstain} /> : null}
     </>}
     <View style={styles.totals}>{tally(game).map(item => <Chip key={item.seat} tone={item.votes > 0 ? 'accent' : 'neutral'}>{item.seat} 号 {item.votes} 票</Chip>)}</View>
     <Text style={type.footnote}>待录 {unrecorded.length} 人{unrecorded.length ? '' : ' · 已全部记录'}</Text>
   </Card>;
 }
 
-const useStyles = themedStyles(({ colors }) => StyleSheet.create({ panel: { gap: spacing.md }, heading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm }, voters: { gap: spacing.sm }, voter: { minWidth: 64, minHeight: 60, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', gap: 2 }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, recorded: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line }, totals: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm } }));
+const useStyles = themedStyles(({ colors }) => StyleSheet.create({ panel: { gap: spacing.md }, heading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm }, voteHeadline: { fontSize: 26, lineHeight: 34 }, tallyLine: { fontSize: 15, lineHeight: 21, color: colors.textSecondary, flex: 1 }, tallyNumber: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] }, voters: { gap: spacing.sm }, voter: { minWidth: 64, minHeight: 60, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', gap: 2 }, active: { backgroundColor: colors.accent }, activeText: { color: colors.onAccent }, recorded: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line }, totals: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm } }));

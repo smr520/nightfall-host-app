@@ -1,4 +1,5 @@
 import { winnerLabel } from './host-ui';
+import { gameHighlights } from './highlights';
 import { ROLES } from './roles';
 import type { Cause, Game } from './types';
 
@@ -10,6 +11,8 @@ const deathCauseLabels: Record<Cause, string> = {
 export function formatRecap(game: Game): string {
   const result = game.winner ? winnerLabel(game.winner) : '对局尚未结束';
   const roster = game.players.map(player => `${String(player.seat).padStart(2, '0')}号 ${player.name || '未命名'} · ${ROLES[player.role].name} · ${player.alive ? '存活' : `出局（${deathCauseLabels[player.death?.cause ?? 'ruling']}）`}`).join('\n');
+  const highlights = gameHighlights(game);
+  const highlightLines = highlights.length ? ['', '本局高光', ...highlights.map(item => `· ${item.label} · ${item.detail}`)] : [];
   const events = game.events.length
     ? game.events.map(event => `第${event.day}天 · ${event.text}${event.publicText && event.publicText !== event.text ? `\n  对外播报：${event.publicText}` : ''}`).join('\n')
     : '暂无记录';
@@ -21,6 +24,7 @@ export function formatRecap(game: Game): string {
     '',
     '身份与座位',
     roster,
+    ...highlightLines,
     '',
     '时间线',
     events,

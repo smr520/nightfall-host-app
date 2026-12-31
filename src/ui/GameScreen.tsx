@@ -5,6 +5,7 @@ import { alive } from '../game/engine';
 import type { Action, Game, Stage } from '../game/types';
 import { PageTransition, TabBar, ThemeButton, TopBar } from './kit';
 import { isNightStageId, stageInfo } from './labels';
+import { Icon } from './Icon';
 import { speechSecondsForGame } from '../game/speech';
 import { SeatsPage } from './game/SeatsPage';
 import { LogPage } from './game/LogPage';
@@ -50,7 +51,7 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
   onOpenReference?: () => void;
   dispatch: (action: Action) => boolean;
 }) {
-  const { type } = useTheme();
+  const { colors, type } = useTheme();
   const styles = useStyles();
   const scope = `${game.day}:${game.stage}:${game.vote?.round ?? 0}:${game.pending[0]?.seat ?? ''}:${selectionRevision}`;
   const speechClock = useSpeechClock(`${game.id}:${scope}`, speechSecondsForGame(game));
@@ -143,13 +144,15 @@ export function GameScreen({ game, canUndo, canRedo, error, selectionRevision, h
     /></ShowClock.Provider>
   );
 
+  const nightPhase = isNightStageId(stage) || stage === 'dawn' || stage === 'dawn-announcement';
   return (
     <View style={styles.root}>
       <TopBar
-        title={`第 ${game.day} ${isNightStageId(stage) || stage === 'dawn' || stage === 'dawn-announcement' ? '夜' : '日'} · ${info.short}`}
-        subtitle={game.name}
+        title={tab === 'host' ? game.name : `第 ${game.day} ${nightPhase ? '夜' : '日'} · ${info.short}`}
+        subtitle={tab === 'host' ? game.board : game.name}
         onBack={onBack}
-        right={<><ThemeButton /><View style={styles.liveCount}><Text style={styles.liveCountValue}>{alive(game).length}<Text style={styles.liveCountTotal}> / {game.players.length}</Text></Text><Text style={styles.liveCountLabel}>在场</Text></View></>}
+        icon={<Icon name={nightPhase ? 'moon' : 'sun'} size={18} color={colors.accent} />}
+        right={tab === 'host' ? <ThemeButton /> : <><ThemeButton /><View style={styles.liveCount}><Text style={styles.liveCountValue}>{alive(game).length}<Text style={styles.liveCountTotal}> / {game.players.length}</Text></Text><Text style={styles.liveCountLabel}>在场</Text></View></>}
       />
       {shouldSplitHost(responsive.width, tab) ? (
         <View testID="game-split" style={styles.split}>

@@ -53,7 +53,7 @@ describe('host reading size', () => {
 
     const script = renderer.root.findAll(node => node.type === Text && node.props.accessibilityLabel === '完整主持台词')[0];
     expect(StyleSheet.flatten(script.props.style).fontSize).toBeGreaterThanOrEqual(30);
-    expect(renderer.root.findAllByProps({ children: '主持人操作' }).length).toBeGreaterThan(0);
+    expect(renderer.root.findAllByProps({ children: '仅主持人 · 请勿念出' }).length).toBeGreaterThan(0);
     act(() => renderer.unmount());
   });
 

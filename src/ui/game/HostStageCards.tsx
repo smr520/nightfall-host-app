@@ -102,7 +102,7 @@ export function IdentityCheckCard({ game, draft, patch, showRoles, identityConfi
         <Text style={type.headline}>旧版逐座身份核对</Text>
         <Text style={type.caption}>已确认 {identityConfirmed.length} / {game.players.length}</Text>
       </View>
-      <Text style={type.footnote}>请玩家闭眼。主持人按座位逐人核对，公开只读座位号；具体身份留在上方“仅主持人看”区域。也可以点选其他未确认座位调整顺序。</Text>
+      <Text style={type.footnote}>请玩家闭眼。主持人按座位逐人核对，公开只读座位号；具体身份留在“仅主持人 · 请勿念出”区域的深色卡片里。也可以点选其他未确认座位调整顺序。</Text>
       <SeatGrid
         game={game}
         selected={draft.selected}

@@ -4,6 +4,7 @@ import { useTheme } from '../appearance';
 import { androidTools } from './nightfallTools';
 import { winnerLabel } from '../../game/host-ui';
 import { reportIdentity } from './recapModel';
+import { gameHighlights } from '../../game/highlights';
 import type { Game } from '../../game/types';
 import { enamel, colors } from '../../theme';
 import { Alert } from '../alert';
@@ -13,7 +14,9 @@ type Item = { x: number; y: number; width: number; ink: string } & ({ text: stri
 
 export function reportLayout(game: Game) {
   if (game.stage !== 'ended') throw new Error('对局尚未结束');
-  const height = 540 + game.players.length * 96;
+  const highlights = gameHighlights(game).slice(0, 3);
+  const shift = highlights.length ? 72 + 62 * highlights.length : 0;
+  const height = 540 + shift + game.players.length * 96;
   const items: Item[] = [];
   const text = (value: string, x: number, y: number, width: number, size: number, ink: string) => {
     items.push({ text: value, x, y, width, size, ink });
@@ -23,11 +26,20 @@ export function reportLayout(game: Game) {
   text('夜 幕   /   终 局 战 报', 72, 84, 600, 34, enamel.foil);
   text(winnerLabel(game.winner ?? 'draw'), 72, 188, 930, 78, enamel.pearl);
   text(`${game.board} · ${game.players.length} 人 · 第 ${game.day} 天`, 72, 278, 920, 38, enamel.pearl);
-  text('座号', 76, 420, 140, 32, colors.textSecondary);
-  text('公开身份', 270, 420, 460, 32, colors.textSecondary);
-  text('终局状态', 810, 420, 200, 32, colors.textSecondary);
+  if (highlights.length) {
+    const toneInk: Record<string, string> = { good: colors.success, wolf: colors.wolf, gold: colors.gold, plain: colors.textSecondary };
+    text('本 局 高 光', 72, 400, 600, 32, colors.accentStrong);
+    highlights.forEach((item, index) => {
+      const y = 460 + index * 62;
+      text(`· ${item.label}`, 76, y, 280, 34, toneInk[item.tone]);
+      text(item.detail.length > 18 ? `${item.detail.slice(0, 18)}…` : item.detail, 360, y, 640, 34, colors.text);
+    });
+  }
+  text('座号', 76, 420 + shift, 140, 32, colors.textSecondary);
+  text('公开身份', 270, 420 + shift, 460, 32, colors.textSecondary);
+  text('终局状态', 810, 420 + shift, 200, 32, colors.textSecondary);
   game.players.forEach((p, index) => {
-    const y = 514 + index * 96;
+    const y = 514 + shift + index * 96;
     items.push({ x: 72, y: y - 62, width: 936, height: 2, ink: colors.line });
     text(String(p.seat).padStart(2, '0'), 76, y, 136, 42, colors.accent);
     text(reportIdentity(game, p), 270, y, 510, 42, colors.text);

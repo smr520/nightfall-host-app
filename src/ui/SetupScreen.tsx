@@ -3,7 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Keyboard, ScrollView, Text, TextInput, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { Alert } from './alert';
 import { spacing } from '../theme';
-import { countsFromRoles, type Board } from '../game/boards';
+import { BOARD_LIBRARY, countsFromRoles, type Board } from '../game/boards';
+import { boardSupport } from '../game/board-support';
 import { treasureReserveLog } from '../game/jingcheng-draw';
 import { createGame, validateCounts } from '../game/engine';
 import { rulesForNewGame } from '../game/flow';
@@ -132,6 +133,13 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
     panels.setBuilderName(board.name);
     panels.setBuilderRoles(board.deck ? Object.fromEntries(currentRoles.map(role => [role, playerCounts[role]])) : { ...board.roles });
     panels.setBuilderOpen(true);
+  };
+
+  /** 今晚玩什么：从已验证的常规板子里随机抽一套，给朋友局换换口味。 */
+  const drawRandomBoard = () => {
+    const pool = BOARD_LIBRARY.filter(item => item.id !== board.id && boardSupport(item).level === 'verified');
+    if (!pool.length) return;
+    chooseBoard(pool[Math.floor(Math.random() * pool.length)]);
   };
 
   const start = (method: 'table' | 'random' | 'assigned' = 'table') => {
@@ -276,6 +284,7 @@ export function SetupScreen({ mode, initialRules, initialProfile, initialSetup, 
             onOpenLibrary={() => panels.openLibrary()}
             onPreviewBoard={() => panels.openLibrary(board)}
             onEditLineup={editLineup}
+            onRandomBoard={drawRandomBoard}
           /> : null}
 
           {step === 1 ? <RulesStep
