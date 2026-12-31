@@ -11,10 +11,14 @@ import { MotionPressable as Pressable, useAnimatedScalar, usePageEnter, useSheet
 import { Icon, type IconName } from './Icon';
 import { clampFontScale, useResponsive } from './responsive';
 
+const APPEARANCE_LABELS = { system: '跟随系统', light: '深海靛', dark: '午夜靛' } as const;
+const APPEARANCE_NEXT = { system: 'light', light: 'dark', dark: 'system' } as const;
+
 export function ThemeButton() {
   const { dark, colors } = useTheme();
-  const { change } = useAppearance();
-  return <Pressable accessibilityRole="button" accessibilityLabel={dark ? '切换到深海靛' : '切换到午夜靛'} onPress={() => change(dark ? 'light' : 'dark')} style={{ width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
+  const { mode, change } = useAppearance();
+  const next = APPEARANCE_NEXT[mode];
+  return <Pressable accessibilityRole="button" accessibilityLabel={`界面外观：${APPEARANCE_LABELS[mode]}，点按切换到${APPEARANCE_LABELS[next]}`} onPress={() => change(next)} style={{ width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
     <Icon name={dark ? 'sun' : 'moon'} color={colors.accent} size={21} />
   </Pressable>;
 }
@@ -293,7 +297,7 @@ export function InlineError({ children }: { children: React.ReactNode }) {
 export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   pageHead: { gap: spacing.xs, paddingTop: spacing.md, borderTopWidth: 3, borderColor: colors.accentStrong },
-  stat: { flexGrow: 1, minWidth: 64, gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.accentDim },
+  stat: { flexGrow: 1, minWidth: 64, gap: 2, paddingVertical: spacing.xs, paddingRight: spacing.sm },
   seatToken: { ...type.numeric, minWidth: 48, paddingVertical: spacing.xs, textAlign: 'center', backgroundColor: colors.accentDim },
   flex: { flex: 1 },
   topBar: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.sm, backgroundColor: colors.bg },
@@ -325,7 +329,7 @@ export const useKit = themedStyles(({ colors, type }) => StyleSheet.create({
   buttonTextDanger: { color: colors.danger },
   pressed: { opacity: 0.72 },
 
-  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg },
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, borderWidth: 1, borderColor: colors.line },
   sectionLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: spacing.xs, marginBottom: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: spacing.sm },
 

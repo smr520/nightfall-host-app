@@ -1,7 +1,7 @@
 import { useTheme, themedStyles } from '../appearance';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { spacing } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { ruleSummary } from '../../game/config';
 import { alive } from '../../game/engine';
 import type { Game } from '../../game/types';
@@ -112,10 +112,10 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.huge, gap: spacing.xl },
   panel: { gap: spacing.sm, paddingVertical: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   historyActions: { flexDirection: 'row', gap: spacing.md },
-  historyAction: { flex: 1, minWidth: 0, paddingVertical: spacing.lg, paddingHorizontal: spacing.md, backgroundColor: colors.surfaceAlt, gap: spacing.sm },
+  historyAction: { flex: 1, minWidth: 0, paddingVertical: spacing.lg, paddingHorizontal: spacing.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.xl, gap: spacing.sm },
   actionHint: { ...type.caption, fontSize: 11, fontWeight: '400' },
   disabled: { opacity: 0.4 },
-  list: { backgroundColor: colors.surface },
+  list: { backgroundColor: 'transparent' },
   infoRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.sm },
   gameName: { ...type.headline, flex: 1, minWidth: 0 },
   ruleSection: { gap: spacing.md },

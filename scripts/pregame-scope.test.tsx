@@ -36,6 +36,7 @@ describe('pregame lineup scope', () => {
     const onStart = jest.fn();
     const app = mount(<SetupScreen mode="standard" initialRules={DEFAULT_RULES} onBack={jest.fn()} onStart={onStart} />);
     app.press('下一步');
+    app.press('展开更多桌规');
     app.press('夜间行动流程 发牌后自行看牌');
     app.press('下一步');
     act(() => app.renderer.root.findByProps({ accessibilityLabel: '1号玩家姓名' }).props.onChangeText('一号玩家'));

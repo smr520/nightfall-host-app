@@ -73,6 +73,7 @@ describe('host screen UI regression', () => {
     if (!buttons().some(item => item.props.accessibilityLabel === '新建一场对局')) throw new Error(`Home did not render. Buttons: ${buttons().map(item => String(item.props.accessibilityLabel)).join('|')}; text: ${renderer.root.findAllByType(Text).map(node => String(node.props.children)).join('|')}`);
     press('新建一场对局');
     press('下一步');
+    press('展开更多桌规');
     press('夜间行动流程 发牌后自行看牌');
     press('下一步');
     press('开始主持');
@@ -338,6 +339,7 @@ describe('host screen UI regression', () => {
     expect(app.renderer.root.findAll(node => node.props.testID === 'main-navigation').length).toBeGreaterThan(0);
     app.press('新建一场对局');
     app.press('下一步');
+    app.press('展开更多桌规');
     app.press('夜间行动流程 发牌后自行看牌');
     app.press('下一步');
     app.press('开始主持');
@@ -802,6 +804,7 @@ describe('host screen UI regression', () => {
     app.press(`当前板子 ${BOARD_LIBRARY[0].name}，点击更换`);
     app.press('选择板子：狼美人骑士');
     app.press('下一步');
+    app.press('展开更多桌规');
     app.press('夜间行动流程 发牌后自行看牌');
     app.press('下一步');
     app.press('开始主持');
@@ -823,6 +826,7 @@ describe('host screen UI regression', () => {
     act(() => app.renderer.root.findByProps({ accessibilityLabel: '增加预言家' }).props.onPress());
     app.press('用这套阵容');
     app.press('下一步');
+    app.press('展开更多桌规');
     app.press('夜间行动流程 发牌后自行看牌');
     app.press('下一步');
     app.press('开始主持');

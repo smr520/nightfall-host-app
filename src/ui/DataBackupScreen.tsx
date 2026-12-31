@@ -209,10 +209,10 @@ export function DataBackupScreen({ onBack, hasActiveSession, currentSessionDamag
 const useStyles = themedStyles(({ colors }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, paddingBottom: spacing.huge, gap: spacing.lg },
-  panel: { gap: spacing.md },
+  panel: { gap: spacing.md, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.line },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   flex: { flex: 1, minWidth: 140 },
-  input: { minHeight: 150, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceAlt, color: colors.text, padding: spacing.md, fontSize: 14, lineHeight: 20 },
+  input: { minHeight: 150, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceAlt, color: colors.text, padding: spacing.md, fontSize: 14, lineHeight: 20 },
   preview: { gap: spacing.sm, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   replaceChoice: { gap: spacing.xs },
   replaceRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },

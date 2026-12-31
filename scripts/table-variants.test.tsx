@@ -91,15 +91,16 @@ describe('table defaults and validation', () => {
     const app = mount(<SetupScreen mode="standard" initialRules={DEFAULT_RULES} onBack={jest.fn()} onStart={onStart} />);
 
     app.press('下一步');
-    expect(app.button('夜间行动流程 确认即行动')?.props.accessibilityState.selected).toBe(true);
     expect(app.button('放逐记录 逐人计票')?.props.accessibilityState.selected).toBe(true);
+    expect(app.button('夜间行动流程 确认即行动')).toBeUndefined();
+    app.press('展开更多桌规');
+    expect(app.button('夜间行动流程 确认即行动')?.props.accessibilityState.selected).toBe(true);
     expect(app.button('出局角色夜间口播 默认保留')?.props.accessibilityState.selected).toBe(true);
     app.press('夜间行动流程 发牌后自行看牌');
     expect(app.button('夜间行动流程 发牌后自行看牌')?.props.accessibilityState.selected).toBe(true);
     app.press('夜间行动流程 确认即行动');
     app.press('放逐记录 快速记录结果');
     app.press('出局角色夜间口播 跳过');
-    app.press('展开更多桌规');
     expect(app.button('放逐平票 PK 一轮')).toBeUndefined();
     app.press('收起更多桌规');
     app.press('下一步');
@@ -124,6 +125,7 @@ describe('table defaults and validation', () => {
     );
 
     app.press('下一步');
+    app.press('展开更多桌规');
     expect(app.button('夜间行动流程 确认即行动')?.props.accessibilityState.selected).toBe(true);
     expect(app.button('夜间行动流程 天黑逐人确认')).toBeUndefined();
   });

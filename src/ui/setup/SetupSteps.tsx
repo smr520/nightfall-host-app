@@ -57,9 +57,11 @@ export function BoardStep({ editingProfile, board, total, name, players, error, 
         {support.level !== 'verified' ? <Text style={styles.boardChangeHint}>{support.summary}</Text> : null}
         <View style={styles.rowBetween}><Text style={styles.changeHint}>更换板子</Text><Icon name="chevron-right" size={18} color={colors.accent} /></View>
       </MotionPressable>
-      <View style={styles.boardLinks}><Icon name="book" size={19} color={colors.textSecondary} /><View style={styles.flex}><Button title="查看当前板子介绍" variant="ghost" small onPress={onPreviewBoard} /></View></View>
-      <Button title="自定义人数和角色" variant="secondary" onPress={onEditLineup} />
-      {onRandomBoard ? <Button title="今晚玩什么 · 随机抽一板" variant="secondary" onPress={onRandomBoard} /> : null}
+      <View style={styles.boardLinks}><Icon name="book" size={18} color={colors.textSecondary} /><View style={styles.flex}><Button title="查看当前板子介绍" variant="ghost" small onPress={onPreviewBoard} /></View></View>
+      <View style={styles.boardActionRow}>
+        <Button title="自定义人数和角色" variant="secondary" onPress={onEditLineup} style={styles.boardSecondary} />
+        {onRandomBoard ? <Button title="今晚玩什么 · 随机抽一板" variant="secondary" onPress={onRandomBoard} style={styles.boardSecondary} /> : null}
+      </View>
       {!editingProfile && players.some(player => !isIdentityCard(player.role)) ? <>
         <InlineError>旧方案把幸运儿当成了独立身份，需要补回这名玩家的原身份。</InlineError>
         <Button title="修正旧阵容" variant="secondary" onPress={onEditLineup} />
@@ -97,24 +99,12 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
   return (
     <>
       <Text accessibilityRole="header" style={type.title}>先定好本桌规则</Text>
-      <Text style={type.footnote}>按今晚实际玩法调整。这里是本桌约定，预设不代表所有线下店和赛事的统一规则。开局后按已确认设置主持。</Text>
+      <Text style={type.footnote}>先调最常用的几项；其余规则已按板子设好默认值，需要时再展开。</Text>
       <View style={styles.group}>
-        <Text accessibilityRole="header" style={type.headline}>01　夜间行动与放逐记录</Text>
-        <ChoiceRow
-          label="夜间行动流程"
-          value={rules.flow?.identityCheck ?? 'after-deal'}
-          options={[
-            { label: '发牌后自行看牌', value: 'after-deal' },
-            { label: '确认即行动', value: 'during-night' },
-          ]}
-          onChange={identityCheck => onSetRules({
-            ...rules,
-            flow: { ...rules.flow, identityCheck: identityCheck as NonNullable<Rules['flow']>['identityCheck'] },
-          })}
-        />
-        <Text style={type.footnote}>{(rules.flow?.identityCheck ?? 'after-deal') === 'during-night'
-          ? '走夜时先点选本步实际睁眼的座位，确认后才进入刀人或技能操作。'
-          : '发牌后由玩家自行确认身份，进入第一夜。'}</Text>
+        <Text accessibilityRole="header" style={type.headline}>常用桌规</Text>
+        <ToggleRow label="开启警长竞选" value={rules.sheriff} onChange={v => onSetRules({ ...rules, sheriff: v })} />
+        <Divider />
+        <ChoiceRow label="胜负条件" value={rules.win} options={[{ label: '屠边', value: 'edge' }, { label: '屠城', value: 'all' }]} onChange={v => onSetRules({ ...rules, win: v as Rules['win'] })} />
         <Divider />
         <ChoiceRow
           label="放逐记录"
@@ -131,25 +121,10 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
         <Text style={type.footnote}>{table.exileRecord === 'quick'
           ? '直接记录最终被票出者，死亡、技能、警徽和胜负仍照常处理。'
           : '逐人记录投票或弃票，并自动处理平票。'}</Text>
-        <Divider />
-        <ChoiceRow
-          label="出局角色夜间口播"
-          value={shouldKeepDeadCalls(rules) ? 'keep' : 'skip'}
-          options={[{ label: '默认保留', value: 'keep' }, { label: '跳过', value: 'skip' }]}
-          onChange={keepDeadCalls => onSetRules({
-            ...rules,
-            flow: { ...rules.flow, keepDeadCalls: keepDeadCalls === 'keep' },
-          })}
-        />
-        <Text style={type.footnote}>{shouldKeepDeadCalls(rules)
-          ? '出局角色仍念空唤醒，避免通过流程省略暴露身份。'
-          : '角色出局后跳过其后续夜间口播。'}</Text>
-      </View>
-      <View style={styles.group}>
-        <Text accessibilityRole="header" style={type.headline}>02　胜负与警长</Text>
-        <ToggleRow label="开启警长竞选" value={rules.sheriff} onChange={v => onSetRules({ ...rules, sheriff: v })} />
-        <Divider />
-        <ChoiceRow label="胜负条件" value={rules.win} options={[{ label: '屠边', value: 'edge' }, { label: '屠城', value: 'all' }]} onChange={v => onSetRules({ ...rules, win: v as Rules['win'] })} />
+        {hasWitch ? <>
+          <Divider />
+          <ChoiceRow label="女巫自救" value={rules.selfSave} options={[{ label: '不可', value: 'never' }, { label: '首夜', value: 'first' }, { label: '始终', value: 'always' }]} onChange={v => onSetRules({ ...rules, selfSave: v as Rules['selfSave'] })} />
+        </> : null}
       </View>
       {manualRoles.length ? <View style={[styles.group, styles.hostNotice]}>
         <Text style={type.headline}>本局需主持人核对的角色</Text>
@@ -161,30 +136,57 @@ export function RulesStep({ editingProfile, board, rules, supportedRules, table,
         </View>) : null}
         <Button title="查看特殊角色处理范围" variant="secondary" onPress={() => onOpenReference(manualRoles[0])} />
       </View> : null}
-      {hasWitch || hasGuardSave || hasHunterPoison ? <View style={styles.group}>
-        <Text accessibilityRole="header" style={type.headline}>03　神职限制</Text>
-        {hasWitch ? <>
-          <ChoiceRow label="女巫自救" value={rules.selfSave} options={[{ label: '不可', value: 'never' }, { label: '首夜', value: 'first' }, { label: '始终', value: 'always' }]} onChange={v => onSetRules({ ...rules, selfSave: v as Rules['selfSave'] })} />
-          <Divider />
-          <ToggleRow label="允许同夜双药" value={rules.doubleMedicine} onChange={v => onSetRules({ ...rules, doubleMedicine: v })} />
-        </> : null}
-        {hasGuardSave ? <>
-          <Divider />
-          <ChoiceRow label="守救同人" value={rules.guardSave} options={[{ label: '仍死亡', value: 'die' }, { label: '存活', value: 'live' }]} onChange={v => onSetRules({ ...rules, guardSave: v as Rules['guardSave'] })} />
-        </> : null}
-        {hasHunterPoison ? <>
-          <Divider />
-          <ToggleRow label="猎人被毒可开枪" value={rules.hunterPoison} onChange={v => onSetRules({ ...rules, hunterPoison: v })} />
-        </> : null}
-      </View> : null}
       <View style={styles.group}>
         <Text style={type.headline}>更多桌规与流程</Text>
-        <Text style={type.footnote}>警长顺序与票权、平票、连守、台词和补充约定。未展开时，已保存的设置仍照常生效。</Text>
+        <Text style={type.footnote}>夜间行动流程、出局口播、神职限制、警长顺序与票权、平票、连守、台词和补充约定。未展开时，已保存的设置仍照常生效。</Text>
         <Button title={detailsOpen ? '收起更多桌规' : '展开更多桌规'} variant="secondary" onPress={onToggleDetails} />
       </View>
       {detailsOpen ? <>
         <View style={styles.group}>
-          <Text style={type.caption}>顺序、票权与平票</Text>
+          <Text style={styles.groupLabel}>夜间行动与神职限制</Text>
+          <ChoiceRow
+            label="夜间行动流程"
+            value={rules.flow?.identityCheck ?? 'after-deal'}
+            options={[
+              { label: '发牌后自行看牌', value: 'after-deal' },
+              { label: '确认即行动', value: 'during-night' },
+            ]}
+            onChange={identityCheck => onSetRules({
+              ...rules,
+              flow: { ...rules.flow, identityCheck: identityCheck as NonNullable<Rules['flow']>['identityCheck'] },
+            })}
+          />
+          <Text style={type.footnote}>{(rules.flow?.identityCheck ?? 'after-deal') === 'during-night'
+            ? '走夜时先点选本步实际睁眼的座位，确认后才进入刀人或技能操作。'
+            : '发牌后由玩家自行确认身份，进入第一夜。'}</Text>
+          <Divider />
+          <ChoiceRow
+            label="出局角色夜间口播"
+            value={shouldKeepDeadCalls(rules) ? 'keep' : 'skip'}
+            options={[{ label: '默认保留', value: 'keep' }, { label: '跳过', value: 'skip' }]}
+            onChange={keepDeadCalls => onSetRules({
+              ...rules,
+              flow: { ...rules.flow, keepDeadCalls: keepDeadCalls === 'keep' },
+            })}
+          />
+          <Text style={type.footnote}>{shouldKeepDeadCalls(rules)
+            ? '出局角色仍念空唤醒，避免通过流程省略暴露身份。'
+            : '角色出局后跳过其后续夜间口播。'}</Text>
+          {hasWitch ? <>
+            <Divider />
+            <ToggleRow label="允许同夜双药" value={rules.doubleMedicine} onChange={v => onSetRules({ ...rules, doubleMedicine: v })} />
+          </> : null}
+          {hasGuardSave ? <>
+            <Divider />
+            <ChoiceRow label="守救同人" value={rules.guardSave} options={[{ label: '仍死亡', value: 'die' }, { label: '存活', value: 'live' }]} onChange={v => onSetRules({ ...rules, guardSave: v as Rules['guardSave'] })} />
+          </> : null}
+          {hasHunterPoison ? <>
+            <Divider />
+            <ToggleRow label="猎人被毒可开枪" value={rules.hunterPoison} onChange={v => onSetRules({ ...rules, hunterPoison: v })} />
+          </> : null}
+        </View>
+        <View style={styles.group}>
+          <Text style={styles.groupLabel}>顺序、票权与平票</Text>
           {rules.sheriff ? <>
             <ChoiceRow label="首日公布顺序" value={rules.sheriffTiming ?? 'before-announcement'} options={[{ label: '先竞选后公布', value: 'before-announcement' }, { label: '先公布后竞选', value: 'after-announcement' }]} onChange={v => onSetRules({ ...rules, sheriffTiming: v as Rules['sheriffTiming'] })} />
             <Divider />

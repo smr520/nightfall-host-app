@@ -34,7 +34,7 @@ export function RoleGate({ onSelect, error }: { onSelect: (role: AppRole) => voi
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.brand}>
-        <Crest size={44} />
+        <Crest size={38} />
         <Text style={styles.brandName}>夜幕</Text>
       </View>
 
@@ -53,13 +53,13 @@ export function RoleGate({ onSelect, error }: { onSelect: (role: AppRole) => voi
             onPress={() => onSelect(option.role)}
             style={({ pressed }) => [styles.option, responsive.isWideTablet && styles.optionWide, pressed && styles.pressed]}
           >
-            <View style={styles.optionIcon}><Icon name={option.icon} size={26} strokeWidth={1.5} /></View>
+            <View style={styles.optionIcon}><Icon name={option.icon} size={22} color={colors.accent} strokeWidth={1.6} /></View>
             <View style={styles.flex}>
               <Text style={styles.optionTitle}>{option.title}</Text>
               <Text style={styles.optionDescription}>{option.description}</Text>
               <Text style={styles.optionHint}>{option.hint}</Text>
             </View>
-            <Icon name="chevron-right" size={20} color={colors.textTertiary} />
+            <Icon name="chevron-right" size={18} color={colors.textTertiary} />
           </MotionPressable>
         ))}
       </View>
@@ -71,21 +71,26 @@ export function RoleGate({ onSelect, error }: { onSelect: (role: AppRole) => voi
 }
 
 const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
-  content: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.xxl, gap: spacing.xxl },
+  content: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.xxl, gap: spacing.xl },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   brandName: { ...type.headline, letterSpacing: 1 },
   hero: { gap: spacing.sm },
-  eyebrow: { ...type.caption, color: colors.textSecondary },
-  title: { ...type.title, letterSpacing: -0.6 },
+  eyebrow: { ...type.caption, letterSpacing: 1.2 },
+  title: { ...type.title, fontSize: 32, lineHeight: 40, letterSpacing: -0.8 },
   subtitle: { ...type.body, color: colors.textSecondary, maxWidth: 520 },
   options: { gap: spacing.md },
   optionsWide: { flexDirection: 'row', alignItems: 'stretch' },
-  option: { minHeight: 132, flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  option: {
+    minHeight: 112, flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.lg,
+    borderRadius: radius.xl, backgroundColor: colors.surface,
+    borderWidth: 1, borderColor: colors.line,
+  },
   optionWide: { flex: 1 },
-  optionIcon: { width: 52, height: 52, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
-  optionTitle: { ...type.title2 },
-  optionDescription: { ...type.body, marginTop: 3 },
-  optionHint: { ...type.footnote, fontSize: 12, marginTop: 4 },
+  optionIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentDim },
+  optionTitle: { ...type.title2, fontSize: 20, lineHeight: 27 },
+  optionDescription: { ...type.callout, marginTop: 2 },
+  optionHint: { ...type.caption, fontWeight: '400', marginTop: 4 },
   pressed: { opacity: 0.72 },
   flex: { flex: 1, minWidth: 0 },
   error: { ...type.footnote, color: colors.danger },

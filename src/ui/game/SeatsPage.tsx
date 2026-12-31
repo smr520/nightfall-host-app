@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-n
 import { MotionPressable } from '../motion';
 import { Crest } from '../Crest';
 import { roundLayout } from './roundLayout';
-import { spacing } from '../../theme';
+import { radius, spacing } from '../../theme';
 import { alive, nightIdentitySeats } from '../../game/engine';
 import { ROLES } from '../../game/roles';
 import { ROLE_REFERENCE } from '../../game/role-reference';
@@ -138,7 +138,7 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   summary: { paddingVertical: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
   visibility: { paddingBottom: spacing.xs },
-  identityRecord: { gap: spacing.sm, padding: spacing.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, borderRadius: 8, backgroundColor: colors.surfaceAlt },
+  identityRecord: { gap: spacing.sm, padding: spacing.lg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.xl, backgroundColor: colors.surface },
   identityRecordHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   identityProgress: { ...type.body, color: colors.text },
   seats: { gap: spacing.md },

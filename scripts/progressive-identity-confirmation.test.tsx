@@ -60,6 +60,7 @@ describe('progressive identity confirmation', () => {
     );
 
     app.press('下一步');
+    app.press('展开更多桌规');
     expect(app.button('夜间行动流程 确认即行动')?.props.accessibilityState.selected).toBe(true);
     app.press('下一步');
 

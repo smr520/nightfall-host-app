@@ -45,14 +45,16 @@ export function HistoryScreen({ games, initialOpenId, onBack }: { games: Game[];
     <View style={styles.root}>
       <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: responsive.gutter, width: '100%', maxWidth: responsive.maxContentWidth, alignSelf: 'center' }]} showsVerticalScrollIndicator={false}>
         <TopBar title="复盘" subtitle={`${games.length} 场已完成`} onBack={onBack} />
-        {most ? <Card style={{ gap: spacing.sm }}>
-          <Text style={type.headline}>最常玩 · {most[0]}（{most[1]} 场）</Text>
-          <Text style={type.caption}>本机已归档 · 占全部场次</Text>
+        {most ? <View style={styles.overview}>
+          <View style={styles.rowBetween}>
+            <Text style={type.headline}>最常玩 · {most[0]}</Text>
+            <Text style={type.caption}>{most[1]} 场 · 共 {games.length} 场</Text>
+          </View>
           <View style={styles.days}>{(['good', 'wolf', 'third', 'draw'] as const).map((side, i) => {
             const count = games.filter(g => (g.winner ?? 'draw') === side).length;
             return count || i < 2 ? <Chip key={side} tone={i === 0 ? 'success' : i === 1 ? 'wolf' : 'neutral'}>{['好人胜', '狼人胜', '第三方胜', '平局'][i]} {Math.round(count * 100 / games.length)}%</Chip> : null;
           })}</View>
-        </Card> : <Card><Crest mark="compass" /><EmptyState title="还没有完成的对局" description="主持完一局并结束游戏后，会自动出现在这里。" /></Card>}
+        </View> : <Card><Crest mark="compass" /><EmptyState title="还没有完成的对局" description="主持完一局并结束游戏后，会自动出现在这里。" /></Card>}
         {games.length > 0 && <PlayerRecord games={games} />}
         {games.length > 0 ? <View style={[styles.historyList, responsive.isExpanded && styles.historyListWide]}>{games.map(game => (
           <Pressable key={game.id} accessibilityRole="button" accessibilityLabel={`复盘 ${game.name}`} onPress={() => { setShareError(''); setOpenId(game.id); }} style={({ pressed }) => [styles.historyRow, responsive.isExpanded && styles.historyRowWide, pressed && styles.pressed]}>
@@ -100,6 +102,7 @@ const useStyles = themedStyles(({ colors, type }) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1, minWidth: 0 },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.huge, gap: spacing.md },
+  overview: { gap: spacing.sm, paddingVertical: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   historyList: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   historyListWide: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   historyRow: { gap: spacing.sm, paddingVertical: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
